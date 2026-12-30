@@ -339,15 +339,41 @@
     }
 
     .hall-prop-3d {
-      width: 52px;
-      height: 52px;
+      width: 58px;
+      height: 58px;
       border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       position: relative;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .hall-prop-3d img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .webgl-3d-host {
+      width: 100%;
+      height: clamp(200px, 27vh, 240px);
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .webgl-3d-host.compact {
+      height: clamp(165px, 22vh, 200px);
+    }
+
+    .webgl-3d-host.square {
+      width: min(72vw, 250px);
+      height: min(72vw, 250px);
     }
 
     .hall-prop-3d.p-blind { background: radial-gradient(circle at 30% 25%, #FF6B8B, #E11D48 65%, #881337 100%); }
@@ -2673,7 +2699,7 @@
 
           <div class="hall-grid">
             <button class="hall-card featured" data-open-game="blindbox" type="button">
-              <span class="hall-prop-3d p-blind"><span style="font-size:28px;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🍻</span></span>
+              <span class="hall-prop-3d p-blind"><img src="/assets/icon_blindbox.jpg" alt="喝不喝盲盒" onerror="this.remove()" /></span>
               <div>
                 <div class="hall-title">喝不喝 · 3D 盲盒</div>
                 <div class="hall-sub">街机大圆钮高压随机，轮流点屏随时引爆</div>
@@ -2682,28 +2708,28 @@
             </button>
 
             <button class="hall-card" data-open-game="dice" type="button">
-              <span class="hall-prop-3d p-dice"><span style="font-size:26px;">🎲</span></span>
+              <span class="hall-prop-3d p-dice"><img src="/assets/icon_dice.jpg" alt="3D 大话骰" onerror="this.remove()" /></span>
               <div class="hall-title">3D 大话骰</div>
-              <div class="hall-sub">象牙实体骰盅，智能叫点一键开牌</div>
-              <span class="hall-tag">单机 / 建房</span>
+              <div class="hall-sub">WebGL 真3D骰盅，智能叫点一键开牌</div>
+              <span class="hall-tag">真 3D · 联机</span>
             </button>
 
             <button class="hall-card" data-open-game="xiaojie" type="button">
-              <span class="hall-prop-3d p-xj"><span style="font-size:26px;">🃏</span></span>
+              <span class="hall-prop-3d p-xj"><img src="/assets/icon_xiaojie.jpg" alt="真实小姐牌" onerror="this.remove()" /></span>
               <div class="hall-title">真实小姐牌</div>
               <div class="hall-sub">52张实体扑克，实时追踪小姐与规矩</div>
               <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="bomb" type="button">
-              <span class="hall-prop-3d p-bomb"><span style="font-size:26px;">💣</span></span>
+              <span class="hall-prop-3d p-bomb"><img src="/assets/icon_bomb.jpg" alt="3D 数字炸弹" onerror="this.remove()" /></span>
               <div class="hall-title">3D 数字炸弹</div>
-              <div class="hall-sub">火星引线步步逼近，踩中当场爆裂</div>
-              <span class="hall-tag">单机 / 建房</span>
+              <div class="hall-sub">真3D金属炸弹与实时火星，踩中爆裂</div>
+              <span class="hall-tag">真 3D · 联机</span>
             </button>
 
             <button class="hall-card" data-open-game="roulette" type="button">
-              <span class="hall-prop-3d p-ring"><span style="font-size:26px;">👆</span></span>
+              <span class="hall-prop-3d p-ring"><img src="/assets/icon_roulette.jpg" alt="指尖跑马灯" onerror="this.remove()" /></span>
               <div class="hall-title">指尖跑马灯</div>
               <div class="hall-sub">多人按屏跑马灯跳选，再翻牌定酒量</div>
               <span class="hall-tag">同屏多人</span>
@@ -3175,7 +3201,7 @@
     <section class="view hidden" id="bombView">
       <div class="bomb-stage-3d">
         <div class="bomb-range-pill" id="bombRangeDisplay">1<span>～</span>100</div>
-        <div class="bomb-orb-wrap">
+        <div class="bomb-orb-wrap webgl-3d-host compact" id="bombWebglHost">
           <div class="bomb-sphere" id="bombSphere3d">
             <div class="bomb-collar"></div>
             <div class="bomb-fuse"></div>
@@ -3512,6 +3538,8 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="/assets/three.min.js"></script>
+  <script src="/assets/three-engines.js"></script>
   <script>
     (() => {
       const jsGuard = document.getElementById('jsGuard');
@@ -4987,24 +5015,31 @@
         diceToggleCoverBtn.textContent = state.diceCovered ? '👀 掀开偷看' : '🙈 盖住防偷看';
 
         const diceArr = hand.length ? hand : [1, 2, 3, 4, 5];
-        const makeTile = (v, idx) => {
-          const cls = `${wildOnes && v === 1 ? 'wild-one ' : ''}${animateRoll ? 'roll-anim' : ''}`;
-          return renderDieHtml(v, cls, false, DIE_TILTS[idx % DIE_TILTS.length]);
-        };
-        const lidHtml = state.diceCovered
-          ? `<div class="dice-cup-lid" id="diceLidCover"><span class="lid-icon">🥃</span><span class="lid-title">骰盅已盖住</span><span class="lid-sub">轻点此处即可偷看点数</span></div>`
-          : '';
-        myDiceRow.innerHTML = `
-          <div class="dice-cup-row-top">${diceArr.slice(0, 3).map((v, i) => makeTile(v, i)).join('')}</div>
-          <div class="dice-cup-row-bot">${diceArr.slice(3, 5).map((v, i) => makeTile(v, i + 3)).join('')}</div>
-          ${lidHtml}
-        `;
-        const lidEl = $('diceLidCover');
-        if (lidEl) {
-          lidEl.addEventListener('click', () => {
-            state.diceCovered = false;
-            renderDiceUI(false);
-          });
+        if (window.Drink3D) {
+          myDiceRow.classList.add('webgl-3d-host');
+          window.Drink3D.initDice(myDiceRow);
+          window.Drink3D.setDiceHand(diceArr, animateRoll);
+          window.Drink3D.setDiceCovered(state.diceCovered);
+        } else {
+          const makeTile = (v, idx) => {
+            const cls = `${wildOnes && v === 1 ? 'wild-one ' : ''}${animateRoll ? 'roll-anim' : ''}`;
+            return renderDieHtml(v, cls, false, DIE_TILTS[idx % DIE_TILTS.length]);
+          };
+          const lidHtml = state.diceCovered
+            ? `<div class="dice-cup-lid" id="diceLidCover"><span class="lid-icon">🥃</span><span class="lid-title">骰盅已盖住</span><span class="lid-sub">轻点此处即可偷看点数</span></div>`
+            : '';
+          myDiceRow.innerHTML = `
+            <div class="dice-cup-row-top">${diceArr.slice(0, 3).map((v, i) => makeTile(v, i)).join('')}</div>
+            <div class="dice-cup-row-bot">${diceArr.slice(3, 5).map((v, i) => makeTile(v, i + 3)).join('')}</div>
+            ${lidHtml}
+          `;
+          const lidEl = $('diceLidCover');
+          if (lidEl) {
+            lidEl.addEventListener('click', () => {
+              state.diceCovered = false;
+              renderDiceUI(false);
+            });
+          }
         }
 
         diceLocalBar.classList.toggle('hidden', isOnline);
@@ -5077,8 +5112,16 @@
         bombRangeHint.textContent = `请输入 ${b.low + 1} ～ ${b.high - 1} 之间的数字`;
         bombGuessInput.min = String(b.low + 1);
         bombGuessInput.max = String(b.high - 1);
-        if (bombSphere3d) {
-          bombSphere3d.classList.toggle('urgent', !isBoom && (b.high - b.low) <= 12);
+        const urgentBomb = !isBoom && (b.high - b.low) <= 12;
+        if (window.Drink3D) {
+          const bHost = $('bombWebglHost');
+          if (bHost) {
+            window.Drink3D.initBomb(bHost);
+            window.Drink3D.setBombUrgent(urgentBomb);
+            if (isBoom) window.Drink3D.explodeBomb();
+          }
+        } else if (bombSphere3d) {
+          bombSphere3d.classList.toggle('urgent', urgentBomb);
         }
         bombInputCard.classList.toggle('hidden', isBoom);
         bombBoomCard.classList.toggle('hidden', !isBoom);
@@ -5856,6 +5899,15 @@
       }
 
       function renderCylinder() {
+        if (window.Drink3D) {
+          revCylinder.style.background = 'transparent';
+          revCylinder.style.border = 'none';
+          revCylinder.style.boxShadow = 'none';
+          revCylinder.style.transform = 'none';
+          window.Drink3D.initRevolver(revCylinder);
+          window.Drink3D.updateRevolver(revState.rot, revState.idx, revState.dead ? revState.idx : -1);
+          return;
+        }
         revCylinder.style.transform = `rotate(${revState.rot}deg)`;
         let html = '';
         for (let i = 0; i < 6; i++) {
@@ -5921,19 +5973,39 @@
       ];
       let bottleDeg = 0;
 
+      function initBottle3DIfReady() {
+        if (window.Drink3D) {
+          const stage = $('bottleStage');
+          stage.style.background = 'transparent';
+          stage.style.border = 'none';
+          stage.style.boxShadow = 'none';
+          window.Drink3D.initBottle(stage);
+        }
+      }
+
       function spinBottle() {
         unlockAudioGesture();
-        bottleDeg += 720 + Math.floor(Math.random() * 720);
-        bottle3d.style.transform = `rotate(${bottleDeg}deg)`;
         playDiceShakeSound();
         vibrate(25);
-        bottleTitle.textContent = '🍾 酒瓶旋转中…';
+        bottleTitle.textContent = '🍾 3D 酒瓶高速旋转中…';
         bottleDesc.textContent = '看看瓶口停下来指向谁！';
-        setTimeout(() => {
-          playSafeSound();
-          bottleTitle.textContent = '🎯 瓶口指到你了！';
-          bottleDesc.textContent = '选「抽真心话」或「抽大冒险」，不敢就认怂罚酒！';
-        }, 2800);
+        if (window.Drink3D) {
+          initBottle3DIfReady();
+          const ok = window.Drink3D.spinBottle(() => {
+            playSafeSound();
+            bottleTitle.textContent = '🎯 瓶口指到你了！';
+            bottleDesc.textContent = '选「抽真心话」或「抽大冒险」，不敢就认怂罚酒！';
+          });
+          if (!ok) return;
+        } else {
+          bottleDeg += 720 + Math.floor(Math.random() * 720);
+          bottle3d.style.transform = `rotate(${bottleDeg}deg)`;
+          setTimeout(() => {
+            playSafeSound();
+            bottleTitle.textContent = '🎯 瓶口指到你了！';
+            bottleDesc.textContent = '选「抽真心话」或「抽大冒险」，不敢就认怂罚酒！';
+          }, 2800);
+        }
       }
       $('bottleStage').addEventListener('click', spinBottle);
       $('bottleSpinBtn').addEventListener('click', spinBottle);
@@ -6649,11 +6721,12 @@
           setView('wheel');
         } else if (g === 'revolver') {
           state.mode = 'revolver';
-          reloadRevolver(1);
           setView('revolver');
+          reloadRevolver(1);
         } else if (g === 'bottle') {
           state.mode = 'bottle';
           setView('bottle');
+          setTimeout(initBottle3DIfReady, 30);
         } else if (g === 'never') {
           state.mode = 'never';
           setView('never');

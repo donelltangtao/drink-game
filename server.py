@@ -457,6 +457,36 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         path = parsed.path
         query = parse_qs(parsed.query)
 
+        # Static assets (/assets/*)
+        if method == "GET" and path.startswith("/assets/"):
+            rel = path[len("/assets/"):]
+            if "/" in rel or "\\" in rel or ".." in rel or not rel:
+                writer.write(http_response(400, "Bad Request", b"Invalid asset", "text/plain"))
+                await writer.drain()
+                return
+            asset_path = BASE_DIR / "assets" / rel
+            if not asset_path.is_file():
+                writer.write(http_response(404, "Not Found", b"Asset not found", "text/plain"))
+                await writer.drain()
+                return
+            ext = asset_path.suffix.lower()
+            ctype = {
+                ".js": "application/javascript; charset=utf-8",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".png": "image/png",
+                ".webp": "image/webp",
+                ".svg": "image/svg+xml",
+            }.get(ext, "application/octet-stream")
+            raw = asset_path.read_bytes()
+            extra = {"Cache-Control": "public, max-age=86400"}
+            if ext in (".js", ".svg") and "gzip" in headers.get("accept-encoding", ""):
+                raw = gzip.compress(raw, compresslevel=6)
+                extra["Content-Encoding"] = "gzip"
+            writer.write(http_response(200, "OK", raw, ctype, extra))
+            await writer.drain()
+            return
+
         # Static index
         if method == "GET" and path in ("/", "/index.html"):
             if INDEX_HTML_PATH.exists():
