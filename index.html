@@ -1849,20 +1849,46 @@
     }
 
     .poker-pips-art {
-      min-height: 76px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 4px 10px;
-      padding: 4px 12px;
-      font-size: 32px;
-      line-height: 1;
+      width: 146px;
+      height: 168px;
+      margin: 0 auto;
+      position: relative;
       color: #111827;
     }
 
+    .poker-pip-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+
+    .poker-pip-item.inv {
+      transform: translate(-50%, -50%) rotate(180deg);
+    }
+
+    .poker-court-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      border: 1.5px solid rgba(180, 145, 70, 0.65);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.12), rgba(15, 23, 42, 0.04));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
     .poker-card.red-suit .poker-pips-art { color: #DC2626; }
-    .poker-card.card-back-mode .poker-pips-art { color: #FDE68A; font-size: 46px; }
+    .poker-card.card-back-mode .poker-pips-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FDE68A;
+      font-size: 52px;
+    }
 
     .poker-rule-ribbon {
       width: min(86vw, 350px);
@@ -2334,41 +2360,45 @@
       gap: 6px;
     }
 
-    /* ================= 3D NUMBER BOMB VIEW ================= */
+    /* ================= 3D NUMBER BOMB VIEW (ZERO OVERLAP) ================= */
     .bomb-stage-3d {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      gap: 10px;
       position: relative;
-      padding: 6px 0 2px;
+      padding: 8px 0 4px;
       flex-shrink: 0;
     }
 
     .bomb-range-pill {
-      padding: 6px 20px;
+      padding: 6px 22px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(255, 46, 84, 0.22), rgba(251, 191, 36, 0.16));
-      border: 1.5px solid rgba(251, 191, 36, 0.52);
-      box-shadow: 0 0 24px rgba(255, 46, 84, 0.28);
-      font-size: clamp(28px, 4.8vh, 38px);
+      background: linear-gradient(135deg, rgba(255, 46, 84, 0.24), rgba(251, 191, 36, 0.16));
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 4px 20px rgba(255, 46, 84, 0.28);
+      font-size: clamp(26px, 4.4vh, 36px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: #FFFFFF;
       letter-spacing: 2px;
+      position: relative;
+      z-index: 2;
     }
 
     .bomb-range-pill span {
       color: #FDE68A;
       margin: 0 6px;
-      font-size: 22px;
+      font-size: 20px;
     }
 
     .bomb-orb-wrap {
       position: relative;
-      width: clamp(122px, 20vh, 152px);
-      height: clamp(122px, 20vh, 152px);
-      margin-top: 8px;
+      width: 100%;
+      max-width: 280px;
+      height: clamp(175px, 24vh, 210px);
+      margin-top: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3273,7 +3303,8 @@
 
       <div class="dice-action-bar">
         <button class="primary-btn" id="rouletteResetBtn" type="button">🔄 重置轮盘</button>
-        <button class="xj-shuffle-btn" id="rouletteLogBtn" type="button" style="width:108px;">🍻 记一笔酒</button>
+        <button class="xj-shuffle-btn" id="rouletteDemoBtn" type="button" style="width:94px;">⚡ 演示</button>
+        <button class="xj-shuffle-btn" id="rouletteLogBtn" type="button" style="width:94px;">🍻 记酒</button>
       </div>
     </section>
 
@@ -4727,6 +4758,36 @@
         };
       }
 
+      // Authentic standard Bicycle playing card pip coordinates [x%, y%, inverted]
+      const REAL_POKER_PIPS = {
+        2: [[50, 16, 0], [50, 84, 1]],
+        3: [[50, 16, 0], [50, 50, 0], [50, 84, 1]],
+        4: [[28, 16, 0], [72, 16, 0], [28, 84, 1], [72, 84, 1]],
+        5: [[28, 16, 0], [72, 16, 0], [50, 50, 0], [28, 84, 1], [72, 84, 1]],
+        6: [[28, 16, 0], [72, 16, 0], [28, 50, 0], [72, 50, 0], [28, 84, 1], [72, 84, 1]],
+        7: [[28, 16, 0], [72, 16, 0], [50, 33, 0], [28, 50, 0], [72, 50, 0], [28, 84, 1], [72, 84, 1]],
+        8: [[28, 16, 0], [72, 16, 0], [50, 33, 0], [28, 50, 0], [72, 50, 0], [50, 67, 1], [28, 84, 1], [72, 84, 1]],
+        9: [[28, 14, 0], [72, 14, 0], [28, 38, 0], [72, 38, 0], [50, 50, 0], [28, 62, 1], [72, 62, 1], [28, 86, 1], [72, 86, 1]],
+        10: [[28, 14, 0], [72, 14, 0], [50, 26, 0], [28, 38, 0], [72, 38, 0], [28, 62, 1], [72, 62, 1], [50, 74, 1], [28, 86, 1], [72, 86, 1]],
+      };
+
+      function renderRealPokerArt(rank, suit) {
+        const num = parseInt(rank, 10);
+        if (rank === 'A') {
+          return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:78px;font-family:Georgia,serif;">${suit}</div>`;
+        }
+        if (rank === 'J' || rank === 'Q' || rank === 'K') {
+          const title = rank === 'K' ? 'KING' : (rank === 'Q' ? 'QUEEN' : 'JACK');
+          const crown = rank === 'K' ? '♔' : (rank === 'Q' ? '♕' : '♘');
+          return `<div class="poker-court-box"><span style="font-size:52px;line-height:1;">${crown}</span><span style="font-size:26px;font-family:Georgia,serif;font-weight:900;">${suit} ${rank}</span><span style="font-size:10px;letter-spacing:3px;opacity:0.65;">${title}</span></div>`;
+        }
+        const coords = REAL_POKER_PIPS[num] || [];
+        const fsize = num >= 9 ? 23 : (num >= 7 ? 25 : 29);
+        return coords.map(([x, y, inv]) =>
+          `<span class="poker-pip-item${inv ? ' inv' : ''}" style="left:${x}%;top:${y}%;font-size:${fsize}px;">${suit}</span>`
+        ).join('');
+      }
+
       function renderXiaojieUI(animateFlip) {
         const xj = getActiveXj();
         xjMissVal.textContent = xj.missPlayer || '空缺';
@@ -4771,19 +4832,8 @@
           pokerCornerBot.innerHTML = cornerHtml;
           pokerDrawerTag.textContent = card.playerName ? `${card.playerName} · 第${xj.drawnCount}张` : `第 ${xj.drawnCount} 张`;
 
-          // Render authentic physical poker card pips / royal emblems
-          const numRank = parseInt(card.rank, 10);
-          if (card.rank === 'A') {
-            pokerBigSuit.innerHTML = `<span style="font-size:66px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.18));">${card.suit}</span>`;
-          } else if (card.rank === 'J' || card.rank === 'Q' || card.rank === 'K') {
-            const courtIcon = card.rank === 'K' ? '👑' : (card.rank === 'Q' ? '👸' : '⚔️');
-            pokerBigSuit.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-size:44px;">${courtIcon}</span><span style="font-size:20px;font-weight:900;">${card.suit} ${card.rank}</span></div>`;
-          } else if (numRank >= 2 && numRank <= 10) {
-            const pipSize = numRank >= 8 ? '22px' : (numRank >= 5 ? '26px' : '32px');
-            pokerBigSuit.innerHTML = Array.from({ length: numRank }, () => `<span style="font-size:${pipSize};">${card.suit}</span>`).join('');
-          } else {
-            pokerBigSuit.textContent = `${card.suit} ${card.rank}`;
-          }
+          // Render authentic standard Bicycle playing card pip coordinates!
+          pokerBigSuit.innerHTML = renderRealPokerArt(card.rank, card.suit);
 
           pokerTitle.textContent = `${card.rank} · ${card.title}`;
           pokerDesc.textContent = card.desc;
@@ -5117,7 +5167,12 @@
           const bHost = $('bombWebglHost');
           if (bHost) {
             window.Drink3D.initBomb(bHost);
-            window.Drink3D.setBombUrgent(urgentBomb);
+            const guessCount = (b.guesses && b.guesses.length) || 0;
+            const spanRatio = Math.min(1, Math.max(0.08, (b.high - b.low) / (b.maxInit || 100)));
+            // Every single guess visibly burns down a real segment of the fuse!
+            const stepRatio = Math.max(0.1, 1.0 - guessCount * 0.14);
+            const fuseRatio = isBoom ? 0.08 : Math.min(spanRatio, stepRatio);
+            window.Drink3D.setBombProgress(fuseRatio, urgentBomb);
             if (isBoom) window.Drink3D.explodeBomb();
           }
         } else if (bombSphere3d) {
@@ -6977,6 +7032,21 @@
 
       // Finger Roulette listeners
       rouletteResetBtn.addEventListener('click', resetRoulette);
+      $('rouletteDemoBtn').addEventListener('click', () => {
+        unlockAudioGesture();
+        resetRoulette();
+        const rect = roulettePad.getBoundingClientRect();
+        const pts = [
+          [rect.width * 0.28, rect.height * 0.30],
+          [rect.width * 0.72, rect.height * 0.32],
+          [rect.width * 0.30, rect.height * 0.70],
+          [rect.width * 0.72, rect.height * 0.68],
+        ];
+        pts.forEach(([x, y], i) => {
+          roulette.touches.set(`sim_${i}`, { x, y, color: rColors[i % rColors.length] });
+        });
+        updateRouletteCountdown();
+      });
       rouletteLogBtn.addEventListener('click', () => {
         const who = window.prompt('指尖轮盘选中了谁喝酒？', '中奖者');
         if (!who || !who.trim()) return;
