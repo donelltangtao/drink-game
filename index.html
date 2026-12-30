@@ -144,6 +144,16 @@
       gap: 8px;
     }
 
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .topbar-actions {
       display: flex;
       align-items: center;
@@ -2012,13 +2022,14 @@
   <canvas id="fxCanvas"></canvas>
 
   <main class="app" id="app">
-    <!-- Top Bar -->
+    <!-- Top Bar (Always 1 clean row: Back | Title | Ledger + Sound) -->
     <header class="topbar">
       <div class="brand" id="brandTitle">
         <span class="brand-dot"></span>
         <span>喝不喝</span>
       </div>
       <button class="icon-btn hidden" id="backBtn" type="button">← 返回</button>
+      <div class="topbar-title hidden" id="topbarTitle"></div>
       <div class="topbar-actions">
         <button class="icon-btn has-badge" id="ledgerBtn" type="button" aria-label="喝酒记录">📜 账本<span class="badge-count hidden" id="ledgerBadge">0</span></button>
         <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="切换全屏">⛶</button>
@@ -2210,7 +2221,51 @@
       </div>
     </section>
 
-    <!-- 3. ONLINE LOBBY VIEW (Inside a room, before round starts) -->
+    <!-- Online Room Hall View (Clean lobby with 4 games; tapping any game opens a dedicated fullscreen page) -->
+    <section class="view hidden" id="onlineRoomHallView">
+      <div class="scroll-body">
+        <div class="setup-inner">
+          <div class="card">
+            <div class="card-label-row" style="margin-bottom:8px;">
+              <span class="card-label">房间号 <strong id="roomHallCode" style="color:#FDE68A;font-size:16px;letter-spacing:2px;margin-left:4px;">------</strong></span>
+              <button class="copy-link-btn" id="roomHallCopyBtn" type="button">📋 复制邀请链接</button>
+            </div>
+            <div class="players-wrap" id="roomHallPlayers"></div>
+          </div>
+
+          <div class="hall-grid">
+            <button class="hall-card featured" data-room-game="blindbox" type="button">
+              <span class="hall-icon">🍻</span>
+              <div>
+                <div class="hall-title">喝不喝 · 开盲盒</div>
+                <div class="hall-sub">全员同步点屏开奖，点中即喝</div>
+              </div>
+            </button>
+
+            <button class="hall-card" data-room-game="dice" type="button">
+              <span class="hall-icon">🎯</span>
+              <div class="hall-title">大话骰</div>
+              <div class="hall-sub">各自私密5骰盅，智能叫点一键开牌</div>
+            </button>
+
+            <button class="hall-card" data-room-game="xiaojie" type="button">
+              <span class="hall-icon">🃏</span>
+              <div class="hall-title">小姐牌</div>
+              <div class="hall-sub">共用52张牌堆，实时同步小姐与规矩</div>
+            </button>
+
+            <button class="hall-card" data-room-game="bomb" type="button">
+              <span class="hall-icon">💣</span>
+              <div class="hall-title">数字炸弹</div>
+              <div class="hall-sub">1~100范围步步紧缩，踩中自动入账</div>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="secondary-btn" id="leaveRoomBtn" type="button">退出当前房间</button>
+    </section>
+
+    <!-- 3. ONLINE LOBBY VIEW (Inside a room, Blindbox setup before round starts) -->
     <section class="view hidden" id="onlineLobbyView">
       <div class="scroll-body">
         <div class="setup-inner">
@@ -2657,6 +2712,7 @@
       const appEl = $('app');
       const brandTitle = $('brandTitle');
       const backBtn = $('backBtn');
+      const topbarTitle = $('topbarTitle');
       const ledgerBtn = $('ledgerBtn');
       const ledgerBadge = $('ledgerBadge');
       const fullscreenBtn = $('fullscreenBtn');
@@ -2686,6 +2742,11 @@
       const copyInviteBtn = $('copyInviteBtn');
 
       const hallView = $('hallView');
+      const onlineRoomHallView = $('onlineRoomHallView');
+      const roomHallCode = $('roomHallCode');
+      const roomHallCopyBtn = $('roomHallCopyBtn');
+      const roomHallPlayers = $('roomHallPlayers');
+      const leaveRoomBtn = $('leaveRoomBtn');
       const localSetupView = $('localSetupView');
       const onlineEntryView = $('onlineEntryView');
       const onlineLobbyView = $('onlineLobbyView');
@@ -2994,21 +3055,48 @@
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        // Realistic multi-clatter ivory dice rattle
-        const offsets = [0, 0.045, 0.095, 0.15, 0.21, 0.28, 0.34];
-        offsets.forEach((dt, i) => {
-          const osc = ctx.createOscillator();
+
+        // 1) Realistic dice-in-cup rattle (bandpass-filtered noise bursts)
+        const rattleTimes = [0.0, 0.075, 0.15, 0.22, 0.30, 0.38, 0.47, 0.56];
+        rattleTimes.forEach((dt, i) => {
+          const dur = 0.048;
+          const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let s = 0; s < len; s++) {
+            const env = Math.exp(-s / (len * 0.28));
+            ch[s] = (Math.random() * 2 - 1) * env;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1600 + ((i * 419) % 1400), now + dt);
+          filter.Q.setValueAtTime(2.6, now + dt);
+
           const gain = ctx.createGain();
-          osc.type = 'triangle';
-          const baseFreq = 950 + ((i * 237) % 620);
-          osc.frequency.setValueAtTime(baseFreq, now + dt);
-          osc.frequency.exponentialRampToValueAtTime(280, now + dt + 0.032);
-          gain.gain.setValueAtTime(0.32 - i * 0.025, now + dt);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.036);
-          osc.connect(gain);
+          const vol = Math.max(0.18, 0.62 - i * 0.05);
+          gain.gain.setValueAtTime(vol, now + dt);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dt + dur);
+
+          src.connect(filter);
+          filter.connect(gain);
           gain.connect(ctx.destination);
+          src.start(now + dt);
+
+          // 2) Crisp ivory/resin clack harmonic on each bounce
+          const osc = ctx.createOscillator();
+          const oGain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1150 + ((i * 313) % 780), now + dt);
+          osc.frequency.exponentialRampToValueAtTime(340, now + dt + 0.028);
+          oGain.gain.setValueAtTime(vol * 0.45, now + dt);
+          oGain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.032);
+          osc.connect(oGain);
+          oGain.connect(ctx.destination);
           osc.start(now + dt);
-          osc.stop(now + dt + 0.04);
+          osc.stop(now + dt + 0.035);
         });
       }
 
@@ -3282,9 +3370,22 @@
         createSummaryHint.textContent = `当前预设：${formatDrink(state)} · ${state.maxClicks} 次`;
       }
 
+      const PAGE_TITLES = {
+        setup: '🍻 喝不喝盲盒',
+        play: '🍻 喝不喝盲盒',
+        result: '🍻 最终判决',
+        online_lobby: '🍻 联机盲盒',
+        online_room_hall: '🌐 联机大厅',
+        xiaojie: '🃏 小姐牌',
+        dice: '🎯 大话骰',
+        bomb: '💣 数字炸弹',
+        roulette: '👆 指尖轮盘',
+      };
+
       function setView(phase) {
         state.phase = phase;
         hallView.classList.toggle('hidden', phase !== 'hall');
+        onlineRoomHallView.classList.toggle('hidden', phase !== 'online_room_hall');
         localSetupView.classList.toggle('hidden', phase !== 'setup');
         onlineEntryView.classList.toggle('hidden', phase !== 'online_entry');
         onlineLobbyView.classList.toggle('hidden', phase !== 'online_lobby');
@@ -3301,20 +3402,29 @@
         tabHall.classList.toggle('active', phase === 'hall');
         tabOnline.classList.toggle('active', phase === 'online_entry');
 
-        roomStrip.classList.toggle('hidden', !inOnlineRoom);
-        roomGameSwitch.classList.toggle('hidden', !inOnlineRoom);
-        if (inOnlineRoom && state.room) {
-          roomTabBlindbox.classList.toggle('active', state.room.gameType === 'blindbox');
-          roomTabXiaojie.classList.toggle('active', state.room.gameType === 'xiaojie');
-          roomTabDice.classList.toggle('active', state.room.gameType === 'dice');
-          roomTabBomb.classList.toggle('active', state.room.gameType === 'bomb');
-        }
+        // Keep every individual game page completely clean & fullscreen: hide extra top strips!
+        roomStrip.classList.add('hidden');
+        roomGameSwitch.classList.add('hidden');
 
         brandTitle.classList.toggle('hidden', !isHome);
         backBtn.classList.toggle('hidden', isHome);
-        backBtn.textContent = inOnlineRoom ? '← 退房' : (phase === 'play' || phase === 'result' ? '← 重设' : '← 大厅');
+        if (inOnlineRoom && phase === 'online_room_hall') {
+          backBtn.textContent = '← 退房';
+        } else {
+          backBtn.textContent = '← 返回';
+        }
 
-        if (isHome || phase === 'online_lobby') {
+        if (!isHome) {
+          const baseTitle = PAGE_TITLES[phase] || '喝不喝';
+          topbarTitle.textContent = (inOnlineRoom && phase !== 'online_room_hall')
+            ? `${baseTitle} · ${state.roomCode}`
+            : baseTitle;
+          topbarTitle.classList.remove('hidden');
+        } else {
+          topbarTitle.classList.add('hidden');
+        }
+
+        if (isHome || phase === 'online_lobby' || phase === 'online_room_hall') {
           document.body.dataset.mood = 'idle';
         }
         if (phase === 'roulette') {
@@ -4270,6 +4380,12 @@
         state.room = room;
         roomCodeTag.textContent = room.code;
         roomOnlineBadge.textContent = `${room.onlineCount || 1} 人在线`;
+        roomHallCode.textContent = `${room.code} (${room.onlineCount || 1}人)`;
+        roomHallPlayers.innerHTML = room.players.map((p) => {
+          const hostTag = p.isHost ? ' 👑' : '';
+          const meTag = p.id === state.playerId ? ' (我)' : '';
+          return `<span class="player-pill ${p.online ? '' : 'offline'}" style="cursor:default;"><span class="player-dot"></span>${escapeHtml(p.name)}${hostTag}${meTag}</span>`;
+        }).join('');
 
         // Sync lobby display
         const cfg = room.config;
@@ -4298,6 +4414,11 @@
         lobbyClicksChips.querySelectorAll('.chip').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.clicks) === cfg.maxClicks);
         });
+
+        // If user chose to view the Online Room Hall, stay there unless a round/action actively starts
+        if (state.phase === 'online_room_hall' && !isFreshRound && !incomingTap && !subAction) {
+          return;
+        }
 
         // If room is in Xiaojie Pai mode, show Xiaojie view
         if (room.gameType === 'xiaojie') {
@@ -4466,7 +4587,8 @@
         url.searchParams.set('room', data.roomCode);
         try { window.history.replaceState({}, '', url.toString()); } catch (_) {}
 
-        applyRoomState(data.room, true);
+        applyRoomState(data.room, false);
+        setView('online_room_hall');
         connectRoomStream(data.roomCode, data.playerId);
       }
 
@@ -4794,9 +4916,36 @@
         }
       });
 
+      roomHallCopyBtn.addEventListener('click', copyInviteLink);
+      leaveRoomBtn.addEventListener('click', leaveRoom);
+
+      onlineRoomHallView.addEventListener('click', async (e) => {
+        const card = e.target.closest('.hall-card');
+        if (!card || !state.roomCode) return;
+        const g = card.dataset.roomGame;
+        if (!g) return;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+            playerId: state.playerId,
+            gameType: g,
+            returnToLobby: g === 'blindbox',
+          });
+          if (data.room) {
+            state.phase = '';
+            applyRoomState(data.room, true);
+          }
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      });
+
       backBtn.addEventListener('click', () => {
         if (state.mode === 'online' && state.roomCode) {
-          leaveRoom();
+          if (state.phase === 'online_room_hall') {
+            leaveRoom();
+          } else {
+            setView('online_room_hall');
+          }
         } else if (state.phase === 'play' || state.phase === 'result') {
           setView('setup');
         } else {
