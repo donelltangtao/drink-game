@@ -5,6 +5,7 @@
 """
 
 import asyncio
+import gzip
 import json
 import os
 import secrets
@@ -245,7 +246,11 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         if method == "GET" and path in ("/", "/index.html"):
             if INDEX_HTML_PATH.exists():
                 html_bytes = INDEX_HTML_PATH.read_bytes()
-                writer.write(http_response(200, "OK", html_bytes, "text/html; charset=utf-8"))
+                if "gzip" in headers.get("accept-encoding", ""):
+                    gz = gzip.compress(html_bytes, compresslevel=6)
+                    writer.write(http_response(200, "OK", gz, "text/html; charset=utf-8", {"Content-Encoding": "gzip"}))
+                else:
+                    writer.write(http_response(200, "OK", html_bytes, "text/html; charset=utf-8"))
             else:
                 writer.write(http_response(404, "Not Found", b"index.html missing", "text/plain; charset=utf-8"))
             await writer.drain()
@@ -455,6 +460,15 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
     except Exception:
         pass
     finally:
+        try:
+            await writer.drain()
+        except Exception:
+            pass
+        try:
+            if writer.can_write_eof():
+                writer.write_eof()
+        except Exception:
+            pass
         try:
             writer.close()
             await writer.wait_closed()
