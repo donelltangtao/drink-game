@@ -358,6 +358,215 @@
     .hall-prop-3d.p-fire  { background: radial-gradient(circle at 30% 25%, #FB7185, #BE123C 68%, #4C0519 100%); }
     .hall-prop-3d.p-clock { background: radial-gradient(circle at 30% 25%, #38BDF8, #0369A1 68%, #082F49 100%); }
     .hall-prop-3d.p-spy   { background: radial-gradient(circle at 30% 25%, #A78BFA, #5B21B6 68%, #2E1065 100%); }
+    .hall-prop-3d.p-croc  { background: radial-gradient(circle at 30% 25%, #4ADE80, #15803D 68%, #052E16 100%); }
+    .hall-prop-3d.p-wheel { background: radial-gradient(circle at 30% 25%, #F472B6, #BE185D 68%, #500724 100%); }
+    .hall-prop-3d.p-gun   { background: radial-gradient(circle at 30% 25%, #94A3B8, #334155 68%, #0F172A 100%); }
+    .hall-prop-3d.p-btl   { background: radial-gradient(circle at 30% 25%, #34D399, #047857 68%, #022C22 100%); }
+    .hall-prop-3d.p-never { background: radial-gradient(circle at 30% 25%, #FBBF24, #D97706 68%, #451A03 100%); }
+    .hall-prop-3d.p-bj    { background: radial-gradient(circle at 30% 25%, #EF4444, #991B1B 68%, #450A0A 100%); }
+    .hall-prop-3d.p-rps   { background: radial-gradient(circle at 30% 25%, #2DD4BF, #0F766E 68%, #042F2E 100%); }
+
+    /* 3D Crocodile Teeth */
+    .croc-mouth-3d {
+      width: min(88vw, 360px);
+      border-radius: 28px;
+      padding: 16px 14px;
+      background: radial-gradient(circle at 50% 50%, #581C2C 0%, #2A0A14 70%, #140409 100%);
+      border: 4px solid #15803D;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), inset 0 0 36px rgba(0, 0, 0, 0.8), 0 0 28px rgba(34, 197, 94, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .croc-mouth-3d.bitten {
+      border-color: #FF2E54;
+      transform: scaleY(0.76) scaleX(1.04);
+      box-shadow: 0 0 55px rgba(255, 46, 84, 0.75), inset 0 0 40px rgba(255, 46, 84, 0.45);
+    }
+
+    .croc-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .croc-tooth {
+      height: 54px;
+      border-radius: 10px 10px 18px 18px;
+      border: none;
+      background: linear-gradient(180deg, #FFFDF8 0%, #E2E8F0 75%, #94A3B8 100%);
+      box-shadow: 0 6px 0 #64748B, 0 10px 16px rgba(0, 0, 0, 0.55), inset 0 2px 3px #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .croc-row.bottom .croc-tooth {
+      border-radius: 18px 18px 10px 10px;
+      background: linear-gradient(0deg, #FFFDF8 0%, #E2E8F0 75%, #94A3B8 100%);
+    }
+
+    .croc-tooth.pressed {
+      transform: scaleY(0.32);
+      opacity: 0.35;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .croc-tooth.trap-hit {
+      background: linear-gradient(180deg, #FF4D6D, #DC2626);
+      box-shadow: 0 0 24px #FF2E54;
+    }
+
+    /* 3D Revolver Cylinder */
+    .cylinder-3d {
+      width: min(62vw, 224px);
+      height: min(62vw, 224px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #64748B 0%, #334155 42%, #1E293B 78%, #0F172A 100%);
+      border: 5px solid #94A3B8;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78), inset 0 4px 14px rgba(255, 255, 255, 0.35), inset 0 -8px 18px rgba(0, 0, 0, 0.8);
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cyl-hole {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 55%, #020617 0%, #0F172A 70%, #334155 100%);
+      border: 2px solid rgba(148, 163, 184, 0.4);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.95);
+      transform: translate(-50%, -50%);
+    }
+
+    .cyl-hole.fired-safe {
+      background: radial-gradient(circle, #064E3B 0%, #022C22 100%);
+      border-color: #34D399;
+    }
+
+    .cyl-hole.fired-boom {
+      background: radial-gradient(circle, #FDE047 0%, #FF2E54 65%, #7F1D1D 100%);
+      border-color: #FDE68A;
+      box-shadow: 0 0 24px #FF2E54;
+    }
+
+    /* 3D Spin Bottle */
+    .bottle-stage {
+      width: min(74vw, 270px);
+      height: min(74vw, 270px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.16), rgba(9, 13, 24, 0.88) 72%);
+      border: 2px solid rgba(251, 191, 36, 0.38);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 0 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .bottle-3d {
+      width: 54px;
+      height: 176px;
+      position: relative;
+      transition: transform 2.8s cubic-bezier(0.12, 0.85, 0.18, 1);
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.75));
+    }
+
+    .bottle-neck {
+      width: 18px;
+      height: 54px;
+      margin: 0 auto;
+      border-radius: 8px 8px 2px 2px;
+      background: linear-gradient(90deg, #064E3B 0%, #34D399 35%, #10B981 60%, #022C22 100%);
+      border-top: 6px solid #FBBF24;
+    }
+
+    .bottle-body {
+      width: 50px;
+      height: 120px;
+      margin: -2px auto 0;
+      border-radius: 22px 22px 14px 14px;
+      background: linear-gradient(90deg, #022C22 0%, #10B981 26%, #6EE7B7 40%, #059669 68%, #022C22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -10px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .bottle-label {
+      width: 38px;
+      height: 46px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #FEF3C7, #D97706);
+      color: #451A03;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* Blackjack Hand Strip */
+    .bj-hand {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .bj-card {
+      width: 60px;
+      height: 86px;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #FFFDF8, #EAE2CF);
+      border: 1.5px solid #D6CCB8;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      font-weight: 900;
+      font-size: 22px;
+      animation: realCardFlip 0.34s ease;
+    }
+
+    .bj-card.red { color: #DC2626; }
+
+    /* RPS Arena */
+    .rps-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .rps-btn {
+      height: 84px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(251, 191, 36, 0.38);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      color: #FFFFFF;
+      font-size: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .rps-btn small { font-size: 12px; font-weight: 700; color: #FDE68A; }
+    .rps-btn:active { transform: scale(0.94); }
 
     /* 3D Prompt Card (Most Likely / 5-Second / Undercover) */
     .stage-3d-card {
@@ -2520,6 +2729,55 @@
               <div class="hall-sub">3D机密档案传屏看词，抓出卧底罚酒</div>
               <span class="hall-tag">3~8人局</span>
             </button>
+
+            <button class="hall-card" data-open-game="croc" type="button">
+              <span class="hall-prop-3d p-croc"><span style="font-size:26px;">🐊</span></span>
+              <div class="hall-title">3D 鳄鱼拔牙</div>
+              <div class="hall-sub">12颗立体白牙暗藏机关，按中猛咬罚酒</div>
+              <span class="hall-tag">心跳经典</span>
+            </button>
+
+            <button class="hall-card" data-open-game="wheel" type="button">
+              <span class="hall-prop-3d p-wheel"><span style="font-size:26px;">🎡</span></span>
+              <div class="hall-title">3D 幸运大转盘</div>
+              <div class="hall-sub">霓虹转盘物理减速，指针哒哒停奖</div>
+              <span class="hall-tag">全场起哄</span>
+            </button>
+
+            <button class="hall-card" data-open-game="revolver" type="button">
+              <span class="hall-prop-3d p-gun"><span style="font-size:26px;">🔫</span></span>
+              <div class="hall-title">俄罗斯左轮</div>
+              <div class="hall-sub">6孔金属弹巢自选装弹，扣扳机赌命</div>
+              <span class="hall-tag">极度刺激</span>
+            </button>
+
+            <button class="hall-card" data-open-game="bottle" type="button">
+              <span class="hall-prop-3d p-btl"><span style="font-size:26px;">🍾</span></span>
+              <div class="hall-title">3D 转酒瓶</div>
+              <div class="hall-sub">甩动玻璃酒瓶指人，真心话大冒险</div>
+              <span class="hall-tag">聚会必备</span>
+            </button>
+
+            <button class="hall-card" data-open-game="never" type="button">
+              <span class="hall-prop-3d p-never"><span style="font-size:26px;">🙋</span></span>
+              <div class="hall-title">我从来没有</div>
+              <div class="hall-sub">自爆黑历史，做过的人全员举杯喝</div>
+              <span class="hall-tag">挖八卦</span>
+            </button>
+
+            <button class="hall-card" data-open-game="blackjack" type="button">
+              <span class="hall-prop-3d p-bj"><span style="font-size:26px;">🃏</span></span>
+              <div class="hall-title">21 点拼胆量</div>
+              <div class="hall-sub">真实扑克要牌凑21点，爆牌直接喝</div>
+              <span class="hall-tag">博弈爽感</span>
+            </button>
+
+            <button class="hall-card" data-open-game="rps" type="button">
+              <span class="hall-prop-3d p-rps"><span style="font-size:26px;">✊</span></span>
+              <div class="hall-title">3D 猜拳王</div>
+              <div class="hall-sub">双人暗出石头剪刀布，同屏亮拳决胜</div>
+              <span class="hall-tag">双人对决</span>
+            </button>
           </div>
         </div>
       </div>
@@ -3058,6 +3316,136 @@
         <button class="xj-shuffle-btn" id="ucRevealBtn" type="button" style="width:102px;">揭晓卧底</button>
       </div>
     </section>
+
+    <!-- 13. 3D CROCODILE DENTIST (鳄鱼拔牙) -->
+    <section class="view hidden" id="crocView">
+      <div class="xj-stage" style="gap:14px;">
+        <div class="stake-pill" id="crocStatusPill">🐊 轮流按下一颗白牙，小心别被咬！</div>
+        <div class="croc-mouth-3d" id="crocMouth">
+          <div class="croc-row top" id="crocRowTop"></div>
+          <div style="text-align:center;font-size:13px;font-weight:800;color:#FDA4AF;" id="crocCenterMsg">12 颗牙里藏了 1 颗机关牙</div>
+          <div class="croc-row bottom" id="crocRowBot"></div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="crocResetBtn" type="button">🐊 张嘴重来一局</button>
+        <button class="xj-shuffle-btn" id="crocLogBtn" type="button" style="width:102px;">🍻 记被咬者</button>
+      </div>
+    </section>
+
+    <!-- 14. 3D NEON WHEEL (幸运大转盘) -->
+    <section class="view hidden" id="wheelView">
+      <div class="xj-stage" style="gap:10px;">
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+          <div style="position:absolute;top:-10px;z-index:4;font-size:26px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.8));">🔻</div>
+          <canvas id="wheelCanvas" width="300" height="300" style="width:min(76vw,290px);height:min(76vw,290px);border-radius:50%;box-shadow:0 16px 40px rgba(0,0,0,0.72),0 0 36px rgba(251,191,36,0.28);"></canvas>
+        </div>
+        <div class="poker-rule-ribbon" style="padding:8px 14px;">
+          <div class="poker-title" id="wheelResultText">🎡 点下方旋转幸运大转盘！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="wheelSpinBtn" type="button">🎡 旋转大转盘</button>
+        <button class="xj-shuffle-btn" id="wheelLogBtn" type="button" style="width:102px;">🍻 记入账本</button>
+      </div>
+    </section>
+
+    <!-- 15. 3D RUSSIAN REVOLVER (俄罗斯左轮) -->
+    <section class="view hidden" id="revolverView">
+      <div class="chips" id="revBulletChips" style="grid-template-columns:repeat(3,1fr);margin-top:8px;flex-shrink:0;">
+        <button class="chip active" data-bullets="1" type="button">装填 1 发</button>
+        <button class="chip" data-bullets="2" type="button">装填 2 发</button>
+        <button class="chip" data-bullets="3" type="button">装填 3 发</button>
+      </div>
+      <div class="xj-stage" style="gap:14px;">
+        <div class="cylinder-3d" id="revCylinder"></div>
+        <div class="poker-rule-ribbon" style="padding:9px 14px;">
+          <div class="poker-title" id="revStatusTitle">🔫 弹巢已就绪</div>
+          <div class="poker-desc" id="revStatusSub">点「扣动扳机」听天由命，空枪安全，实弹干杯！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="revFireBtn" type="button">💥 扣 动 扳 机</button>
+        <button class="xj-shuffle-btn" id="revReloadBtn" type="button" style="width:88px;">重装</button>
+      </div>
+    </section>
+
+    <!-- 16. 3D SPIN BOTTLE (转酒瓶 · 真心话大冒险) -->
+    <section class="view hidden" id="bottleView">
+      <div class="xj-stage" style="gap:12px;">
+        <div class="bottle-stage" id="bottleStage">
+          <div class="bottle-3d" id="bottle3d">
+            <div class="bottle-neck"></div>
+            <div class="bottle-body"><div class="bottle-label">喝<br>不喝</div></div>
+          </div>
+        </div>
+        <div class="poker-rule-ribbon" id="bottlePromptBox">
+          <div class="poker-title" id="bottleTitle">🍾 点酒瓶或下方按钮开始甩瓶！</div>
+          <div class="poker-desc" id="bottleDesc">瓶口指到谁，选「真心话」或「大冒险」</div>
+        </div>
+        <div class="xj-quick-actions">
+          <button class="xj-mini-btn accent" id="bottleTruthBtn" type="button">💬 抽真心话</button>
+          <button class="xj-mini-btn pink" id="bottleDareBtn" type="button">⚡ 抽大冒险</button>
+          <button class="xj-mini-btn" id="bottleLogBtn" type="button">🍻 认怂罚酒</button>
+        </div>
+      </div>
+      <button class="primary-btn" id="bottleSpinBtn" type="button">🍾 甩 动 酒 瓶</button>
+    </section>
+
+    <!-- 17. NEVER HAVE I EVER (我从来没有) -->
+    <section class="view hidden" id="neverView">
+      <div class="chips" id="nvCatChips" style="grid-template-columns:repeat(3,1fr);margin-top:8px;flex-shrink:0;">
+        <button class="chip active" data-cat="party" type="button">🍻 聚会酒局</button>
+        <button class="chip" data-cat="love" type="button">💘 感情八卦</button>
+        <button class="chip" data-cat="oops" type="button">😳 社死现场</button>
+      </div>
+      <div class="xj-stage">
+        <div class="stage-3d-card" id="nvCard">
+          <span class="hall-tag">🙋 我从来没有…</span>
+          <div style="font-size:22px;font-weight:900;line-height:1.45;color:#FFFBEB;" id="nvQuestion">点下方抽题，在场做过这件事的人全员自觉举杯喝一口！</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">诚实第一，被揭穿喝双倍！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="nvNextBtn" type="button">🙋 换下一句</button>
+        <button class="xj-shuffle-btn" id="nvLogBtn" type="button" style="width:102px;">🍻 记喝者</button>
+      </div>
+    </section>
+
+    <!-- 18. BLACKJACK 21 (21点拼胆量) -->
+    <section class="view hidden" id="blackjackView">
+      <div class="xj-stage" style="gap:12px;">
+        <div class="stake-pill" id="bjScorePill">🃏 当前点数：0 点</div>
+        <div class="stage-3d-card" style="width:min(90vw,370px);min-height:175px;">
+          <div class="bj-hand" id="bjHand"></div>
+          <div style="font-size:13px;color:var(--text-muted);" id="bjMsg">点「要一张牌」尽量凑近 21 点，超过 21 点直接爆牌罚喝！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="bjHitBtn" type="button">🃏 要 一 张 牌</button>
+        <button class="xj-shuffle-btn" id="bjResetBtn" type="button" style="width:94px;">换下家</button>
+      </div>
+    </section>
+
+    <!-- 19. 3D RPS KING (猜拳王) -->
+    <section class="view hidden" id="rpsView">
+      <div class="xj-stage" style="gap:14px;">
+        <div class="stage-3d-card" id="rpsArenaCard" style="min-height:170px;">
+          <span class="hall-tag" id="rpsStepTag">✊ 双人暗选对决 · 玩家 1 先选</span>
+          <div style="font-size:44px;font-weight:900;letter-spacing:10px;" id="rpsArenaEmoji">❓ VS ❓</div>
+          <div style="font-size:14px;font-weight:700;color:#FDE68A;" id="rpsArenaMsg">玩家 1 偷偷点下方拳势，选完传给玩家 2</div>
+        </div>
+        <div class="rps-choices" id="rpsChoices">
+          <button class="rps-btn" data-rps="rock" type="button">✊<small>石头</small></button>
+          <button class="rps-btn" data-rps="scissors" type="button">✌️<small>剪刀</small></button>
+          <button class="rps-btn" data-rps="paper" type="button">🖐️<small>布</small></button>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="rpsResetBtn" type="button">🔄 再猜一局</button>
+        <button class="xj-shuffle-btn" id="rpsLogBtn" type="button" style="width:102px;">🍻 记输家</button>
+      </div>
+    </section>
   </main>
 
   <!-- Drinking Ledger Drawer -->
@@ -3339,6 +3727,13 @@
       const mostLikelyView = $('mostLikelyView');
       const fiveSecView = $('fiveSecView');
       const undercoverView = $('undercoverView');
+      const crocView = $('crocView');
+      const wheelView = $('wheelView');
+      const revolverView = $('revolverView');
+      const bottleView = $('bottleView');
+      const neverView = $('neverView');
+      const blackjackView = $('blackjackView');
+      const rpsView = $('rpsView');
       const bombSphere3d = $('bombSphere3d');
 
       // Roulette Penalty Flip Card DOM
@@ -4036,6 +4431,13 @@
         mostlikely: '🔥 谁最有可能',
         fivesec: '⏱️ 五秒定律',
         undercover: '🕵️ 谁是卧底',
+        croc: '🐊 3D 鳄鱼拔牙',
+        wheel: '🎡 幸运大转盘',
+        revolver: '🔫 俄罗斯左轮',
+        bottle: '🍾 3D 转酒瓶',
+        never: '🙋 我从来没有',
+        blackjack: '🃏 21 点拼胆量',
+        rps: '✊ 3D 猜拳王',
       };
 
       function setView(phase) {
@@ -4054,6 +4456,13 @@
         mostLikelyView.classList.toggle('hidden', phase !== 'mostlikely');
         fiveSecView.classList.toggle('hidden', phase !== 'fivesec');
         undercoverView.classList.toggle('hidden', phase !== 'undercover');
+        crocView.classList.toggle('hidden', phase !== 'croc');
+        wheelView.classList.toggle('hidden', phase !== 'wheel');
+        revolverView.classList.toggle('hidden', phase !== 'revolver');
+        bottleView.classList.toggle('hidden', phase !== 'bottle');
+        neverView.classList.toggle('hidden', phase !== 'never');
+        blackjackView.classList.toggle('hidden', phase !== 'blackjack');
+        rpsView.classList.toggle('hidden', phase !== 'rps');
 
         const inOnlineRoom = state.mode === 'online' && Boolean(state.roomCode) && phase !== 'online_entry';
         const isHome = phase === 'hall' || phase === 'online_entry';
@@ -5250,6 +5659,451 @@
         uc.done = true;
       });
 
+      // ================= 7 NEW 3D PARTY GAMES =================
+      function quickLogDrink(defaultTarget, reason, customLabel) {
+        const who = window.prompt('输入受罚者名字（记入全局防逃酒账本）：', defaultTarget);
+        if (!who || !who.trim()) return;
+        ensureLocalSessionWindow();
+        state.localRoundNo += 1;
+        state.localHistory.push({
+          id: `g_${Date.now()}`,
+          roundNo: state.localRoundNo,
+          targetName: who.trim(),
+          drinkLabel: customLabel || formatDrink(state),
+          sipMode: customLabel ? 'preset' : state.sipMode,
+          sipNumber: state.sipNumber,
+          sipPreset: customLabel || state.sipPreset,
+          killerName: reason,
+          clickNo: 1,
+          maxClicks: 1,
+          confirmed: false,
+          confirmedBy: '',
+          ts: Date.now(),
+        });
+        savePrefs();
+        renderLedgerUI();
+        showToast(`已记入账本：${who.trim()} 罚喝 ${customLabel || formatDrink(state)}`);
+      }
+
+      // 4) 3D Crocodile Dentist (鳄鱼拔牙)
+      const crocMouth = $('crocMouth');
+      const crocRowTop = $('crocRowTop');
+      const crocRowBot = $('crocRowBot');
+      const crocStatusPill = $('crocStatusPill');
+      const crocCenterMsg = $('crocCenterMsg');
+      const crocState = { trap: 0, pressed: new Set(), bitten: false };
+
+      function resetCroc() {
+        crocState.trap = Math.floor(Math.random() * 12);
+        crocState.pressed = new Set();
+        crocState.bitten = false;
+        crocMouth.classList.remove('bitten');
+        crocStatusPill.textContent = '🐊 轮流按下一颗白牙，小心别被咬！';
+        crocCenterMsg.textContent = '12 颗牙里藏了 1 颗机关牙';
+        renderCrocTeeth();
+      }
+
+      function renderCrocTeeth() {
+        const makeRow = (start) => Array.from({ length: 6 }, (_, i) => {
+          const idx = start + i;
+          const isPressed = crocState.pressed.has(idx);
+          const isTrapHit = crocState.bitten && idx === crocState.trap;
+          return `<button class="croc-tooth ${isPressed ? 'pressed' : ''} ${isTrapHit ? 'trap-hit' : ''}" data-tooth="${idx}" type="button" aria-label="牙齿${idx + 1}"></button>`;
+        }).join('');
+        crocRowTop.innerHTML = makeRow(0);
+        crocRowBot.innerHTML = makeRow(6);
+      }
+
+      crocMouth.addEventListener('click', (e) => {
+        const btn = e.target.closest('.croc-tooth');
+        if (!btn || crocState.bitten) return;
+        const idx = Number(btn.dataset.tooth);
+        if (crocState.pressed.has(idx)) return;
+        unlockAudioGesture();
+        crocState.pressed.add(idx);
+        if (idx === crocState.trap) {
+          crocState.bitten = true;
+          crocMouth.classList.add('bitten');
+          crocStatusPill.textContent = '💥 啊呜！！被鳄鱼咬住了！';
+          crocCenterMsg.textContent = `按中第 ${idx + 1} 颗机关牙，直接罚喝！`;
+          playBoomSound();
+          vibrate([140, 60, 240]);
+          launchSparks();
+          appEl.classList.remove('shake');
+          void appEl.offsetWidth;
+          appEl.classList.add('shake');
+        } else {
+          playSafeSound();
+          vibrate(18);
+          crocStatusPill.textContent = `✅ 安全！还剩 ${12 - crocState.pressed.size} 颗牙`;
+        }
+        renderCrocTeeth();
+      });
+      $('crocResetBtn').addEventListener('click', resetCroc);
+      $('crocLogBtn').addEventListener('click', () => quickLogDrink('被咬倒霉蛋', '鳄鱼拔牙被咬'));
+
+      // 5) 3D Neon Lucky Wheel (幸运大转盘)
+      const wheelCanvas = $('wheelCanvas');
+      const wCtx = wheelCanvas.getContext('2d');
+      const wheelResultText = $('wheelResultText');
+      const WHEEL_ITEMS = [
+        { text: '喝一杯', color: '#E11D48' },
+        { text: '喝半杯', color: '#D97706' },
+        { text: '喝 3 口', color: '#4F46E5' },
+        { text: '逃过一劫', color: '#059669' },
+        { text: '指定别人喝', color: '#9333EA' },
+        { text: '喝 5 口', color: '#DC2626' },
+        { text: '全场干杯', color: '#EA580C' },
+        { text: '左邻陪喝', color: '#0284C7' },
+      ];
+      const wheelState = { angle: 0, spinning: false, lastResult: '' };
+
+      function drawWheel() {
+        const cx = 150, cy = 150, r = 142;
+        wCtx.clearRect(0, 0, 300, 300);
+        const step = (Math.PI * 2) / WHEEL_ITEMS.length;
+        WHEEL_ITEMS.forEach((item, i) => {
+          const a0 = wheelState.angle + i * step - Math.PI / 2;
+          const a1 = a0 + step;
+          wCtx.beginPath();
+          wCtx.moveTo(cx, cy);
+          wCtx.arc(cx, cy, r, a0, a1);
+          wCtx.closePath();
+          wCtx.fillStyle = item.color;
+          wCtx.fill();
+          wCtx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+          wCtx.lineWidth = 2;
+          wCtx.stroke();
+
+          wCtx.save();
+          wCtx.translate(cx, cy);
+          wCtx.rotate(a0 + step / 2);
+          wCtx.textAlign = 'right';
+          wCtx.fillStyle = '#FFFFFF';
+          wCtx.font = 'bold 14px -apple-system, sans-serif';
+          wCtx.fillText(item.text, r - 14, 5);
+          wCtx.restore();
+        });
+        // Gold center hub
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, 24, 0, Math.PI * 2);
+        wCtx.fillStyle = '#FBBF24';
+        wCtx.fill();
+        wCtx.strokeStyle = '#FFFBEB';
+        wCtx.lineWidth = 3;
+        wCtx.stroke();
+      }
+
+      $('wheelSpinBtn').addEventListener('click', () => {
+        if (wheelState.spinning) return;
+        unlockAudioGesture();
+        wheelState.spinning = true;
+        wheelResultText.textContent = '🎡 转盘高速旋转中…';
+        const startAngle = wheelState.angle;
+        const delta = Math.PI * 2 * (5 + Math.random() * 4) + Math.random() * Math.PI * 2;
+        const dur = 3200;
+        const t0 = performance.now();
+        let lastSeg = -1;
+        const anim = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - p, 3.4);
+          wheelState.angle = startAngle + delta * ease;
+          drawWheel();
+          const step = (Math.PI * 2) / WHEEL_ITEMS.length;
+          const norm = (((-wheelState.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const seg = Math.floor(norm / step) % WHEEL_ITEMS.length;
+          if (seg !== lastSeg) {
+            lastSeg = seg;
+            playTickSound();
+          }
+          if (p < 1) {
+            requestAnimationFrame(anim);
+          } else {
+            wheelState.spinning = false;
+            const win = WHEEL_ITEMS[seg];
+            wheelState.lastResult = win.text;
+            wheelResultText.textContent = `🎉 转中：【${win.text}】！`;
+            if (win.text === '逃过一劫') playSafeSound();
+            else { playBoomSound(); launchSparks(); vibrate([90, 40, 160]); }
+          }
+        };
+        requestAnimationFrame(anim);
+      });
+      $('wheelLogBtn').addEventListener('click', () => quickLogDrink('转盘中奖者', `幸运大转盘(${wheelState.lastResult || '罚酒'})`, wheelState.lastResult && wheelState.lastResult.includes('杯') ? wheelState.lastResult.replace('喝', '') : ''));
+
+      // 6) 3D Russian Revolver (俄罗斯左轮)
+      const revCylinder = $('revCylinder');
+      const revStatusTitle = $('revStatusTitle');
+      const revStatusSub = $('revStatusSub');
+      const revBulletChips = $('revBulletChips');
+      const revState = { bullets: 1, chambers: [], idx: 0, dead: false, rot: 0 };
+
+      function reloadRevolver(bullets) {
+        revState.bullets = bullets || revState.bullets;
+        revState.chambers = [0, 0, 0, 0, 0, 0];
+        let placed = 0;
+        while (placed < revState.bullets) {
+          const pos = Math.floor(Math.random() * 6);
+          if (!revState.chambers[pos]) { revState.chambers[pos] = 1; placed++; }
+        }
+        revState.idx = 0;
+        revState.dead = false;
+        revState.rot += 360;
+        revBulletChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', Number(c.dataset.bullets) === revState.bullets));
+        revStatusTitle.textContent = `🔫 已装填 ${revState.bullets} 发实弹`;
+        revStatusSub.textContent = '点「扣动扳机」听天由命，空枪过关，实弹干杯！';
+        renderCylinder();
+      }
+
+      function renderCylinder() {
+        revCylinder.style.transform = `rotate(${revState.rot}deg)`;
+        let html = '';
+        for (let i = 0; i < 6; i++) {
+          const ang = (i * 60 - 90) * Math.PI / 180;
+          const x = 50 + Math.cos(ang) * 32;
+          const y = 50 + Math.sin(ang) * 32;
+          let cls = '';
+          if (i < revState.idx) cls = 'fired-safe';
+          else if (revState.dead && i === revState.idx) cls = 'fired-boom';
+          html += `<div class="cyl-hole ${cls}" style="left:${x}%;top:${y}%;"></div>`;
+        }
+        revCylinder.innerHTML = html;
+      }
+
+      $('revFireBtn').addEventListener('click', () => {
+        if (revState.dead) { reloadRevolver(revState.bullets); return; }
+        unlockAudioGesture();
+        revState.rot += 60;
+        if (revState.chambers[revState.idx] === 1) {
+          revState.dead = true;
+          revStatusTitle.textContent = '💥 砰！！命中实弹，干杯！';
+          revStatusSub.textContent = `第 ${revState.idx + 1} 枪中弹！点「重装」开始下一轮`;
+          playBoomSound();
+          vibrate([160, 60, 260]);
+          launchSparks();
+          appEl.classList.remove('shake');
+          void appEl.offsetWidth;
+          appEl.classList.add('shake');
+        } else {
+          revState.idx += 1;
+          playTickSound();
+          vibrate(20);
+          revStatusTitle.textContent = `😅 咔哒！空枪安全（第 ${revState.idx} / 6 枪）`;
+          revStatusSub.textContent = '传给下一位继续扣动扳机！';
+        }
+        renderCylinder();
+      });
+      $('revReloadBtn').addEventListener('click', () => reloadRevolver(revState.bullets));
+      revBulletChips.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip');
+        if (b) reloadRevolver(Number(b.dataset.bullets));
+      });
+
+      // 7) 3D Spin Bottle (转酒瓶 + 真心话大冒险)
+      const bottle3d = $('bottle3d');
+      const bottleTitle = $('bottleTitle');
+      const bottleDesc = $('bottleDesc');
+      const TRUTHS = [
+        '在场的人里，你第一印象最好的是谁？',
+        '说一件你手机里最不想被别人看到的东西！',
+        '你上一次心动是什么时候、因为什么？',
+        '如果必须和在场某人流落荒岛，你选谁？',
+        '说出你做过最社死的一件事！',
+        '你心里现在有没有一个放不下的人？',
+      ];
+      const DARES = [
+        '立刻给微信置顶好友发一条“其实我一直想告诉你…”',
+        '用深情播音腔朗读你最近一条朋友圈或聊天记录',
+        '和左手边的人对视 10 秒，谁先笑谁喝半杯',
+        '模仿一种动物叫声并摆姿势维持 5 秒',
+        '现场给大家表演一段 10 秒即兴才艺或清唱两句',
+        '让右手边的人帮你选一个搞笑微信头像挂 10 分钟',
+      ];
+      let bottleDeg = 0;
+
+      function spinBottle() {
+        unlockAudioGesture();
+        bottleDeg += 720 + Math.floor(Math.random() * 720);
+        bottle3d.style.transform = `rotate(${bottleDeg}deg)`;
+        playDiceShakeSound();
+        vibrate(25);
+        bottleTitle.textContent = '🍾 酒瓶旋转中…';
+        bottleDesc.textContent = '看看瓶口停下来指向谁！';
+        setTimeout(() => {
+          playSafeSound();
+          bottleTitle.textContent = '🎯 瓶口指到你了！';
+          bottleDesc.textContent = '选「抽真心话」或「抽大冒险」，不敢就认怂罚酒！';
+        }, 2800);
+      }
+      $('bottleStage').addEventListener('click', spinBottle);
+      $('bottleSpinBtn').addEventListener('click', spinBottle);
+      $('bottleTruthBtn').addEventListener('click', () => {
+        unlockAudioGesture();
+        playCardFlipSound();
+        bottleTitle.textContent = '💬 真心话';
+        bottleDesc.textContent = TRUTHS[Math.floor(Math.random() * TRUTHS.length)];
+      });
+      $('bottleDareBtn').addEventListener('click', () => {
+        unlockAudioGesture();
+        playCardFlipSound();
+        bottleTitle.textContent = '⚡ 大冒险';
+        bottleDesc.textContent = DARES[Math.floor(Math.random() * DARES.length)];
+      });
+      $('bottleLogBtn').addEventListener('click', () => quickLogDrink('认怂选手', '转酒瓶认怂罚酒'));
+
+      // 8) Never Have I Ever (我从来没有)
+      const NV_BANK = {
+        party: [
+          '我从来没有喝到断片、第二天完全不记得怎么回的家',
+          '我从来没有在酒桌上偷偷把酒倒进茶杯或花盆里',
+          '我从来没有嘴上说“今晚绝不喝”结果喝得最多',
+          '我从来没有喝醉后抱着朋友哭着诉苦',
+          '我从来没有在酒后冲动网购了一堆莫名其妙的东西',
+        ],
+        love: [
+          '我从来没有在喝完酒后给前任发过消息或打过电话',
+          '我从来没有偷偷视奸过前任的新对象',
+          '我从来没有同时对两个人产生过好感',
+          '我从来没有为了某个人熬夜等消息到天亮',
+          '我从来没有在朋友圈发过只针对某一个人的暗示文案',
+        ],
+        oops: [
+          '我从来没有在公共场合摔过一个响亮的跤',
+          '我从来没有把吐槽老板/朋友的消息发错群',
+          '我从来没有认错人还热情打招呼聊了半天',
+          '我从来没有在开会或上课时忘记关麦发出奇怪声音',
+          '我从来没有上完厕所才发现没带纸',
+        ],
+      };
+      const nvCatChips = $('nvCatChips');
+      const nvCard = $('nvCard');
+      const nvQuestion = $('nvQuestion');
+      let nvCat = 'party', nvIdx = 0;
+
+      function nextNever() {
+        unlockAudioGesture();
+        const list = NV_BANK[nvCat] || NV_BANK.party;
+        nvQuestion.textContent = list[nvIdx % list.length];
+        nvIdx += 1;
+        nvCard.classList.remove('pop-anim');
+        void nvCard.offsetWidth;
+        nvCard.classList.add('pop-anim');
+        playCardFlipSound();
+        vibrate(18);
+      }
+      nvCatChips.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip');
+        if (!b) return;
+        nvCat = b.dataset.cat;
+        nvCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === nvCat));
+        nextNever();
+      });
+      $('nvNextBtn').addEventListener('click', nextNever);
+      $('nvLogBtn').addEventListener('click', () => quickLogDrink('踩中自爆者', '我从来没有踩中'));
+
+      // 9) Blackjack 21 (21点拼胆量)
+      const bjHand = $('bjHand');
+      const bjScorePill = $('bjScorePill');
+      const bjMsg = $('bjMsg');
+      const bjState = { deck: [], hand: [], bust: false };
+
+      function calcBjScore(hand) {
+        let sum = 0, aces = 0;
+        for (const c of hand) {
+          if (c.rank === 'A') { sum += 11; aces += 1; }
+          else if (['J', 'Q', 'K'].includes(c.rank)) sum += 10;
+          else sum += Number(c.rank);
+        }
+        while (sum > 21 && aces > 0) { sum -= 10; aces -= 1; }
+        return sum;
+      }
+
+      function resetBlackjack() {
+        if (bjState.deck.length < 10) bjState.deck = createLocalDeck();
+        bjState.hand = [];
+        bjState.bust = false;
+        bjHand.innerHTML = '';
+        bjScorePill.textContent = '🃏 当前点数：0 点';
+        bjMsg.textContent = '点「要一张牌」尽量凑近 21 点，超过 21 点直接爆牌罚喝！';
+      }
+
+      $('bjHitBtn').addEventListener('click', () => {
+        unlockAudioGesture();
+        if (bjState.bust) { resetBlackjack(); return; }
+        if (bjState.deck.length === 0) bjState.deck = createLocalDeck();
+        const c = bjState.deck.pop();
+        bjState.hand.push(c);
+        const isRed = c.suit === '♥' || c.suit === '♦';
+        bjHand.innerHTML += `<div class="bj-card ${isRed ? 'red' : ''}"><span>${c.rank}</span><span>${c.suit}</span></div>`;
+        const score = calcBjScore(bjState.hand);
+        bjScorePill.textContent = `🃏 当前点数：${score} 点`;
+        if (score > 21) {
+          bjState.bust = true;
+          bjMsg.textContent = `💥 ${score} 点爆牌！直接罚喝！`;
+          playBoomSound();
+          vibrate([120, 60, 220]);
+          launchSparks();
+        } else if (score === 21) {
+          bjMsg.textContent = '🔥 完美 21 点！全场膜拜，下家压力拉满！';
+          playSafeSound();
+          launchSparks();
+        } else {
+          playCardFlipSound();
+          vibrate(16);
+          bjMsg.textContent = `目前 ${score} 点，还要继续赌一张吗？`;
+        }
+      });
+      $('bjResetBtn').addEventListener('click', resetBlackjack);
+
+      // 10) 3D RPS King (猜拳王)
+      const RPS_ICON = { rock: '✊', scissors: '✌️', paper: '🖐️' };
+      const rpsStepTag = $('rpsStepTag');
+      const rpsArenaEmoji = $('rpsArenaEmoji');
+      const rpsArenaMsg = $('rpsArenaMsg');
+      const rpsState = { p1: null, p2: null };
+
+      function resetRps() {
+        rpsState.p1 = null;
+        rpsState.p2 = null;
+        rpsStepTag.textContent = '✊ 双人暗选对决 · 玩家 1 先选';
+        rpsArenaEmoji.textContent = '❓ VS ❓';
+        rpsArenaMsg.textContent = '玩家 1 偷偷点下方拳势，选完传给玩家 2';
+      }
+
+      $('rpsChoices').addEventListener('click', (e) => {
+        const b = e.target.closest('.rps-btn');
+        if (!b) return;
+        unlockAudioGesture();
+        const choice = b.dataset.rps;
+        if (!rpsState.p1) {
+          rpsState.p1 = choice;
+          playTickSound();
+          vibrate(18);
+          rpsStepTag.textContent = '✊ 玩家 1 已锁定 · 请玩家 2 选择';
+          rpsArenaEmoji.textContent = '🔒 VS ❓';
+          rpsArenaMsg.textContent = '玩家 2 点下方拳势，立刻亮拳决胜负！';
+        } else if (!rpsState.p2) {
+          rpsState.p2 = choice;
+          rpsArenaEmoji.textContent = `${RPS_ICON[rpsState.p1]} VS ${RPS_ICON[rpsState.p2]}`;
+          if (rpsState.p1 === rpsState.p2) {
+            rpsStepTag.textContent = '🤝 平局！';
+            rpsArenaMsg.textContent = '势均力敌，再来一局！';
+            playSafeSound();
+          } else {
+            const p1Wins = (rpsState.p1 === 'rock' && rpsState.p2 === 'scissors') ||
+                           (rpsState.p1 === 'scissors' && rpsState.p2 === 'paper') ||
+                           (rpsState.p1 === 'paper' && rpsState.p2 === 'rock');
+            rpsStepTag.textContent = p1Wins ? '🏆 玩家 1 获胜！' : '🏆 玩家 2 获胜！';
+            rpsArenaMsg.textContent = p1Wins ? '玩家 2 猜拳落败，罚喝！' : '玩家 1 猜拳落败，罚喝！';
+            playBoomSound();
+            vibrate([90, 40, 180]);
+            launchSparks();
+          }
+        }
+      });
+      $('rpsResetBtn').addEventListener('click', resetRps);
+      $('rpsLogBtn').addEventListener('click', () => quickLogDrink('猜拳输家', '3D 猜拳王落败'));
+
       roulettePad.addEventListener('touchstart', (e) => {
         e.preventDefault();
         unlockAudioGesture();
@@ -5785,6 +6639,32 @@
           state.mode = 'undercover';
           startUndercover(uc.count);
           setView('undercover');
+        } else if (g === 'croc') {
+          state.mode = 'croc';
+          resetCroc();
+          setView('croc');
+        } else if (g === 'wheel') {
+          state.mode = 'wheel';
+          drawWheel();
+          setView('wheel');
+        } else if (g === 'revolver') {
+          state.mode = 'revolver';
+          reloadRevolver(1);
+          setView('revolver');
+        } else if (g === 'bottle') {
+          state.mode = 'bottle';
+          setView('bottle');
+        } else if (g === 'never') {
+          state.mode = 'never';
+          setView('never');
+        } else if (g === 'blackjack') {
+          state.mode = 'blackjack';
+          resetBlackjack();
+          setView('blackjack');
+        } else if (g === 'rps') {
+          state.mode = 'rps';
+          resetRps();
+          setView('rps');
         }
       }
 
@@ -5792,7 +6672,8 @@
         const card = e.target.closest('.hall-card');
         if (!card) return;
         const g = card.dataset.openGame;
-        if (g === 'roulette' || g === 'mostlikely' || g === 'fivesec' || g === 'undercover') {
+        const localOnlyGames = ['roulette', 'mostlikely', 'fivesec', 'undercover', 'croc', 'wheel', 'revolver', 'bottle', 'never', 'blackjack', 'rps'];
+        if (localOnlyGames.includes(g)) {
           openLocalGame(g);
           return;
         }
