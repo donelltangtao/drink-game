@@ -1691,12 +1691,12 @@
 
     /* Mini 3D Die for Face Picker & Reveal */
     .die-mini {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      padding: 3px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      padding: 4px;
       background: linear-gradient(145deg, #FFFFFF, #CBD5E1);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 1px #FFFFFF;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 1px #FFFFFF;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -1705,14 +1705,14 @@
     }
 
     .die-mini .pip {
-      width: 4.5px;
-      height: 4.5px;
+      width: 5.5px;
+      height: 5.5px;
       box-shadow: none;
     }
 
     .die-mini .pip.big-one {
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
     }
 
     .die-mini.reveal-sm {
@@ -3884,11 +3884,12 @@
         return `<div class="${isMini ? 'die-mini' : 'die-3d'} ${extraClass}"${styleAttr}>${cells}</div>`;
       }
 
-      // Render 3D mini dice inside the 6 face-picker buttons once
+      // Render pure 3D dice icons inside the 6 face-picker buttons (no redundant text)
       function initFacePickerDice() {
         bidFacePicker.querySelectorAll('.face-btn').forEach((btn) => {
           const f = Number(btn.dataset.face);
-          btn.innerHTML = `${renderDieHtml(f, '', true)}<small>${f === 1 ? '1(斋)' : `${f}点`}</small>`;
+          btn.innerHTML = renderDieHtml(f, '', true);
+          btn.setAttribute('aria-label', `${f}点`);
         });
       }
 
@@ -3962,7 +3963,9 @@
             btn.classList.toggle('active', legal && f === state.bidFace);
           });
           diceSubmitBidBtn.textContent = `喊：${state.bidQty} 个 ${state.bidFace}`;
-          diceOpenBtn.disabled = !cb;
+          const isMyOwnBid = Boolean(cb && cb.playerId === state.playerId);
+          diceOpenBtn.disabled = !cb || isMyOwnBid;
+          diceOpenBtn.textContent = isMyOwnBid ? '等对方开' : '💥 开！';
         } else {
           const rev = d.reveal;
           diceRevealTitle.textContent = `${rev.loserName} 输了 · 罚喝 ${formatDrink(state.room.config)}！`;

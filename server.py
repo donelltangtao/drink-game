@@ -759,6 +759,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         await writer.drain()
                         return
                     cb = d["currentBid"]
+                    if cb["playerId"] == pid:
+                        writer.write(json_response(400, "Bad Request", {"error": "不能自己开自己，等对方开你！"}))
+                        await writer.drain()
+                        return
                     bid_qty, bid_face = cb["qty"], cb["face"]
                     wild_ones = d["wildOnes"] and bid_face != 1
                     actual_count = 0
