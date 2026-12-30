@@ -1231,6 +1231,7 @@
         // Local round state
         currentClicks: 0,
         bombIndex: 1,
+        lastBombIndex: null,
         busy: false,
         phase: 'setup', // 'setup' | 'online_entry' | 'online_lobby' | 'play' | 'result'
         // Online room state
@@ -1562,6 +1563,36 @@
         return min + Math.floor(Math.random() * range);
       }
 
+      function randomFloat() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] / 0x100000000;
+        }
+        return Math.random();
+      }
+
+      function pickBombIndex(maxClicks, lastBomb) {
+        if (maxClicks <= 1) return 1;
+        const upper = maxClicks - 1; // 严格在过程当中触发，绝不落到最后一次
+        if (upper === 1) return 1;
+        const weights = [];
+        let total = 0;
+        for (let k = 1; k <= upper; k++) {
+          let w = 1.0;
+          if (upper >= 5 && k === 1) w = 0.65;
+          if (lastBomb && k === lastBomb && upper >= 3) w *= 0.2;
+          weights.push(w);
+          total += w;
+        }
+        let r = randomFloat() * total;
+        for (let i = 0; i < weights.length; i++) {
+          r -= weights[i];
+          if (r < 0) return i + 1;
+        }
+        return upper;
+      }
+
       function formatDrink(cfg) {
         return cfg.sipMode === 'preset' ? cfg.sipPreset : `${cfg.sipNumber} 口`;
       }
@@ -1657,7 +1688,8 @@
         requestWakeLock();
         state.mode = 'local';
         state.currentClicks = 0;
-        state.bombIndex = randomInt(1, state.maxClicks);
+        state.bombIndex = pickBombIndex(state.maxClicks, state.lastBombIndex);
+        state.lastBombIndex = state.bombIndex;
         state.busy = false;
 
         tapBtn.className = 'tap-btn';

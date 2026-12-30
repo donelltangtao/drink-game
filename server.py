@@ -4,6 +4,8 @@
 零第三方依赖，仅使用 Python 3 标准库（asyncio），内存占用约 15MB。
 """
 
+from __future__ import annotations
+
 import asyncio
 import gzip
 import json
@@ -58,6 +60,39 @@ def clamp_int(val, lo: int, hi: int, default: int) -> int:
     except (TypeError, ValueError):
         return default
     return max(lo, min(hi, n))
+
+
+def pick_bomb_index(max_clicks: int, last_bomb: int | None = None) -> int:
+    """
+    过程触发机制（绝不拖到最后一次）：
+    - max_clicks == 1 时第 1 次触发
+    - max_clicks >= 2 时严格在 1..(max_clicks - 1) 之间随机触发，绝不落到最后 1 次
+    - 同时避免连续两轮频繁撞在同一点位
+    """
+    if max_clicks <= 1:
+        return 1
+    upper = max_clicks - 1  # 严格排除最后一次
+    if upper == 1:
+        return 1
+
+    weights = []
+    for k in range(1, upper + 1):
+        # 过程内均匀偏中段，避免总在极端位置
+        w = 1.0
+        if upper >= 5 and k == 1:
+            w = 0.65
+        if last_bomb is not None and k == last_bomb and upper >= 3:
+            w *= 0.2
+        weights.append(w)
+
+    total = sum(weights)
+    r = (secrets.randbits(32) / 0x100000000) * total
+    acc = 0.0
+    for idx, w in enumerate(weights, start=1):
+        acc += w
+        if r < acc:
+            return idx
+    return upper
 
 
 def sanitize_config(data: dict, fallback: dict | None = None) -> dict:
@@ -293,6 +328,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "roundNo": 0,
                 "currentClicks": 0,
                 "bombIndex": 1,
+                "lastBombIndex": None,
                 "lastTap": None,
                 "boom": None,
                 "players": {
@@ -398,7 +434,8 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     max_clicks = room["config"]["maxClicks"]
                     room["roundNo"] += 1
                     room["currentClicks"] = 0
-                    room["bombIndex"] = secrets.randbelow(max_clicks) + 1
+                    room["bombIndex"] = pick_bomb_index(max_clicks, room.get("lastBombIndex"))
+                    room["lastBombIndex"] = room["bombIndex"]
                     room["lastTap"] = None
                     room["boom"] = None
                     room["phase"] = "play"
