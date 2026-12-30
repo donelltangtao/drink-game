@@ -62,37 +62,28 @@ def clamp_int(val, lo: int, hi: int, default: int) -> int:
     return max(lo, min(hi, n))
 
 
-def pick_bomb_index(max_clicks: int, last_bomb: int | None = None) -> int:
+def tap_hit_probability(max_clicks: int) -> float:
+    """方案 B：每次点屏独立高风险判定，确保前几下随时可能爆。"""
+    if max_clicks <= 5:
+        return 0.25
+    if max_clicks <= 15:
+        return 0.18
+    return 0.15
+
+
+def roll_tap_hit(click_no: int, max_clicks: int) -> bool:
     """
-    过程触发机制（绝不拖到最后一次）：
-    - max_clicks == 1 时第 1 次触发
-    - max_clicks >= 2 时严格在 1..(max_clicks - 1) 之间随机触发，绝不落到最后 1 次
-    - 同时避免连续两轮频繁撞在同一点位
+    方案 B 实时判定：
+    - max_clicks == 1：第 1 次必中
+    - max_clicks >= 2：绝不拖到最后 1 次（最晚在第 max_clicks - 1 次保底触发）
+    - 之前每一次点屏都按独立高风险概率判定，第 1 下就随时可能爆
     """
     if max_clicks <= 1:
-        return 1
-    upper = max_clicks - 1  # 严格排除最后一次
-    if upper == 1:
-        return 1
-
-    weights = []
-    for k in range(1, upper + 1):
-        # 过程内均匀偏中段，避免总在极端位置
-        w = 1.0
-        if upper >= 5 and k == 1:
-            w = 0.65
-        if last_bomb is not None and k == last_bomb and upper >= 3:
-            w *= 0.2
-        weights.append(w)
-
-    total = sum(weights)
-    r = (secrets.randbits(32) / 0x100000000) * total
-    acc = 0.0
-    for idx, w in enumerate(weights, start=1):
-        acc += w
-        if r < acc:
-            return idx
-    return upper
+        return True
+    if click_no >= max_clicks - 1:
+        return True
+    p = tap_hit_probability(max_clicks)
+    return (secrets.randbits(32) / 0x100000000) < p
 
 
 def sanitize_config(data: dict, fallback: dict | None = None) -> dict:
@@ -474,8 +465,6 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     max_clicks = room["config"]["maxClicks"]
                     room["roundNo"] += 1
                     room["currentClicks"] = 0
-                    room["bombIndex"] = pick_bomb_index(max_clicks, room.get("lastBombIndex"))
-                    room["lastBombIndex"] = room["bombIndex"]
                     room["lastTap"] = None
                     room["boom"] = None
                     room["phase"] = "play"
@@ -512,7 +501,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     player["lastTapAt"] = now
                     room["currentClicks"] += 1
                     click_no = room["currentClicks"]
-                    is_hit = click_no >= room["bombIndex"]
+                    is_hit = roll_tap_hit(click_no, room["config"]["maxClicks"])
                     tap_info = {
                         "clickNo": click_no,
                         "playerId": pid,
@@ -594,6 +583,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         except Exception:
             pass
         try:
+            await asyncio.sleep(0.015)
             writer.close()
             await writer.wait_closed()
         except Exception:

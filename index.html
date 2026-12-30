@@ -1687,8 +1687,10 @@
         }
       });
 
-      // ---------- Audio & Haptics ----------
+      // ---------- Audio & Haptics (iOS Safari / WeChat Unlocked + Loud) ----------
       let audioCtx = null;
+      let audioUnlocked = false;
+
       function ensureAudio() {
         if (!state.soundOn) return null;
         if (!audioCtx) {
@@ -1701,16 +1703,36 @@
         return audioCtx;
       }
 
+      function unlockAudioGesture() {
+        if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          // Play a 1-sample silent buffer synchronously inside user gesture to unlock iOS WebAudio
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+          audioUnlocked = true;
+        } catch (_) {}
+      }
+
+      ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+        document.addEventListener(evt, unlockAudioGesture, { passive: true });
+      });
+
       function playTickSound() {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(70, now + 0.12);
-        gain.gain.setValueAtTime(0.22, now);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
+        gain.gain.setValueAtTime(0.55, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1722,17 +1744,17 @@
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        [523.25, 659.25].forEach((freq, i) => {
+        [587.33, 880.0].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + i * 0.06);
-          gain.gain.setValueAtTime(0.16, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          osc.frequency.setValueAtTime(freq, now + i * 0.065);
+          gain.gain.setValueAtTime(0.42, now + i * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.24);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.24);
+          osc.start(now + i * 0.065);
+          osc.stop(now + i * 0.065 + 0.26);
         });
       }
 
@@ -1740,29 +1762,32 @@
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
+
+        // Punchy sub-bass drop
         const sub = ctx.createOscillator();
         const subGain = ctx.createGain();
         sub.type = 'sawtooth';
-        sub.frequency.setValueAtTime(190, now);
-        sub.frequency.exponentialRampToValueAtTime(42, now + 0.48);
-        subGain.gain.setValueAtTime(0.32, now);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        sub.frequency.setValueAtTime(220, now);
+        sub.frequency.exponentialRampToValueAtTime(52, now + 0.52);
+        subGain.gain.setValueAtTime(0.65, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
         sub.connect(subGain);
         subGain.connect(ctx.destination);
         sub.start(now);
-        sub.stop(now + 0.52);
+        sub.stop(now + 0.58);
 
-        [311.13, 392.0, 466.16, 622.25].forEach((freq, idx) => {
+        // Loud party horn / alarm chord
+        [392.0, 493.88, 587.33, 783.99].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'square';
+          osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(freq, now + 0.02);
-          gain.gain.setValueAtTime(0.075, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55 + idx * 0.04);
+          gain.gain.setValueAtTime(0.22, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62 + idx * 0.04);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now + 0.02);
-          osc.stop(now + 0.62 + idx * 0.04);
+          osc.stop(now + 0.68 + idx * 0.04);
         });
       }
 
@@ -1852,25 +1877,11 @@
         return Math.random();
       }
 
-      function pickBombIndex(maxClicks, lastBomb) {
-        if (maxClicks <= 1) return 1;
-        const upper = maxClicks - 1; // 严格在过程当中触发，绝不落到最后一次
-        if (upper === 1) return 1;
-        const weights = [];
-        let total = 0;
-        for (let k = 1; k <= upper; k++) {
-          let w = 1.0;
-          if (upper >= 5 && k === 1) w = 0.65;
-          if (lastBomb && k === lastBomb && upper >= 3) w *= 0.2;
-          weights.push(w);
-          total += w;
-        }
-        let r = randomFloat() * total;
-        for (let i = 0; i < weights.length; i++) {
-          r -= weights[i];
-          if (r < 0) return i + 1;
-        }
-        return upper;
+      function rollLocalTapHit(clickNo, maxClicks) {
+        if (maxClicks <= 1) return true;
+        if (clickNo >= maxClicks - 1) return true;
+        const p = maxClicks <= 5 ? 0.25 : (maxClicks <= 15 ? 0.18 : 0.15);
+        return randomFloat() < p;
       }
 
       function formatDrink(cfg) {
@@ -2098,8 +2109,6 @@
         state.loserName = localLoserInput.value.trim();
         state.localRoundNo += 1;
         state.currentClicks = 0;
-        state.bombIndex = pickBombIndex(state.maxClicks, state.lastBombIndex);
-        state.lastBombIndex = state.bombIndex;
         state.lastRecordId = '';
         state.busy = false;
 
@@ -2132,7 +2141,7 @@
         tapSubText.textContent = '开奖中';
 
         const nextClick = state.currentClicks + 1;
-        const isHit = nextClick === state.bombIndex;
+        const isHit = rollLocalTapHit(nextClick, state.maxClicks);
 
         setTimeout(() => {
           state.currentClicks = nextClick;
@@ -2574,7 +2583,13 @@
         state.soundOn = !state.soundOn;
         savePrefs();
         renderSoundBtn();
-        if (state.soundOn) playTickSound();
+        if (state.soundOn) {
+          unlockAudioGesture();
+          playSafeSound();
+          showToast('🔊 音效已开启（iPhone 请关闭侧边静音键）');
+        } else {
+          showToast('🔇 已静音');
+        }
       });
 
       tabLocal.addEventListener('click', () => {
