@@ -1457,7 +1457,7 @@
 
     .xj-shuffle-btn:active { transform: scale(0.95); }
 
-    /* ================= LIAR'S DICE VIEW ================= */
+    /* ================= LIAR'S DICE VIEW (LUXURY 3D DICE CUP) ================= */
     .dice-hud {
       margin-top: 6px;
       display: flex;
@@ -1468,12 +1468,12 @@
     }
 
     .dice-rule-pill {
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.48);
       color: #FDE68A;
     }
 
@@ -1485,75 +1485,218 @@
 
     .dice-current-bid {
       margin-top: 6px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(255, 46, 84, 0.14));
-      border: 1px solid rgba(129, 140, 248, 0.38);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(255, 46, 84, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.35);
       text-align: center;
       flex-shrink: 0;
     }
 
     .dice-bid-label {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
     .dice-bid-main {
-      margin-top: 3px;
-      font-size: clamp(22px, 3.6vh, 28px);
+      margin-top: 2px;
+      font-size: clamp(21px, 3.4vh, 27px);
       font-weight: 900;
       color: #FFFFFF;
       letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .dice-bid-main span {
       color: #FDE68A;
     }
 
-    .dice-cup-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+    /* Luxury Velvet Dice Tray */
+    .dice-tray-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 14px 14px 16px;
+      background: radial-gradient(circle at 50% 35%, #19382E 0%, #0D201B 68%, #091512 100%);
+      border: 2px solid rgba(251, 191, 36, 0.38);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.6),
+        inset 0 0 34px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(251, 191, 36, 0.25);
+      overflow: hidden;
     }
 
-    .die-tile {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #25253E, #151526);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    .dice-tray-card .card-label-row {
+      margin-bottom: 12px;
+    }
+
+    .dice-tray-card .card-label {
+      color: #A7F3D0;
+      font-weight: 700;
+    }
+
+    /* 3 on top, 2 centered below — HUGE tactile dice! */
+    .dice-cup-stage {
+      position: relative;
+      min-height: clamp(168px, 24vh, 206px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: clamp(26px, 4.4vh, 34px);
-      line-height: 1;
-      color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      gap: 14px;
+      padding: 4px 0;
+    }
+
+    .dice-cup-row-top,
+    .dice-cup-row-bot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 4vw, 22px);
+    }
+
+    /* Real 3D Ivory Pip Die */
+    .die-3d {
+      width: clamp(68px, 19vw, 84px);
+      height: clamp(68px, 19vw, 84px);
+      border-radius: 18px;
+      padding: 10px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F1F5F9 58%, #CBD5E1 100%);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.55),
+        0 3px 0 #94A3B8,
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(100, 116, 139, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      position: relative;
       transition: transform 0.18s ease;
     }
 
-    .die-tile.wild-one {
-      border-color: rgba(251, 191, 36, 0.72);
+    .die-3d.wild-one {
+      box-shadow:
+        0 10px 24px rgba(251, 191, 36, 0.48),
+        0 3px 0 #D97706,
+        0 0 0 2.5px #FBBF24,
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+    }
+
+    .die-3d.roll-anim {
+      animation: dieTumble 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes dieTumble {
+      0% { transform: scale(0.72) rotate(-28deg) translateY(-10px); opacity: 0.5; }
+      55% { transform: scale(1.08) rotate(12deg) translateY(2px); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg) translateY(0); }
+    }
+
+    .pip {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #334155 0%, #0F172A 75%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .pip.red {
+      background: radial-gradient(circle at 35% 35%, #FF4D6D 0%, #DC2626 75%);
+      box-shadow: inset 0 1px 2px rgba(127, 29, 29, 0.6), 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .pip.big-one {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Leather & Gold Dice Cup Cover */
+    .dice-cup-lid {
+      position: absolute;
+      inset: -4px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 30%, #272238 0%, #14111F 72%, #0C0A14 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 1px 16px rgba(251, 191, 36, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 5;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .dice-cup-lid .lid-icon {
+      font-size: 40px;
+      filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.4));
+    }
+
+    .dice-cup-lid .lid-title {
+      font-size: 16px;
+      font-weight: 800;
       color: #FDE68A;
-      background: linear-gradient(145deg, #3A2C12, #1E170A);
+      letter-spacing: 1px;
     }
 
-    .die-tile.covered {
-      color: rgba(148, 163, 184, 0.45);
-      font-size: 20px;
-      background: #12121E;
-      border-style: dashed;
+    .dice-cup-lid .lid-sub {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .die-tile.roll-anim {
-      animation: dieShake 0.35s ease;
+    /* Mini 3D Die for Face Picker & Reveal */
+    .die-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      padding: 3px;
+      background: linear-gradient(145deg, #FFFFFF, #CBD5E1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 1px #FFFFFF;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      flex-shrink: 0;
     }
 
-    @keyframes dieShake {
-      0% { transform: scale(0.85) rotate(-12deg); }
-      50% { transform: scale(1.06) rotate(10deg); }
-      100% { transform: scale(1) rotate(0deg); }
+    .die-mini .pip {
+      width: 4.5px;
+      height: 4.5px;
+      box-shadow: none;
+    }
+
+    .die-mini .pip.big-one {
+      width: 8px;
+      height: 8px;
+    }
+
+    .die-mini.reveal-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      padding: 4px;
+      opacity: 0.48;
+      transform: scale(0.94);
+    }
+
+    .die-mini.reveal-sm .pip {
+      width: 5.5px;
+      height: 5.5px;
+    }
+
+    .die-mini.reveal-sm .pip.big-one {
+      width: 10px;
+      height: 10px;
+    }
+
+    .die-mini.reveal-sm.match {
+      opacity: 1;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #FBBF24, 0 4px 12px rgba(251, 191, 36, 0.55);
     }
 
     .face-picker {
@@ -1563,18 +1706,17 @@
     }
 
     .face-btn {
-      height: clamp(42px, 5.6vh, 48px);
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      height: clamp(50px, 6.6vh, 58px);
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.05);
       color: #FFFFFF;
-      font-size: 16px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.05;
+      gap: 3px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
@@ -1582,17 +1724,20 @@
     .face-btn small {
       font-size: 10px;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .face-btn.active {
       background: rgba(251, 191, 36, 0.22);
-      border-color: rgba(251, 191, 36, 0.75);
+      border-color: rgba(251, 191, 36, 0.85);
       color: #FDE68A;
+      transform: translateY(-1px);
     }
 
+    .face-btn.active small { color: #FDE68A; }
+
     .face-btn:disabled {
-      opacity: 0.24;
+      opacity: 0.22;
       cursor: not-allowed;
       filter: grayscale(1);
     }
@@ -1630,7 +1775,7 @@
     }
 
     .reveal-banner h3 {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       color: #FDE68A;
     }
@@ -1644,7 +1789,7 @@
     .reveal-hands {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       margin-top: 8px;
     }
 
@@ -1653,10 +1798,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .reveal-name {
@@ -1668,27 +1813,7 @@
 
     .reveal-dice-strip {
       display: flex;
-      gap: 5px;
-    }
-
-    .mini-die {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      color: #94A3B8;
-    }
-
-    .mini-die.match {
-      background: rgba(251, 191, 36, 0.24);
-      border-color: rgba(251, 191, 36, 0.8);
-      color: #FDE68A;
-      font-weight: 800;
+      gap: 6px;
     }
 
     /* ================= NUMBER BOMB VIEW ================= */
@@ -2221,13 +2346,13 @@
 
       <div class="scroll-body">
         <div class="setup-inner">
-          <!-- My Private 5-Dice Cup -->
-          <div class="card">
+          <!-- My Private 5-Dice Cup (Luxury Velvet Tray) -->
+          <div class="dice-tray-card">
             <div class="card-label-row">
               <span class="card-label" id="diceCupLabel">我的私密骰盅（仅自己可见）</span>
               <button class="copy-link-btn" id="diceToggleCoverBtn" type="button">🙈 盖住防偷看</button>
             </div>
-            <div class="dice-cup-row" id="myDiceRow"></div>
+            <div class="dice-cup-stage" id="myDiceRow"></div>
           </div>
 
           <!-- Smart Filtered Bidding Controls (Online Playing Only) -->
@@ -3570,6 +3695,37 @@
         }
       }
 
+      const DIE_PIP_POSITIONS = {
+        1: [5],
+        2: [1, 9],
+        3: [1, 5, 9],
+        4: [1, 3, 7, 9],
+        5: [1, 3, 5, 7, 9],
+        6: [1, 3, 4, 6, 7, 9],
+      };
+
+      function renderDieHtml(val, extraClass = '', isMini = false) {
+        const spots = DIE_PIP_POSITIONS[val] || [5];
+        const isRed = val === 1 || val === 4;
+        let cells = '';
+        for (let cell = 1; cell <= 9; cell++) {
+          if (spots.includes(cell)) {
+            cells += `<span class="pip${isRed ? ' red' : ''}${val === 1 ? ' big-one' : ''}"></span>`;
+          } else {
+            cells += '<span></span>';
+          }
+        }
+        return `<div class="${isMini ? 'die-mini' : 'die-3d'} ${extraClass}">${cells}</div>`;
+      }
+
+      // Render 3D mini dice inside the 6 face-picker buttons once
+      function initFacePickerDice() {
+        bidFacePicker.querySelectorAll('.face-btn').forEach((btn) => {
+          const f = Number(btn.dataset.face);
+          btn.innerHTML = `${renderDieHtml(f, '', true)}<small>${f === 1 ? '1(斋)' : `${f}点`}</small>`;
+        });
+      }
+
       function renderDiceUI(animateRoll) {
         const isOnline = state.mode === 'online' && Boolean(state.room && state.room.dice);
         const d = isOnline ? state.room.dice : null;
@@ -3579,16 +3735,29 @@
         diceWildPill.textContent = wildOnes ? '✨ 1点万能（叫1变斋）' : '🔒 斋局（1不算万能）';
         diceWildPill.classList.toggle('strict', !wildOnes);
         diceTotalHint.textContent = isOnline ? `全场 ${d.playerCount} 人 · 共 ${d.totalDice} 颗骰子` : '单机私人骰盅 · 5 颗骰子';
-        diceCupLabel.textContent = isOnline ? '我的私密骰盅（仅自己可见）' : '我的 5 颗骰子（盖住防偷看）';
+        diceCupLabel.textContent = isOnline ? '我的私密骰盅（仅自己可见）' : '我的 5 颗骰子（点盖住防偷看）';
         diceToggleCoverBtn.textContent = state.diceCovered ? '👀 掀开偷看' : '🙈 盖住防偷看';
 
-        myDiceRow.innerHTML = (hand.length ? hand : [1, 2, 3, 4, 5]).map((v) => {
-          if (state.diceCovered) {
-            return '<div class="die-tile covered">？</div>';
-          }
-          const isWild = wildOnes && v === 1;
-          return `<div class="die-tile ${isWild ? 'wild-one' : ''} ${animateRoll ? 'roll-anim' : ''}">${DIE_GLYPHS[v]}</div>`;
-        }).join('');
+        const diceArr = hand.length ? hand : [1, 2, 3, 4, 5];
+        const makeTile = (v) => {
+          const cls = `${wildOnes && v === 1 ? 'wild-one ' : ''}${animateRoll ? 'roll-anim' : ''}`;
+          return renderDieHtml(v, cls, false);
+        };
+        const lidHtml = state.diceCovered
+          ? `<div class="dice-cup-lid" id="diceLidCover"><span class="lid-icon">🥃</span><span class="lid-title">骰盅已盖住</span><span class="lid-sub">轻点此处即可偷看点数</span></div>`
+          : '';
+        myDiceRow.innerHTML = `
+          <div class="dice-cup-row-top">${diceArr.slice(0, 3).map(makeTile).join('')}</div>
+          <div class="dice-cup-row-bot">${diceArr.slice(3, 5).map(makeTile).join('')}</div>
+          ${lidHtml}
+        `;
+        const lidEl = $('diceLidCover');
+        if (lidEl) {
+          lidEl.addEventListener('click', () => {
+            state.diceCovered = false;
+            renderDiceUI(false);
+          });
+        }
 
         diceLocalBar.classList.toggle('hidden', isOnline);
         if (!isOnline) {
@@ -3604,7 +3773,7 @@
         const cb = d.currentBid;
         if (cb) {
           diceBidWho.textContent = `当前最高叫点（${cb.playerName}）`;
-          diceBidText.innerHTML = `<span>${cb.qty}</span> 个 <span>${DIE_GLYPHS[cb.face]} ${cb.face}</span>`;
+          diceBidText.innerHTML = `<span>${cb.qty}</span> 个 ${renderDieHtml(cb.face, '', true)} <span>${cb.face}</span>`;
         } else {
           diceBidWho.textContent = `第 ${d.roundNo} 局 · 还没人叫点`;
           diceBidText.textContent = '任意一人先喊出点数';
@@ -3635,7 +3804,7 @@
           diceRevealHands.innerHTML = rev.hands.map((h) => {
             const diceHtml = h.dice.map((v) => {
               const isMatch = v === rev.bidFace || (rev.wildOnes && v === 1);
-              return `<span class="mini-die ${isMatch ? 'match' : ''}">${DIE_GLYPHS[v]}</span>`;
+              return renderDieHtml(v, `reveal-sm${isMatch ? ' match' : ''}`, true);
             }).join('');
             return `<div class="reveal-row">
               <span class="reveal-name">${escapeHtml(h.playerName)} <small style="color:#FDE68A;">(${h.matches})</small></span>
@@ -4708,6 +4877,7 @@
 
       // ---------- Init ----------
       nicknameInput.value = state.nickname;
+      initFacePickerDice();
       renderFullscreenBtn();
       renderSoundBtn();
       renderSetup();
