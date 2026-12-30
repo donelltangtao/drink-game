@@ -287,29 +287,42 @@
       font-size: 11.5px;
     }
 
-    /* ================= GAME HALL GRID ================= */
+    /* ================= LUXURY 3D GAME HALL CARDS ================= */
     .hall-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 11px;
     }
 
     .hall-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px 14px;
+      background: linear-gradient(155deg, rgba(28, 36, 48, 0.88) 0%, rgba(14, 17, 27, 0.94) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.24);
+      border-radius: 22px;
+      padding: 15px 13px 14px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hall-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.12), transparent 55%);
+      pointer-events: none;
     }
 
     .hall-card:active {
-      transform: scale(0.96);
-      background: var(--surface-strong);
+      transform: scale(0.96) translateY(2px);
+      border-color: rgba(251, 191, 36, 0.65);
     }
 
     .hall-card.featured {
@@ -317,36 +330,107 @@
       flex-direction: row;
       align-items: center;
       gap: 14px;
-      background: linear-gradient(135deg, rgba(255, 46, 84, 0.14), rgba(245, 158, 11, 0.1));
-      border-color: rgba(251, 191, 36, 0.35);
+      padding: 16px 16px;
+      background: linear-gradient(135deg, rgba(64, 16, 32, 0.88) 0%, rgba(24, 18, 34, 0.95) 60%, rgba(46, 30, 12, 0.88) 100%);
+      border-color: rgba(251, 191, 36, 0.52);
+      box-shadow:
+        0 14px 32px rgba(255, 46, 84, 0.18),
+        inset 0 1px 0 rgba(253, 230, 138, 0.3);
     }
 
-    .hall-icon {
-      font-size: 32px;
-      line-height: 1;
+    .hall-prop-3d {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .hall-prop-3d.p-blind { background: radial-gradient(circle at 30% 25%, #FF6B8B, #E11D48 65%, #881337 100%); }
+    .hall-prop-3d.p-dice  { background: radial-gradient(circle at 30% 25%, #10B981, #065F46 70%, #022C22 100%); }
+    .hall-prop-3d.p-xj    { background: radial-gradient(circle at 30% 25%, #F59E0B, #B45309 68%, #451A03 100%); }
+    .hall-prop-3d.p-bomb  { background: radial-gradient(circle at 30% 25%, #475569, #1E293B 68%, #020617 100%); }
+    .hall-prop-3d.p-ring  { background: radial-gradient(circle at 30% 25%, #6366F1, #312E81 70%, #1E1B4B 100%); }
+    .hall-prop-3d.p-fire  { background: radial-gradient(circle at 30% 25%, #FB7185, #BE123C 68%, #4C0519 100%); }
+    .hall-prop-3d.p-clock { background: radial-gradient(circle at 30% 25%, #38BDF8, #0369A1 68%, #082F49 100%); }
+    .hall-prop-3d.p-spy   { background: radial-gradient(circle at 30% 25%, #A78BFA, #5B21B6 68%, #2E1065 100%); }
+
+    /* 3D Prompt Card (Most Likely / 5-Second / Undercover) */
+    .stage-3d-card {
+      width: min(86vw, 360px);
+      min-height: clamp(190px, 30vh, 250px);
+      border-radius: 24px;
+      padding: 22px 20px;
+      background: linear-gradient(150deg, rgba(36, 28, 54, 0.96) 0%, rgba(15, 16, 28, 0.98) 65%, rgba(42, 22, 26, 0.94) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.48);
+      box-shadow:
+        0 8px 0 rgba(120, 80, 20, 0.5),
+        0 22px 46px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .stage-3d-card.pop-anim {
+      animation: realCardFlip 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .timer-ring-3d {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 6px solid rgba(56, 189, 248, 0.3);
+      background: radial-gradient(circle at 35% 28%, #1E3A5F, #0B192C 70%, #050D18 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #7DD3FC;
+    }
+
+    .timer-ring-3d.urgent {
+      border-color: #FF2E54;
+      color: #FDA4AF;
+      box-shadow: 0 0 46px rgba(255, 46, 84, 0.55);
+      animation: bombPanic 0.28s ease-in-out infinite alternate;
     }
 
     .hall-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFFBEB;
+      letter-spacing: 0.3px;
     }
 
     .hall-sub {
       font-size: 11.5px;
-      line-height: 1.35;
-      color: var(--text-muted);
+      line-height: 1.38;
+      color: #94A3B8;
     }
 
     .hall-tag {
       display: inline-block;
       margin-top: 2px;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
-      background: rgba(99, 102, 241, 0.2);
-      color: #C7D2FE;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #FDE68A;
       align-self: flex-start;
     }
 
@@ -956,17 +1040,20 @@
       100% { transform: scale(1.22); opacity: 0; }
     }
 
+    /* 3D Arcade Dome Push Button (Blindbox) */
     .tap-btn {
       position: relative;
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.16);
-      background: radial-gradient(circle at 35% 28%, #262642 0%, #131324 70%, #0D0D18 100%);
+      border: 6px solid #D4AF37;
+      background: radial-gradient(circle at 32% 24%, #FF6B8B 0%, #E11D48 42%, #9F1239 76%, #4C0519 100%);
       box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.65),
-        inset 0 2px 24px rgba(255, 255, 255, 0.08),
-        0 0 40px var(--accent-glow);
+        0 12px 0 #7C1D35,
+        0 22px 46px rgba(0, 0, 0, 0.78),
+        0 0 55px rgba(255, 46, 84, 0.42),
+        inset 0 8px 18px rgba(255, 255, 255, 0.42),
+        inset 0 -10px 22px rgba(76, 5, 25, 0.85);
       color: #FFFFFF;
       display: flex;
       flex-direction: column;
@@ -974,26 +1061,48 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.25s ease, background 0.25s ease;
     }
 
-    .tap-btn:active, .tap-btn.charging { transform: scale(0.91); }
+    .tap-btn::before {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 18%;
+      width: 64%;
+      height: 30%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
 
-    .tap-btn.charging {
-      border-color: rgba(251, 191, 36, 0.8);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 55px rgba(251, 191, 36, 0.45);
+    .tap-btn:active, .tap-btn.charging {
+      transform: translateY(7px) scale(0.95);
+      box-shadow:
+        0 4px 0 #7C1D35,
+        0 10px 24px rgba(0, 0, 0, 0.75),
+        0 0 65px rgba(251, 191, 36, 0.55),
+        inset 0 4px 12px rgba(255, 255, 255, 0.35);
     }
 
     .tap-btn.state-safe {
-      border-color: rgba(16, 185, 129, 0.85);
-      background: radial-gradient(circle at 35% 28%, #0E3F31 0%, #09241D 70%, #071A15 100%);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 55px var(--safe-glow);
+      border-color: #34D399;
+      background: radial-gradient(circle at 32% 24%, #34D399 0%, #059669 48%, #065F46 80%, #022C22 100%);
+      box-shadow:
+        0 12px 0 #064E3B,
+        0 22px 46px rgba(0, 0, 0, 0.75),
+        0 0 55px var(--safe-glow),
+        inset 0 8px 18px rgba(255, 255, 255, 0.38);
     }
 
     .tap-btn.state-critical {
-      border-color: rgba(255, 46, 84, 0.8);
-      background: radial-gradient(circle at 35% 28%, #471422 0%, #240B13 70%, #16070C 100%);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 55px var(--danger-glow);
+      border-color: #FBBF24;
+      background: radial-gradient(circle at 32% 24%, #FF4D6D 0%, #DC2626 45%, #7F1D1D 80%, #450A0A 100%);
+      box-shadow:
+        0 12px 0 #7F1D1D,
+        0 22px 50px rgba(255, 46, 84, 0.55),
+        0 0 65px var(--danger-glow),
+        inset 0 8px 18px rgba(255, 255, 255, 0.42);
     }
 
     .tap-main-text {
@@ -1382,89 +1491,165 @@
       gap: 10px;
     }
 
+    /* Real Physical Linen Casino Playing Card (Xiaojie Pai) */
+    .poker-deck-wrap {
+      position: relative;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poker-deck-back {
+      position: absolute;
+      width: min(64vw, 244px);
+      height: clamp(232px, 35vh, 290px);
+      border-radius: 20px;
+      background: repeating-linear-gradient(45deg, #581C2C 0px, #581C2C 6px, #441320 6px, #441320 12px);
+      border: 3px solid #D4AF37;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .poker-deck-back.b1 { transform: rotate(-6deg) translate(-10px, 6px); opacity: 0.72; }
+    .poker-deck-back.b2 { transform: rotate(5deg) translate(9px, 8px); opacity: 0.55; }
+
     .poker-card {
-      width: min(76vw, 310px);
-      min-height: clamp(210px, 34vh, 275px);
-      border-radius: 24px;
-      border: 2px solid rgba(251, 191, 36, 0.35);
-      background: linear-gradient(155deg, #1E1E32 0%, #121222 55%, #0D0D18 100%);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      padding: 16px 18px;
+      width: min(66vw, 252px);
+      min-height: clamp(238px, 36vh, 296px);
+      border-radius: 20px;
+      border: 2.5px solid #E5DCC5;
+      background: linear-gradient(155deg, #FFFDF8 0%, #F7F2E6 65%, #EAE2CF 100%);
+      box-shadow:
+        0 6px 0 #C8BFA8,
+        0 22px 48px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 #FFFFFF;
+      padding: 13px 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
+      z-index: 2;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.25s ease;
+      color: #111827;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease;
+    }
+
+    .poker-card::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(180, 145, 70, 0.35);
+      pointer-events: none;
     }
 
     .poker-card:active { transform: scale(0.96); }
 
     .poker-card.flip-anim {
-      animation: cardFlipPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: realCardFlip 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes cardFlipPop {
-      0% { transform: scale(0.84) rotateY(45deg); opacity: 0.4; }
-      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    @keyframes realCardFlip {
+      0% { transform: rotateY(105deg) scale(0.84) translateY(-12px); opacity: 0.35; }
+      60% { transform: rotateY(-8deg) scale(1.03) translateY(0); opacity: 1; }
+      100% { transform: rotateY(0deg) scale(1) translateY(0); opacity: 1; }
     }
 
-    .poker-card.red-suit {
-      border-color: rgba(255, 46, 84, 0.58);
-      box-shadow: 0 18px 46px rgba(255, 46, 84, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    .poker-card.card-back-mode {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.25), transparent 62%),
+        repeating-linear-gradient(45deg, #6B1D30 0px, #6B1D30 7px, #4C1220 7px, #4C1220 14px);
+      border: 3px solid #D4AF37;
+      color: #FDE68A;
     }
 
     .poker-top-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      position: relative;
+      z-index: 1;
     }
 
     .poker-corner {
-      font-size: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 24px;
       font-weight: 900;
-      line-height: 1;
-      color: #F8FAFC;
-      letter-spacing: -1px;
+      line-height: 0.95;
+      color: #111827;
+      font-family: Georgia, "Times New Roman", serif;
     }
 
-    .poker-card.red-suit .poker-corner { color: #FB7185; }
+    .poker-corner small {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .poker-card.red-suit .poker-corner { color: #DC2626; }
+    .poker-card.card-back-mode .poker-corner { color: #FDE68A; }
 
     .poker-drawer-tag {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 3px 9px;
       border-radius: 999px;
+    }
+
+    .poker-card.card-back-mode .poker-drawer-tag {
+      color: #FDE68A;
+      background: rgba(0, 0, 0, 0.35);
     }
 
     .poker-center {
       text-align: center;
-      margin: 8px 0;
+      margin: 4px 0;
+      position: relative;
+      z-index: 1;
     }
 
-    .poker-big-suit {
-      font-size: clamp(38px, 6.2vh, 52px);
-      line-height: 1.05;
-      color: #FFFFFF;
+    .poker-pips-art {
+      min-height: 76px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 10px;
+      padding: 4px 12px;
+      font-size: 32px;
+      line-height: 1;
+      color: #111827;
     }
 
-    .poker-card.red-suit .poker-big-suit { color: #FF2E54; }
+    .poker-card.red-suit .poker-pips-art { color: #DC2626; }
+    .poker-card.card-back-mode .poker-pips-art { color: #FDE68A; font-size: 46px; }
+
+    .poker-rule-ribbon {
+      width: min(86vw, 350px);
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(255, 46, 84, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-align: center;
+    }
 
     .poker-title {
-      margin-top: 6px;
-      font-size: clamp(22px, 3.4vh, 27px);
+      font-size: 18px;
       font-weight: 900;
       color: #FDE68A;
       letter-spacing: 1px;
     }
 
     .poker-desc {
-      margin-top: 6px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #CBD5E1;
+      margin-top: 3px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #E2E8F0;
     }
 
     .xj-quick-actions {
@@ -1914,35 +2099,172 @@
       gap: 6px;
     }
 
-    /* ================= NUMBER BOMB VIEW ================= */
-    .bomb-range-box {
-      margin-top: 8px;
-      padding: 18px 14px;
-      border-radius: 22px;
-      background: radial-gradient(circle at 50% 0%, rgba(255, 46, 84, 0.22), rgba(18, 18, 34, 0.85));
-      border: 1.5px solid rgba(255, 46, 84, 0.35);
-      text-align: center;
+    /* ================= 3D NUMBER BOMB VIEW ================= */
+    .bomb-stage-3d {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 0 2px;
       flex-shrink: 0;
     }
 
-    .bomb-range-label {
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .bomb-range-num {
-      margin-top: 6px;
-      font-size: clamp(38px, 6.4vh, 52px);
+    .bomb-range-pill {
+      padding: 6px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 46, 84, 0.22), rgba(251, 191, 36, 0.16));
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      box-shadow: 0 0 24px rgba(255, 46, 84, 0.28);
+      font-size: clamp(28px, 4.8vh, 38px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: #FFFFFF;
       letter-spacing: 2px;
     }
 
-    .bomb-range-num span {
+    .bomb-range-pill span {
       color: #FDE68A;
-      margin: 0 8px;
-      font-size: 28px;
+      margin: 0 6px;
+      font-size: 22px;
+    }
+
+    .bomb-orb-wrap {
+      position: relative;
+      width: clamp(122px, 20vh, 152px);
+      height: clamp(122px, 20vh, 152px);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bomb-sphere {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 26%, #64748B 0%, #1E293B 26%, #0F172A 62%, #020617 100%);
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.78),
+        0 0 36px rgba(255, 46, 84, 0.25),
+        inset 6px 8px 16px rgba(255, 255, 255, 0.22),
+        inset -10px -12px 22px rgba(0, 0, 0, 0.85);
+      position: relative;
+      animation: bombBreathe 1.4s ease-in-out infinite alternate;
+    }
+
+    .bomb-sphere.urgent {
+      animation: bombPanic 0.35s ease-in-out infinite alternate;
+      box-shadow:
+        0 16px 36px rgba(255, 46, 84, 0.55),
+        0 0 50px rgba(255, 46, 84, 0.5),
+        inset 6px 8px 16px rgba(255, 255, 255, 0.25);
+    }
+
+    @keyframes bombBreathe {
+      from { transform: scale(1); }
+      to { transform: scale(1.035); }
+    }
+
+    @keyframes bombPanic {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.07) rotate(3deg); }
+    }
+
+    .bomb-collar {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 15px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #78350F, #FBBF24 45%, #B45309 80%, #451A03);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .bomb-fuse {
+      position: absolute;
+      top: -32px;
+      left: 52%;
+      width: 28px;
+      height: 26px;
+      border-top: 4px solid #D6D3D1;
+      border-left: 4px solid #A8A29E;
+      border-top-left-radius: 18px;
+      transform: rotate(18deg);
+    }
+
+    .bomb-spark-dot {
+      position: absolute;
+      top: -36px;
+      left: calc(52% + 22px);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 0%, #FDE047 45%, #F97316 75%, transparent 100%);
+      box-shadow: 0 0 18px #F97316, 0 0 32px #EF4444;
+      animation: sparkFlicker 0.14s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkFlicker {
+      from { transform: scale(0.8); opacity: 0.85; }
+      to { transform: scale(1.45); opacity: 1; }
+    }
+
+    /* Roulette Secondary Penalty Flip Card Overlay */
+    .penalty-flip-overlay {
+      position: absolute;
+      inset: 14px;
+      border-radius: 20px;
+      background: rgba(9, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      animation: popIn 0.28s ease-out;
+    }
+
+    .penalty-card-3d {
+      width: min(64vw, 230px);
+      height: 148px;
+      border-radius: 20px;
+      border: 2.5px solid #D4AF37;
+      background: linear-gradient(145deg, #2A1622 0%, #160D1A 60%, #2D1E0F 100%);
+      box-shadow: 0 16px 38px rgba(255, 46, 84, 0.32), inset 0 1px 0 rgba(253, 230, 138, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .penalty-card-3d:active { transform: scale(0.95); }
+
+    .penalty-card-3d.flipped {
+      animation: realCardFlip 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(145deg, #FF2E54 0%, #B91C1C 55%, #7F1D1D 100%);
+      border-color: #FDE68A;
+    }
+
+    .penalty-card-val {
+      font-size: 38px;
+      font-weight: 900;
+      color: #FDE68A;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .penalty-card-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFE4E6;
     }
 
     .bomb-input-row {
@@ -2142,40 +2464,61 @@
 
           <div class="hall-grid">
             <button class="hall-card featured" data-open-game="blindbox" type="button">
-              <span class="hall-icon">🍻</span>
+              <span class="hall-prop-3d p-blind"><span style="font-size:28px;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🍻</span></span>
               <div>
-                <div class="hall-title">喝不喝 · 开盲盒</div>
-                <div class="hall-sub">设口数与最大次数，轮流点屏，随时引爆必喝</div>
-                <span class="hall-tag">支持单机 / 建房联机</span>
+                <div class="hall-title">喝不喝 · 3D 盲盒</div>
+                <div class="hall-sub">街机大圆钮高压随机，轮流点屏随时引爆</div>
+                <span class="hall-tag">单机 / 建房联机</span>
               </div>
             </button>
 
             <button class="hall-card" data-open-game="dice" type="button">
-              <span class="hall-icon">🎯</span>
-              <div class="hall-title">大话骰</div>
-              <div class="hall-sub">3D象牙骰盅，智能叫点，一键开牌</div>
+              <span class="hall-prop-3d p-dice"><span style="font-size:26px;">🎲</span></span>
+              <div class="hall-title">3D 大话骰</div>
+              <div class="hall-sub">象牙实体骰盅，智能叫点一键开牌</div>
               <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="xiaojie" type="button">
-              <span class="hall-icon">🃏</span>
-              <div class="hall-title">小姐牌</div>
-              <div class="hall-sub">52张发牌，自动记小姐与国王规矩</div>
+              <span class="hall-prop-3d p-xj"><span style="font-size:26px;">🃏</span></span>
+              <div class="hall-title">真实小姐牌</div>
+              <div class="hall-sub">52张实体扑克，实时追踪小姐与规矩</div>
               <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="bomb" type="button">
-              <span class="hall-icon">💣</span>
-              <div class="hall-title">数字炸弹</div>
-              <div class="hall-sub">1~100范围紧缩，踩中爆炸入账</div>
+              <span class="hall-prop-3d p-bomb"><span style="font-size:26px;">💣</span></span>
+              <div class="hall-title">3D 数字炸弹</div>
+              <div class="hall-sub">火星引线步步逼近，踩中当场爆裂</div>
               <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="roulette" type="button">
-              <span class="hall-icon">👆</span>
-              <div class="hall-title">指尖轮盘</div>
-              <div class="hall-sub">多人按屏2秒，激光锁定谁喝</div>
+              <span class="hall-prop-3d p-ring"><span style="font-size:26px;">👆</span></span>
+              <div class="hall-title">指尖跑马灯</div>
+              <div class="hall-sub">多人按屏跑马灯跳选，再翻牌定酒量</div>
               <span class="hall-tag">同屏多人</span>
+            </button>
+
+            <button class="hall-card" data-open-game="mostlikely" type="button">
+              <span class="hall-prop-3d p-fire"><span style="font-size:26px;">🔥</span></span>
+              <div class="hall-title">谁最有可能</div>
+              <div class="hall-sub">灵魂拷问三档题库，倒数指认票王喝</div>
+              <span class="hall-tag">破冰必玩</span>
+            </button>
+
+            <button class="hall-card" data-open-game="fivesec" type="button">
+              <span class="hall-prop-3d p-clock"><span style="font-size:26px;">⏱️</span></span>
+              <div class="hall-title">五秒定律</div>
+              <div class="hall-sub">5秒机械倒数说3个答案，卡壳警报罚酒</div>
+              <span class="hall-tag">爆笑反应</span>
+            </button>
+
+            <button class="hall-card" data-open-game="undercover" type="button">
+              <span class="hall-prop-3d p-spy"><span style="font-size:26px;">🕵️</span></span>
+              <div class="hall-title">谁是卧底</div>
+              <div class="hall-sub">3D机密档案传屏看词，抓出卧底罚酒</div>
+              <span class="hall-tag">3~8人局</span>
             </button>
           </div>
         </div>
@@ -2460,20 +2803,27 @@
       <div class="xj-king-strip hidden" id="xjKingStrip"></div>
 
       <div class="xj-stage">
-        <div class="poker-card" id="pokerCard" role="button" tabindex="0">
-          <div class="poker-top-row">
-            <span class="poker-corner" id="pokerCornerTop">🃏</span>
-            <span class="poker-drawer-tag" id="pokerDrawerTag">点击发第一张牌</span>
+        <div class="poker-deck-wrap">
+          <div class="poker-deck-back b2"></div>
+          <div class="poker-deck-back b1"></div>
+          <div class="poker-card card-back-mode" id="pokerCard" role="button" tabindex="0">
+            <div class="poker-top-row">
+              <span class="poker-corner" id="pokerCornerTop">🃏</span>
+              <span class="poker-drawer-tag" id="pokerDrawerTag">点击发第一张牌</span>
+            </div>
+            <div class="poker-center">
+              <div class="poker-pips-art" id="pokerBigSuit">👑</div>
+            </div>
+            <div class="poker-top-row" style="align-items:flex-end;">
+              <span class="poker-drawer-tag" id="pokerShieldHint">免死牌：暂无</span>
+              <span class="poker-corner" id="pokerCornerBot" style="transform:rotate(180deg);">🃏</span>
+            </div>
           </div>
-          <div class="poker-center">
-            <div class="poker-big-suit" id="pokerBigSuit">🍻</div>
-            <div class="poker-title" id="pokerTitle">小姐牌 · 52张</div>
-            <div class="poker-desc" id="pokerDesc">每人点一下发一张牌，A～K 自动亮出酒令并追踪小姐、神经病与国王规矩！</div>
-          </div>
-          <div class="poker-top-row">
-            <span class="poker-drawer-tag" id="pokerShieldHint">免死牌：暂无</span>
-            <span class="poker-corner" id="pokerCornerBot" style="transform:rotate(180deg);">🃏</span>
-          </div>
+        </div>
+
+        <div class="poker-rule-ribbon">
+          <div class="poker-title" id="pokerTitle">小姐牌 · 52 张实体扑克</div>
+          <div class="poker-desc" id="pokerDesc">点一下翻开一张牌，自动展示 A～K 酒令并追踪小姐、神经病与国王规矩</div>
         </div>
 
         <div class="xj-quick-actions" id="xjQuickActions">
@@ -2563,11 +2913,18 @@
       </div>
     </section>
 
-    <!-- 8. NUMBER BOMB VIEW (Local & Online) -->
+    <!-- 8. NUMBER BOMB VIEW (3D Metallic Bomb with Burning Fuse) -->
     <section class="view hidden" id="bombView">
-      <div class="bomb-range-box">
-        <div class="bomb-range-label" id="bombStatusLabel">安全范围不断缩小，谁踩中谁喝！</div>
-        <div class="bomb-range-num" id="bombRangeDisplay">1<span>～</span>100</div>
+      <div class="bomb-stage-3d">
+        <div class="bomb-range-pill" id="bombRangeDisplay">1<span>～</span>100</div>
+        <div class="bomb-orb-wrap">
+          <div class="bomb-sphere" id="bombSphere3d">
+            <div class="bomb-collar"></div>
+            <div class="bomb-fuse"></div>
+            <div class="bomb-spark-dot"></div>
+          </div>
+        </div>
+        <div class="card-hint" id="bombStatusLabel" style="margin-top:4px;">火星逼近，踩中炸弹直接罚喝！</div>
       </div>
 
       <div class="scroll-body">
@@ -2607,19 +2964,98 @@
       </div>
     </section>
 
-    <!-- 9. FINGER ROULETTE VIEW (Multi-Touch Local) -->
+    <!-- 9. FINGER ROULETTE VIEW (Marquee Jump + Secondary Drink Penalty Flip Card) -->
     <section class="view hidden" id="rouletteView">
       <div class="roulette-pad" id="roulettePad">
         <canvas id="rouletteCanvas"></canvas>
         <div class="roulette-hint" id="rouletteHint">
           <h2>👆 全员把手指按上来</h2>
-          <p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>
+          <p>2～6 人同时按住屏幕，跑马灯轮流跳选<br>锁定后还能再翻一张牌决定喝多少！</p>
+        </div>
+
+        <!-- Secondary Flip Card Overlay: Decide Drink Amount -->
+        <div class="penalty-flip-overlay hidden" id="roulettePenaltyOverlay">
+          <div style="font-size:15px;font-weight:800;color:#FDE68A;">🎯 已锁定中奖手指！再翻一次定酒量</div>
+          <div class="penalty-card-3d" id="roulettePenaltyCard" role="button" tabindex="0">
+            <div class="penalty-card-val" id="roulettePenaltyVal">🃏 点我翻牌</div>
+            <div class="penalty-card-sub" id="roulettePenaltySub">半杯 / 一杯 / 5口 / 8口…</div>
+          </div>
+          <div style="display:flex;gap:8px;width:100%;max-width:280px;">
+            <button class="primary-btn hidden" id="rouletteSaveDrinkBtn" type="button" style="height:44px;font-size:14px;">🍻 记入记酒本</button>
+            <button class="secondary-btn" id="rouletteCloseOverlayBtn" type="button" style="height:44px;font-size:14px;">再来一局</button>
+          </div>
         </div>
       </div>
 
       <div class="dice-action-bar">
         <button class="primary-btn" id="rouletteResetBtn" type="button">🔄 重置轮盘</button>
         <button class="xj-shuffle-btn" id="rouletteLogBtn" type="button" style="width:108px;">🍻 记一笔酒</button>
+      </div>
+    </section>
+
+    <!-- 10. MOST LIKELY TO (谁最有可能) -->
+    <section class="view hidden" id="mostLikelyView">
+      <div class="chips" id="mlCatChips" style="grid-template-columns:repeat(3,1fr);margin-top:8px;flex-shrink:0;">
+        <button class="chip active" data-cat="fun" type="button">😄 轻松搞笑</button>
+        <button class="chip" data-cat="gossip" type="button">👀 八卦扎心</button>
+        <button class="chip" data-cat="spicy" type="button">🌶️ 辛辣尺度</button>
+      </div>
+      <div class="xj-stage">
+        <div class="stage-3d-card" id="mlCard">
+          <span class="hall-tag" id="mlBadge">🔥 谁最有可能</span>
+          <div style="font-size:22px;font-weight:900;line-height:1.45;color:#FFFBEB;" id="mlQuestion">点下方抽一题，大家倒数 3 秒同时指向最符合的那个人！</div>
+          <div style="font-size:12.5px;color:var(--text-muted);" id="mlSub">得票最多的人喝！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="mlNextBtn" type="button">🔥 抽下一道灵魂题</button>
+        <button class="xj-shuffle-btn" id="mlLogBtn" type="button" style="width:102px;">🍻 记票王</button>
+      </div>
+    </section>
+
+    <!-- 11. FIVE SECOND RULE (五秒定律) -->
+    <section class="view hidden" id="fiveSecView">
+      <div class="xj-stage" style="gap:14px;">
+        <div class="timer-ring-3d" id="fsTimerRing">5.0</div>
+        <div class="stage-3d-card" id="fsCard" style="min-height:150px;">
+          <span class="hall-tag">⏱️ 5 秒内说出 3 个答案</span>
+          <div style="font-size:21px;font-weight:900;line-height:1.45;color:#FFFBEB;" id="fsQuestion">点「抽题并开始」，5 秒倒计时内连说 3 个答案，说不完罚酒！</div>
+        </div>
+      </div>
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="fsStartBtn" type="button">⏱️ 抽题并开始 5 秒倒数</button>
+        <button class="xj-shuffle-btn" id="fsLogBtn" type="button" style="width:102px;">🍻 没答完</button>
+      </div>
+    </section>
+
+    <!-- 12. UNDERCOVER (谁是卧底) -->
+    <section class="view hidden" id="undercoverView">
+      <div class="card" id="ucSetupBar" style="margin-top:8px;flex-shrink:0;">
+        <div class="card-label-row" style="margin-bottom:6px;">
+          <span class="card-label">参与人数（含 1 名卧底）</span>
+          <span class="card-hint" id="ucProgressHint">传手机依次偷看机密词</span>
+        </div>
+        <div class="chips" id="ucCountChips" style="grid-template-columns:repeat(6,1fr);">
+          <button class="chip" data-uc="3" type="button">3人</button>
+          <button class="chip active" data-uc="4" type="button">4人</button>
+          <button class="chip" data-uc="5" type="button">5人</button>
+          <button class="chip" data-uc="6" type="button">6人</button>
+          <button class="chip" data-uc="7" type="button">7人</button>
+          <button class="chip" data-uc="8" type="button">8人</button>
+        </div>
+      </div>
+
+      <div class="xj-stage">
+        <div class="stage-3d-card" id="ucCard" role="button" tabindex="0" style="cursor:pointer;">
+          <span class="hall-tag" id="ucPlayerTag">🕵️ 1 号玩家</span>
+          <div style="font-size:32px;font-weight:900;color:#FDE68A;" id="ucWordDisplay">点击查看机密词</div>
+          <div style="font-size:12.5px;color:var(--text-muted);" id="ucHint">看完再点一次隐藏，然后传给下一位</div>
+        </div>
+      </div>
+
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="ucActionBtn" type="button">🔄 新开一局卧底</button>
+        <button class="xj-shuffle-btn" id="ucRevealBtn" type="button" style="width:102px;">揭晓卧底</button>
       </div>
     </section>
   </main>
@@ -2900,6 +3336,39 @@
       const diceView = $('diceView');
       const bombView = $('bombView');
       const rouletteView = $('rouletteView');
+      const mostLikelyView = $('mostLikelyView');
+      const fiveSecView = $('fiveSecView');
+      const undercoverView = $('undercoverView');
+      const bombSphere3d = $('bombSphere3d');
+
+      // Roulette Penalty Flip Card DOM
+      const roulettePenaltyOverlay = $('roulettePenaltyOverlay');
+      const roulettePenaltyCard = $('roulettePenaltyCard');
+      const roulettePenaltyVal = $('roulettePenaltyVal');
+      const roulettePenaltySub = $('roulettePenaltySub');
+      const rouletteSaveDrinkBtn = $('rouletteSaveDrinkBtn');
+      const rouletteCloseOverlayBtn = $('rouletteCloseOverlayBtn');
+
+      // Most Likely / 5-Sec / Undercover DOM
+      const mlCatChips = $('mlCatChips');
+      const mlCard = $('mlCard');
+      const mlQuestion = $('mlQuestion');
+      const mlNextBtn = $('mlNextBtn');
+      const mlLogBtn = $('mlLogBtn');
+
+      const fsTimerRing = $('fsTimerRing');
+      const fsCard = $('fsCard');
+      const fsQuestion = $('fsQuestion');
+      const fsStartBtn = $('fsStartBtn');
+      const fsLogBtn = $('fsLogBtn');
+
+      const ucCountChips = $('ucCountChips');
+      const ucCard = $('ucCard');
+      const ucPlayerTag = $('ucPlayerTag');
+      const ucWordDisplay = $('ucWordDisplay');
+      const ucHint = $('ucHint');
+      const ucActionBtn = $('ucActionBtn');
+      const ucRevealBtn = $('ucRevealBtn');
 
       // Dice DOM
       const diceWildPill = $('diceWildPill');
@@ -3560,10 +4029,13 @@
         result: '🍻 最终判决',
         online_lobby: '🍻 联机盲盒',
         online_room_hall: '🌐 联机大厅',
-        xiaojie: '🃏 小姐牌',
-        dice: '🎯 大话骰',
-        bomb: '💣 数字炸弹',
-        roulette: '👆 指尖轮盘',
+        xiaojie: '🃏 真实小姐牌',
+        dice: '🎯 3D 大话骰',
+        bomb: '💣 3D 数字炸弹',
+        roulette: '👆 指尖跑马灯',
+        mostlikely: '🔥 谁最有可能',
+        fivesec: '⏱️ 五秒定律',
+        undercover: '🕵️ 谁是卧底',
       };
 
       function setView(phase) {
@@ -3579,6 +4051,9 @@
         diceView.classList.toggle('hidden', phase !== 'dice');
         bombView.classList.toggle('hidden', phase !== 'bomb');
         rouletteView.classList.toggle('hidden', phase !== 'roulette');
+        mostLikelyView.classList.toggle('hidden', phase !== 'mostlikely');
+        fiveSecView.classList.toggle('hidden', phase !== 'fivesec');
+        undercoverView.classList.toggle('hidden', phase !== 'undercover');
 
         const inOnlineRoom = state.mode === 'online' && Boolean(state.roomCode) && phase !== 'online_entry';
         const isHome = phase === 'hall' || phase === 'online_entry';
@@ -3838,13 +4313,13 @@
 
         const card = xj.lastCard;
         if (!card) {
-          pokerCard.className = 'poker-card';
-          pokerCornerTop.textContent = '🃏';
-          pokerCornerBot.textContent = '🃏';
+          pokerCard.className = 'poker-card card-back-mode';
+          pokerCornerTop.innerHTML = '🃏';
+          pokerCornerBot.innerHTML = '🃏';
           pokerDrawerTag.textContent = xj.isOnline ? '全员可点 · 轮流发牌' : '点击发第一张牌';
-          pokerBigSuit.textContent = '🍻';
-          pokerTitle.textContent = '小姐牌 · 52张';
-          pokerDesc.textContent = '每人点一下发一张牌，A～K 自动亮出酒令并实时追踪小姐、神经病与国王规矩！';
+          pokerBigSuit.innerHTML = '👑';
+          pokerTitle.textContent = '小姐牌 · 52 张实体扑克';
+          pokerDesc.textContent = '点一下翻开一张牌，自动展示 A～K 酒令并追踪小姐、神经病与国王规矩！';
           xjCallMissBtn.classList.add('hidden');
           xjAddKingRuleBtn.classList.add('hidden');
         } else {
@@ -3854,11 +4329,26 @@
             void pokerCard.offsetWidth;
             pokerCard.classList.add('flip-anim');
           }
-          pokerCornerTop.textContent = `${card.suit}${card.rank}`;
-          pokerCornerBot.textContent = `${card.suit}${card.rank}`;
-          pokerDrawerTag.textContent = card.playerName ? `${card.playerName} 抽中 · 第 ${xj.drawnCount} 张` : `第 ${xj.drawnCount} 张牌`;
-          pokerBigSuit.textContent = `${card.suit} ${card.rank}`;
-          pokerTitle.textContent = card.title;
+          const cornerHtml = `${card.rank}<small>${card.suit}</small>`;
+          pokerCornerTop.innerHTML = cornerHtml;
+          pokerCornerBot.innerHTML = cornerHtml;
+          pokerDrawerTag.textContent = card.playerName ? `${card.playerName} · 第${xj.drawnCount}张` : `第 ${xj.drawnCount} 张`;
+
+          // Render authentic physical poker card pips / royal emblems
+          const numRank = parseInt(card.rank, 10);
+          if (card.rank === 'A') {
+            pokerBigSuit.innerHTML = `<span style="font-size:66px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.18));">${card.suit}</span>`;
+          } else if (card.rank === 'J' || card.rank === 'Q' || card.rank === 'K') {
+            const courtIcon = card.rank === 'K' ? '👑' : (card.rank === 'Q' ? '👸' : '⚔️');
+            pokerBigSuit.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-size:44px;">${courtIcon}</span><span style="font-size:20px;font-weight:900;">${card.suit} ${card.rank}</span></div>`;
+          } else if (numRank >= 2 && numRank <= 10) {
+            const pipSize = numRank >= 8 ? '22px' : (numRank >= 5 ? '26px' : '32px');
+            pokerBigSuit.innerHTML = Array.from({ length: numRank }, () => `<span style="font-size:${pipSize};">${card.suit}</span>`).join('');
+          } else {
+            pokerBigSuit.textContent = `${card.suit} ${card.rank}`;
+          }
+
+          pokerTitle.textContent = `${card.rank} · ${card.title}`;
           pokerDesc.textContent = card.desc;
 
           xjCallMissBtn.classList.toggle('hidden', !xj.missPlayer);
@@ -4178,6 +4668,9 @@
         bombRangeHint.textContent = `请输入 ${b.low + 1} ～ ${b.high - 1} 之间的数字`;
         bombGuessInput.min = String(b.low + 1);
         bombGuessInput.max = String(b.high - 1);
+        if (bombSphere3d) {
+          bombSphere3d.classList.toggle('urgent', !isBoom && (b.high - b.low) <= 12);
+        }
         bombInputCard.classList.toggle('hidden', isBoom);
         bombBoomCard.classList.toggle('hidden', !isBoom);
 
@@ -4288,14 +4781,27 @@
         }
       }
 
-      // ================= FINGER ROULETTE (MULTI-TOUCH) =================
+      // ================= FINGER ROULETTE (MARQUEE JUMP + PENALTY FLIP CARD) =================
       const rCtx = rouletteCanvas.getContext('2d');
       const rColors = ['#38BDF8', '#A78BFA', '#34D399', '#FBBF24', '#F472B6', '#FB923C', '#2DD4BF', '#818CF8'];
+      const ROULETTE_PENALTIES = [
+        { label: '半杯', mode: 'preset', preset: '半杯', num: 0, sub: '爽快干掉半杯！' },
+        { label: '一杯', mode: 'preset', preset: '满杯', num: 0, sub: '一口闷，不许养鱼！' },
+        { label: '3 口', mode: 'number', preset: '', num: 3, sub: '小意思，连喝 3 大口' },
+        { label: '5 口', mode: 'number', preset: '', num: 5, sub: '中奖啦，实打实喝 5 口！' },
+        { label: '8 口', mode: 'number', preset: '', num: 8, sub: '暴击惩罚，直接 8 口走起！' },
+        { label: '半杯（拉左邻陪喝）', mode: 'preset', preset: '半杯', num: 0, sub: '有难同当，拉左手边一起喝半杯！' },
+      ];
       const roulette = {
         touches: new Map(), // id -> { x, y, color }
         winnerId: null,
-        countdownStart: 0,
-        countdownMs: 1800,
+        marqueeActiveId: null,
+        marqueeTimer: null,
+        marqueeStepsLeft: 0,
+        marqueeDelay: 85,
+        marqueeIndex: 0,
+        penaltyFlipped: false,
+        chosenPenalty: null,
         rafId: null,
       };
 
@@ -4310,27 +4816,85 @@
       }
       window.addEventListener('resize', resizeRouletteCanvas);
 
+      function stopMarqueeTimer() {
+        if (roulette.marqueeTimer) {
+          clearTimeout(roulette.marqueeTimer);
+          roulette.marqueeTimer = null;
+        }
+      }
+
       function resetRoulette() {
+        stopMarqueeTimer();
         roulette.touches.clear();
         roulette.winnerId = null;
-        roulette.countdownStart = 0;
+        roulette.marqueeActiveId = null;
+        roulette.penaltyFlipped = false;
+        roulette.chosenPenalty = null;
+        roulettePenaltyOverlay.classList.add('hidden');
+        roulettePenaltyCard.classList.remove('flipped');
+        roulettePenaltyVal.textContent = '🃏 点我翻牌';
+        roulettePenaltySub.textContent = '半杯 / 一杯 / 5口 / 8口…';
+        rouletteSaveDrinkBtn.classList.add('hidden');
         rouletteHint.classList.remove('hidden');
-        rouletteHint.innerHTML = '<h2>👆 全员把手指按上来</h2><p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>';
+        rouletteHint.innerHTML = '<h2>👆 全员把手指按上来</h2><p>2～6 人同时按住屏幕，跑马灯轮流跳选<br>锁定后还能再翻一张牌决定喝多少！</p>';
         drawRouletteFrame();
+      }
+
+      function stepMarquee() {
+        if (roulette.winnerId !== null) return;
+        const ids = Array.from(roulette.touches.keys());
+        if (ids.length < 2) {
+          stopMarqueeTimer();
+          roulette.marqueeActiveId = null;
+          updateRouletteCountdown();
+          return;
+        }
+        roulette.marqueeIndex = (roulette.marqueeIndex + 1) % ids.length;
+        roulette.marqueeActiveId = ids[roulette.marqueeIndex];
+        playTickSound();
+        vibrate(14);
+        drawRouletteFrame();
+
+        roulette.marqueeStepsLeft -= 1;
+        if (roulette.marqueeStepsLeft <= 0) {
+          roulette.winnerId = roulette.marqueeActiveId;
+          playBoomSound();
+          vibrate([120, 60, 240]);
+          launchSparks();
+          drawRouletteFrame();
+          // Show secondary flip card after a brief dramatic beat
+          setTimeout(() => {
+            if (roulette.winnerId !== null) {
+              roulettePenaltyOverlay.classList.remove('hidden');
+            }
+          }, 750);
+          return;
+        }
+        // Decelerate like a classic arcade marquee!
+        if (roulette.marqueeStepsLeft <= 6) {
+          roulette.marqueeDelay = Math.min(390, Math.round(roulette.marqueeDelay * 1.28));
+        } else if (roulette.marqueeStepsLeft <= 12) {
+          roulette.marqueeDelay = Math.min(200, Math.round(roulette.marqueeDelay * 1.1));
+        }
+        roulette.marqueeTimer = setTimeout(stepMarquee, roulette.marqueeDelay);
       }
 
       function updateRouletteCountdown() {
         if (roulette.winnerId !== null) return;
+        stopMarqueeTimer();
         if (roulette.touches.size >= 2) {
-          roulette.countdownStart = performance.now();
           rouletteHint.classList.add('hidden');
+          // Wait 450ms for extra fingers to land, then start marquee jumping!
+          roulette.marqueeStepsLeft = 16 + Math.floor(Math.random() * 10);
+          roulette.marqueeDelay = 80;
+          roulette.marqueeTimer = setTimeout(stepMarquee, 450);
           ensureRouletteLoop();
         } else {
-          roulette.countdownStart = 0;
+          roulette.marqueeActiveId = null;
           rouletteHint.classList.remove('hidden');
           rouletteHint.innerHTML = roulette.touches.size === 1
-            ? '<h2>👆 再放至少 1 根手指</h2><p>当前 1 人按住，等待其他人加入…</p>'
-            : '<h2>👆 全员把手指按上来</h2><p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>';
+            ? '<h2>👆 再放至少 1 根手指</h2><p>当前 1 人按住，等待其他人加入启动跑马灯…</p>'
+            : '<h2>👆 全员把手指按上来</h2><p>2～6 人同时按住屏幕，跑马灯轮流跳选<br>锁定后还能再翻一张牌决定喝多少！</p>';
           drawRouletteFrame();
         }
       }
@@ -4353,59 +4917,49 @@
         rCtx.clearRect(0, 0, rect.width, rect.height);
         const now = performance.now();
 
-        let progress = 0;
-        if (roulette.winnerId === null && roulette.countdownStart > 0 && roulette.touches.size >= 2) {
-          progress = Math.min(1, (now - roulette.countdownStart) / roulette.countdownMs);
-          if (progress >= 1) {
-            const ids = Array.from(roulette.touches.keys());
-            roulette.winnerId = ids[Math.floor(Math.random() * ids.length)];
-            playBoomSound();
-            vibrate([120, 60, 240]);
-            launchSparks();
-            rouletteHint.classList.remove('hidden');
-            rouletteHint.innerHTML = '<h2 style="color:#FF2E54;">🎯 锁定目标！就是你喝！</h2><p>点下方「重置轮盘」再来一局</p>';
-          }
-        }
-
         for (const [id, t] of roulette.touches.entries()) {
           const isWinner = roulette.winnerId === id;
-          const isLoserAfterLock = roulette.winnerId !== null && !isWinner;
-          if (isLoserAfterLock) continue;
+          const isMarqueeLit = roulette.winnerId === null && roulette.marqueeActiveId === id;
+          const isDimmed = roulette.winnerId !== null && !isWinner;
+          if (isDimmed) continue;
 
-          const baseR = isWinner ? 54 : 42;
-          const pulse = Math.sin(now / 120) * 4;
-          const col = isWinner ? '#FF2E54' : t.color;
+          const baseR = isWinner ? 56 : (isMarqueeLit ? 50 : 38);
+          const pulse = (isWinner || isMarqueeLit) ? Math.sin(now / 80) * 5 : 0;
+          const col = isWinner ? '#FF2E54' : (isMarqueeLit ? '#FBBF24' : t.color);
 
           rCtx.save();
-          // Outer halo
-          rCtx.beginPath();
-          rCtx.arc(t.x, t.y, baseR + 12 + pulse, 0, Math.PI * 2);
-          rCtx.strokeStyle = col;
-          rCtx.globalAlpha = isWinner ? 0.9 : 0.45;
-          rCtx.lineWidth = isWinner ? 5 : 3;
-          rCtx.stroke();
-
-          // Countdown progress arc
-          if (progress > 0 && roulette.winnerId === null) {
+          // Vertical laser beam on winner
+          if (isWinner) {
+            const grad = rCtx.createLinearGradient(t.x, 0, t.x, t.y);
+            grad.addColorStop(0, 'rgba(255, 46, 84, 0)');
+            grad.addColorStop(1, 'rgba(251, 191, 36, 0.85)');
+            rCtx.strokeStyle = grad;
+            rCtx.lineWidth = 6;
             rCtx.beginPath();
-            rCtx.arc(t.x, t.y, baseR + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-            rCtx.strokeStyle = '#FDE68A';
-            rCtx.globalAlpha = 0.95;
-            rCtx.lineWidth = 4;
+            rCtx.moveTo(t.x, 0);
+            rCtx.lineTo(t.x, t.y);
             rCtx.stroke();
           }
 
-          // Inner fill
+          // Outer 3D neon halo
           rCtx.beginPath();
-          rCtx.arc(t.x, t.y, baseR - 6, 0, Math.PI * 2);
+          rCtx.arc(t.x, t.y, baseR + 12 + pulse, 0, Math.PI * 2);
+          rCtx.strokeStyle = col;
+          rCtx.globalAlpha = (isWinner || isMarqueeLit) ? 0.95 : 0.35;
+          rCtx.lineWidth = (isWinner || isMarqueeLit) ? 6 : 2.5;
+          rCtx.stroke();
+
+          // Inner ring
+          rCtx.beginPath();
+          rCtx.arc(t.x, t.y, baseR - 4, 0, Math.PI * 2);
           rCtx.fillStyle = col;
-          rCtx.globalAlpha = isWinner ? 0.45 : 0.25;
+          rCtx.globalAlpha = isWinner ? 0.52 : (isMarqueeLit ? 0.38 : 0.16);
           rCtx.fill();
 
           if (isWinner) {
             rCtx.globalAlpha = 1;
             rCtx.fillStyle = '#FFFFFF';
-            rCtx.font = 'bold 20px -apple-system, sans-serif';
+            rCtx.font = 'bold 22px -apple-system, sans-serif';
             rCtx.textAlign = 'center';
             rCtx.textBaseline = 'middle';
             rCtx.fillText('喝！', t.x, t.y);
@@ -4413,6 +4967,288 @@
           rCtx.restore();
         }
       }
+
+      roulettePenaltyCard.addEventListener('click', () => {
+        if (roulette.penaltyFlipped) return;
+        unlockAudioGesture();
+        roulette.penaltyFlipped = true;
+        const pick = ROULETTE_PENALTIES[Math.floor(Math.random() * ROULETTE_PENALTIES.length)];
+        roulette.chosenPenalty = pick;
+        roulettePenaltyCard.classList.add('flipped');
+        roulettePenaltyVal.textContent = pick.label;
+        roulettePenaltySub.textContent = pick.sub;
+        rouletteSaveDrinkBtn.classList.remove('hidden');
+        playCardFlipSound();
+        vibrate([40, 30, 80]);
+        launchSparks();
+      });
+
+      rouletteCloseOverlayBtn.addEventListener('click', resetRoulette);
+
+      rouletteSaveDrinkBtn.addEventListener('click', () => {
+        const who = window.prompt('输入中奖者名字（记入全局记酒本）：', '中奖者');
+        if (!who || !who.trim()) return;
+        const p = roulette.chosenPenalty || { label: formatDrink(state), mode: state.sipMode, preset: state.sipPreset, num: state.sipNumber };
+        ensureLocalSessionWindow();
+        state.localRoundNo += 1;
+        state.localHistory.push({
+          id: `rl_${Date.now()}`,
+          roundNo: state.localRoundNo,
+          targetName: who.trim(),
+          drinkLabel: p.label,
+          sipMode: p.mode,
+          sipNumber: p.num,
+          sipPreset: p.preset,
+          killerName: '指尖跑马灯翻牌',
+          clickNo: 1,
+          maxClicks: 1,
+          confirmed: false,
+          confirmedBy: '',
+          ts: Date.now(),
+        });
+        savePrefs();
+        renderLedgerUI();
+        showToast(`已记入账本：${who.trim()} 罚喝 ${p.label}`);
+        resetRoulette();
+      });
+
+      // ================= 3 NEW 3D PARTY GAMES =================
+      // 1) Most Likely To (谁最有可能)
+      const ML_BANK = {
+        fun: [
+          '谁最有可能喝醉后抱着电线杆聊天？',
+          '谁最有可能出门忘带钥匙被锁在门外？',
+          '谁最有可能买彩票中了大奖却把彩票洗烂了？',
+          '谁最有可能在 KTV 抢麦唱到天亮？',
+          '谁最有可能点外卖凑满减点出一桌满汉全席？',
+          '谁最有可能去旅行第一天就把行李丢了？',
+          '谁最有可能在电影院看喜剧片笑到被全场侧目？',
+          '谁最有可能半夜三点还在群里发“睡了吗”？',
+        ],
+        gossip: [
+          '谁最有可能喝醉后偷偷给前任发微信？',
+          '谁最有可能手机相册里藏着最社死的自拍？',
+          '谁最有可能嘴上说“我就喝一口”结果最先断片？',
+          '谁最有可能同时在手机里养着最多鱼？',
+          '谁最有可能恋爱脑一上头就拉黑全宿舍？',
+          '谁最有可能在朋友圈发仅一人可见的深夜矫情文案？',
+          '谁最有可能偷偷视奸过前任的新欢主页？',
+        ],
+        spicy: [
+          '谁最有可能在今晚的局里偷偷逃酒？',
+          '谁最有可能一见钟情当天就表白？',
+          '谁最有可能在酒吧被搭讪第一个交出微信？',
+          '谁最有可能心里其实暗恋过在场的某个人？',
+          '谁最有可能喝嗨了主动发起真心话大冒险？',
+          '谁最有可能今晚结束后第一个发朋友圈装没事人？',
+        ],
+      };
+      let mlCat = 'fun';
+      let mlIdx = 0;
+
+      function nextMostLikely() {
+        unlockAudioGesture();
+        const list = ML_BANK[mlCat] || ML_BANK.fun;
+        const q = list[mlIdx % list.length];
+        mlIdx += 1;
+        mlCard.classList.remove('pop-anim');
+        void mlCard.offsetWidth;
+        mlCard.classList.add('pop-anim');
+        mlQuestion.textContent = q;
+        playCardFlipSound();
+        vibrate(18);
+      }
+
+      mlCatChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        mlCat = btn.dataset.cat || 'fun';
+        mlCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === mlCat));
+        nextMostLikely();
+      });
+      mlNextBtn.addEventListener('click', nextMostLikely);
+      mlLogBtn.addEventListener('click', () => {
+        const who = window.prompt('谁是本题票王？记入防逃酒账本：', '票王');
+        if (!who || !who.trim()) return;
+        ensureLocalSessionWindow();
+        state.localRoundNo += 1;
+        state.localHistory.push({
+          id: `ml_${Date.now()}`,
+          roundNo: state.localRoundNo,
+          targetName: who.trim(),
+          drinkLabel: formatDrink(state),
+          sipMode: state.sipMode,
+          sipNumber: state.sipNumber,
+          sipPreset: state.sipPreset,
+          killerName: '谁最有可能票王',
+          clickNo: 1,
+          maxClicks: 1,
+          confirmed: false,
+          confirmedBy: '',
+          ts: Date.now(),
+        });
+        savePrefs();
+        renderLedgerUI();
+        showToast(`已记账：${who.trim()} 罚喝 ${formatDrink(state)}`);
+      });
+
+      // 2) Five Second Rule (五秒定律)
+      const FS_BANK = [
+        '说出 3 种红色的水果',
+        '说出 3 个名字里带“王”的明星',
+        '说出 3 个你去过的旅游城市',
+        '说出 3 种常见啤酒或洋酒品牌',
+        '说出 3 个在场朋友的优点',
+        '说出 3 部你看过的周星驰电影',
+        '说出 3 种烧烤必点的菜',
+        '说出 3 个带“酒”字的成语',
+        '说出 3 个让你社死的瞬间',
+        '说出 3 个手机里最常用的 App',
+        '说出 3 种火锅必点的肉类',
+        '说出 3 个你会唱的 KTV 必点歌',
+      ];
+      let fsTimer = null;
+      let fsRemaining = 5.0;
+
+      function stopFiveSecTimer() {
+        if (fsTimer) { clearInterval(fsTimer); fsTimer = null; }
+      }
+
+      fsStartBtn.addEventListener('click', () => {
+        unlockAudioGesture();
+        stopFiveSecTimer();
+        const q = FS_BANK[Math.floor(Math.random() * FS_BANK.length)];
+        fsCard.classList.remove('pop-anim');
+        void fsCard.offsetWidth;
+        fsCard.classList.add('pop-anim');
+        fsQuestion.textContent = q;
+        fsRemaining = 5.0;
+        fsTimerRing.textContent = '5.0';
+        fsTimerRing.classList.remove('urgent');
+        playTickSound();
+        let lastWhole = 5;
+        fsTimer = setInterval(() => {
+          fsRemaining = Math.max(0, +(fsRemaining - 0.1).toFixed(1));
+          fsTimerRing.textContent = fsRemaining.toFixed(1);
+          const whole = Math.ceil(fsRemaining);
+          if (whole < lastWhole && whole > 0) {
+            lastWhole = whole;
+            playTickSound();
+            vibrate(18);
+          }
+          if (fsRemaining <= 2.0) fsTimerRing.classList.add('urgent');
+          if (fsRemaining <= 0) {
+            stopFiveSecTimer();
+            fsTimerRing.textContent = '时间到!';
+            playBoomSound();
+            vibrate([120, 60, 220]);
+            launchSparks();
+          }
+        }, 100);
+      });
+
+      fsLogBtn.addEventListener('click', () => {
+        stopFiveSecTimer();
+        const who = window.prompt('谁 5 秒没答完？记入记酒本：', '卡壳选手');
+        if (!who || !who.trim()) return;
+        ensureLocalSessionWindow();
+        state.localRoundNo += 1;
+        state.localHistory.push({
+          id: `fs_${Date.now()}`,
+          roundNo: state.localRoundNo,
+          targetName: who.trim(),
+          drinkLabel: formatDrink(state),
+          sipMode: state.sipMode,
+          sipNumber: state.sipNumber,
+          sipPreset: state.sipPreset,
+          killerName: '五秒定律超时',
+          clickNo: 1,
+          maxClicks: 1,
+          confirmed: false,
+          confirmedBy: '',
+          ts: Date.now(),
+        });
+        savePrefs();
+        renderLedgerUI();
+        showToast(`已记账：${who.trim()} 罚喝 ${formatDrink(state)}`);
+      });
+
+      // 3) Undercover (谁是卧底)
+      const UC_PAIRS = [
+        ['可乐', '雪碧'], ['火锅', '麻辣烫'], ['啤酒', '白酒'], ['奶茶', '咖啡'],
+        ['微信', 'QQ'], ['麦当劳', '肯德基'], ['烧烤', '铁板烧'], ['牛肉面', '炸酱面'],
+        ['手机', '平板'], ['猫', '狗'], ['KTV', '酒吧'], ['前任', '初恋'],
+        ['西瓜', '哈密瓜'], ['空调', '电风扇'], ['熬夜', '失眠'],
+      ];
+      const uc = { count: 4, words: [], spyIdx: 0, curPlayer: 0, showing: false, done: false };
+
+      function startUndercover(n) {
+        uc.count = n || uc.count;
+        const pair = UC_PAIRS[Math.floor(Math.random() * UC_PAIRS.length)];
+        const flip = Math.random() < 0.5;
+        const civ = flip ? pair[0] : pair[1];
+        const spy = flip ? pair[1] : pair[0];
+        uc.spyIdx = Math.floor(Math.random() * uc.count);
+        uc.words = Array.from({ length: uc.count }, (_, i) => (i === uc.spyIdx ? spy : civ));
+        uc.curPlayer = 0;
+        uc.showing = false;
+        uc.done = false;
+        renderUndercoverUI();
+      }
+
+      function renderUndercoverUI() {
+        ucCountChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', Number(c.dataset.uc) === uc.count));
+        if (uc.done) {
+          ucPlayerTag.textContent = '🕵️ 发词完毕 · 开始轮流描述！';
+          ucWordDisplay.textContent = '开始抓卧底！';
+          ucHint.textContent = '每轮投票淘汰 1 人，点右下角「揭晓卧底」核对答案';
+          return;
+        }
+        ucPlayerTag.textContent = `🕵️ 第 ${uc.curPlayer + 1} / ${uc.count} 号玩家`;
+        if (uc.showing) {
+          ucWordDisplay.textContent = uc.words[uc.curPlayer];
+          ucHint.textContent = '记住后点一下隐藏，再把手机传给下一位！';
+        } else {
+          ucWordDisplay.textContent = '点我偷看机密词';
+          ucHint.textContent = '确认周围没人偷看再点击';
+        }
+      }
+
+      ucCard.addEventListener('click', () => {
+        if (uc.done) return;
+        unlockAudioGesture();
+        playCardFlipSound();
+        vibrate(18);
+        if (!uc.showing) {
+          uc.showing = true;
+        } else {
+          uc.showing = false;
+          uc.curPlayer += 1;
+          if (uc.curPlayer >= uc.count) uc.done = true;
+        }
+        ucCard.classList.remove('pop-anim');
+        void ucCard.offsetWidth;
+        ucCard.classList.add('pop-anim');
+        renderUndercoverUI();
+      });
+
+      ucCountChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (btn) startUndercover(Number(btn.dataset.uc));
+      });
+      ucActionBtn.addEventListener('click', () => {
+        startUndercover(uc.count);
+        showToast(`已重新发词（${uc.count}人局，含 1 名卧底）`);
+      });
+      ucRevealBtn.addEventListener('click', () => {
+        if (!uc.words.length) return;
+        playBoomSound();
+        showToast(`🕵️ 卧底是 ${uc.spyIdx + 1} 号（词：${uc.words[uc.spyIdx]}）！`);
+        ucPlayerTag.textContent = '🕵️ 卧底揭晓！';
+        ucWordDisplay.textContent = `${uc.spyIdx + 1} 号是卧底`;
+        ucHint.textContent = `卧底词「${uc.words[uc.spyIdx]}」 · 平民词「${uc.words[(uc.spyIdx + 1) % uc.count]}」`;
+        uc.done = true;
+      });
 
       roulettePad.addEventListener('touchstart', (e) => {
         e.preventDefault();
@@ -4938,6 +5774,17 @@
           state.mode = 'roulette';
           setView('roulette');
           resetRoulette();
+        } else if (g === 'mostlikely') {
+          state.mode = 'mostlikely';
+          setView('mostlikely');
+        } else if (g === 'fivesec') {
+          state.mode = 'fivesec';
+          stopFiveSecTimer();
+          setView('fivesec');
+        } else if (g === 'undercover') {
+          state.mode = 'undercover';
+          startUndercover(uc.count);
+          setView('undercover');
         }
       }
 
@@ -4945,8 +5792,8 @@
         const card = e.target.closest('.hall-card');
         if (!card) return;
         const g = card.dataset.openGame;
-        if (g === 'roulette') {
-          openLocalGame('roulette');
+        if (g === 'roulette' || g === 'mostlikely' || g === 'fivesec' || g === 'undercover') {
+          openLocalGame(g);
           return;
         }
         // If already in an active online room, tapping any game switches the room directly into that game!
