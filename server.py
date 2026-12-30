@@ -26,6 +26,58 @@ MAX_ROOMS = 500
 ROOM_TTL_SECONDS = 7200  # 2 hours idle cleanup
 TAP_COOLDOWN_SECONDS = 0.65
 
+SUITS = ["♠", "♥", "♣", "♦"]
+RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+XJ_RULES = {
+    "A": {"title": "指定牌", "desc": "指定场上任意一人喝！"},
+    "2": {"title": "小姐牌", "desc": "成为新「小姐」！先自罚，此后有人罚酒喊陪酒必须陪喝（忘喊则受罚者喝双倍）。"},
+    "3": {"title": "逛三园", "desc": "定主题（动物园/水果园等）顺时针接龙，重复或卡壳罚酒！"},
+    "4": {"title": "摸鼻子", "desc": "功能牌留手，随时偷偷摸鼻子，最后一个跟着摸的人罚酒！"},
+    "5": {"title": "照相机", "desc": "随时喊「照相机」，全场立刻定格，先动或笑场的人罚酒！"},
+    "6": {"title": "扭柳树", "desc": "接龙「一棵柳树扭一扭、两棵柳树扭两扭…」，说错或卡壳罚酒！"},
+    "7": {"title": "逢7过", "desc": "报数遇到含7或7的倍数拍手喊「过」，喊错或慢了罚酒！"},
+    "8": {"title": "免死/厕所牌", "desc": "获得一张免死金牌，可去洗手间或抵挡一次罚酒！"},
+    "9": {"title": "自饮牌", "desc": "最朴素的惩罚：抽牌人自己直接喝！"},
+    "10": {"title": "神经病", "desc": "变身「神经病」！任何人不得与你搭话或回应，搭理者立刻罚酒！"},
+    "J": {"title": "左边喝", "desc": "抽牌人左手边第一位玩家罚酒！"},
+    "Q": {"title": "右边喝", "desc": "抽牌人右手边第一位玩家罚酒！"},
+    "K": {"title": "国王牌", "desc": "制定一条全场通用新规矩（如左手端杯/禁说某字），违者罚酒！"},
+}
+
+
+def create_shuffled_deck() -> list[dict]:
+    deck = [{"suit": s, "rank": r} for s in SUITS for r in RANKS]
+    # Fisher-Yates shuffle using secrets
+    for i in range(len(deck) - 1, 0, -1):
+        j = secrets.randbelow(i + 1)
+        deck[i], deck[j] = deck[j], deck[i]
+    return deck
+
+
+def create_xj_state() -> dict:
+    return {
+        "deck": create_shuffled_deck(),
+        "drawnCount": 0,
+        "lastCard": None,  # { suit, rank, title, desc, playerName, playerId, ts }
+        "missPlayer": "",
+        "crazyPlayer": "",
+        "shields": [],     # list of playerNames holding 8
+        "kingRules": [],   # list of { rule, by }
+    }
+
+
+def xj_public_state(xj: dict) -> dict:
+    return {
+        "remaining": len(xj["deck"]),
+        "total": 52,
+        "drawnCount": xj["drawnCount"],
+        "lastCard": xj["lastCard"],
+        "missPlayer": xj["missPlayer"],
+        "crazyPlayer": xj["crazyPlayer"],
+        "shields": xj["shields"][-12:],
+        "kingRules": xj["kingRules"][-8:],
+    }
+
 rooms = {}
 
 
@@ -160,6 +212,7 @@ def room_public_state(room: dict) -> dict:
     return {
         "code": room["code"],
         "hostId": room["hostId"],
+        "gameType": room.get("gameType", "blindbox"),  # 'blindbox' | 'xiaojie'
         "phase": room["phase"],  # 'lobby' | 'play' | 'result'
         "config": room["config"],
         "roundNo": room["roundNo"],
@@ -172,6 +225,7 @@ def room_public_state(room: dict) -> dict:
         "history": history[-50:],
         "scoreboard": build_scoreboard(history),
         "pendingDrinks": sum(1 for h in history if not h.get("confirmed")),
+        "xj": xj_public_state(room["xj"]),
     }
 
 
@@ -350,9 +404,13 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             player_id = gen_id(8)
             nickname = clean_str(payload.get("name"), "房主", 12)
             cfg = sanitize_config(payload)
+            game_type = payload.get("gameType", "blindbox")
+            if game_type not in ("blindbox", "xiaojie"):
+                game_type = "blindbox"
             room = {
                 "code": code,
                 "hostId": player_id,
+                "gameType": game_type,
                 "phase": "lobby",
                 "config": cfg,
                 "roundNo": 0,
@@ -362,6 +420,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "lastTap": None,
                 "boom": None,
                 "history": [],
+                "xj": create_xj_state(),
                 "players": {
                     player_id: {
                         "name": nickname,
@@ -443,9 +502,133 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
                         await writer.drain()
                         return
+                    if payload.get("gameType") in ("blindbox", "xiaojie"):
+                        room["gameType"] = payload["gameType"]
                     room["config"] = sanitize_config(payload, room["config"])
-                    room["phase"] = "lobby"
+                    if payload.get("returnToLobby", True) and room["gameType"] == "blindbox":
+                        room["phase"] = "lobby"
                     room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room)
+                await broadcast(room, "room_state", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/xj-draw — draw one card from shared 52-card deck
+            if method == "POST" and action == "xj-draw":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    xj = room["xj"]
+                    if not xj["deck"]:
+                        writer.write(json_response(409, "Conflict", {"error": "52 张牌已抽完，请重新洗牌", "room": room_public_state(room)}))
+                        await writer.drain()
+                        return
+                    card = xj["deck"].pop()
+                    rule_info = XJ_RULES[card["rank"]]
+                    xj["drawnCount"] += 1
+                    drawn = {
+                        "suit": card["suit"],
+                        "rank": card["rank"],
+                        "title": rule_info["title"],
+                        "desc": rule_info["desc"],
+                        "playerId": pid,
+                        "playerName": player["name"],
+                        "ts": int(now_ts() * 1000),
+                    }
+                    xj["lastCard"] = drawn
+                    if card["rank"] == "2":
+                        xj["missPlayer"] = player["name"]
+                    elif card["rank"] == "10":
+                        xj["crazyPlayer"] = player["name"]
+                    elif card["rank"] == "8":
+                        xj["shields"].append(player["name"])
+                    room["gameType"] = "xiaojie"
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room)
+                await broadcast(room, "xj_drawn", {"card": drawn, "room": state_snap})
+                writer.write(json_response(200, "OK", {"card": drawn, "room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/xj-reset — reshuffle 52-card deck
+            if method == "POST" and action == "xj-reset":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    if pid not in room["players"]:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    room["xj"] = create_xj_state()
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room)
+                await broadcast(room, "room_state", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/xj-rule — add a King rule
+            if method == "POST" and action == "xj-rule":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    rule_text = clean_str(payload.get("rule"), "", 36)
+                    if not rule_text:
+                        writer.write(json_response(400, "Bad Request", {"error": "请输入规矩内容"}))
+                        await writer.drain()
+                        return
+                    room["xj"]["kingRules"].append({"rule": rule_text, "by": player["name"]})
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room)
+                await broadcast(room, "room_state", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/add-record — log a drink from Xiaojie Pai into shared ledger
+            if method == "POST" and action == "add-record":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    target_name = clean_str(payload.get("targetName"), player["name"], 16)
+                    note = clean_str(payload.get("note"), "小姐牌罚酒", 20)
+                    include_miss = bool(payload.get("includeMiss", False))
+                    cfg = room["config"]
+                    now = now_ts()
+                    targets = [target_name]
+                    miss_name = room["xj"].get("missPlayer", "")
+                    if include_miss and miss_name and miss_name != target_name:
+                        targets.append(miss_name)
+                    for idx_t, tname in enumerate(targets):
+                        room["roundNo"] += 1
+                        room["history"].append({
+                            "id": gen_id(6),
+                            "roundNo": room["roundNo"],
+                            "targetName": tname,
+                            "drinkLabel": format_drink_label(cfg),
+                            "sipMode": cfg["sipMode"],
+                            "sipNumber": cfg["sipNumber"],
+                            "sipPreset": cfg["sipPreset"],
+                            "killerName": f"{note}{'（小姐陪酒）' if idx_t == 1 else ''}",
+                            "clickNo": room["xj"]["drawnCount"] or 1,
+                            "maxClicks": 52,
+                            "confirmed": False,
+                            "confirmedBy": "",
+                            "ts": int(now * 1000) + idx_t,
+                        })
+                    room["updatedAt"] = now
                     state_snap = room_public_state(room)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))

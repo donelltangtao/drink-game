@@ -236,8 +236,8 @@
     /* Mode Tabs */
     .mode-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
       padding: 4px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.05);
@@ -247,15 +247,33 @@
     }
 
     .mode-tab {
-      height: 36px;
+      height: 35px;
       border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .room-game-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .room-game-switch .mode-tab {
+      height: 32px;
+      font-size: 12.5px;
     }
 
     .mode-tab.active {
@@ -1150,6 +1168,226 @@
       border-radius: 11px;
     }
 
+    /* ================= XIAOJIE PAI VIEW ================= */
+    .xj-status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .xj-stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .xj-stat-pill.active-miss {
+      background: rgba(255, 46, 84, 0.14);
+      border-color: rgba(255, 46, 84, 0.45);
+    }
+
+    .xj-stat-pill.active-crazy {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .xj-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .xj-stat-val {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .xj-king-strip {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .xj-king-strip::-webkit-scrollbar { display: none; }
+
+    .xj-king-chip {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .xj-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      gap: 10px;
+    }
+
+    .poker-card {
+      width: min(76vw, 310px);
+      min-height: clamp(210px, 34vh, 275px);
+      border-radius: 24px;
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      background: linear-gradient(155deg, #1E1E32 0%, #121222 55%, #0D0D18 100%);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.25s ease;
+    }
+
+    .poker-card:active { transform: scale(0.96); }
+
+    .poker-card.flip-anim {
+      animation: cardFlipPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardFlipPop {
+      0% { transform: scale(0.84) rotateY(45deg); opacity: 0.4; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    .poker-card.red-suit {
+      border-color: rgba(255, 46, 84, 0.58);
+      box-shadow: 0 18px 46px rgba(255, 46, 84, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .poker-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .poker-corner {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      color: #F8FAFC;
+      letter-spacing: -1px;
+    }
+
+    .poker-card.red-suit .poker-corner { color: #FB7185; }
+
+    .poker-drawer-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .poker-center {
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    .poker-big-suit {
+      font-size: clamp(38px, 6.2vh, 52px);
+      line-height: 1.05;
+      color: #FFFFFF;
+    }
+
+    .poker-card.red-suit .poker-big-suit { color: #FF2E54; }
+
+    .poker-title {
+      margin-top: 6px;
+      font-size: clamp(22px, 3.4vh, 27px);
+      font-weight: 900;
+      color: #FDE68A;
+      letter-spacing: 1px;
+    }
+
+    .poker-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #CBD5E1;
+    }
+
+    .xj-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .xj-mini-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F8FAFC;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .xj-mini-btn.accent {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.16);
+      color: #FDE68A;
+    }
+
+    .xj-mini-btn.pink {
+      border-color: rgba(255, 46, 84, 0.55);
+      background: rgba(255, 46, 84, 0.16);
+      color: #FDA4AF;
+    }
+
+    .xj-mini-btn:active { transform: scale(0.95); }
+
+    .xj-bottom-bar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .xj-bottom-bar .primary-btn { flex: 1; }
+
+    .xj-shuffle-btn {
+      width: 72px;
+      height: clamp(46px, 6.2vh, 54px);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .xj-shuffle-btn:active { transform: scale(0.95); }
+
     /* Toast Tip */
     .toast {
       position: fixed;
@@ -1221,8 +1459,9 @@
 
     <!-- Mode Switcher (Visible on Home) -->
     <div class="mode-tabs" id="modeTabs">
-      <button class="mode-tab active" id="tabLocal" type="button">📱 单机同屏</button>
-      <button class="mode-tab" id="tabOnline" type="button">🌐 线上一起玩</button>
+      <button class="mode-tab active" id="tabLocal" type="button">🎲 单机盲盒</button>
+      <button class="mode-tab" id="tabXiaojie" type="button">🃏 小姐牌</button>
+      <button class="mode-tab" id="tabOnline" type="button">🌐 线上房间</button>
     </div>
 
     <!-- Online Room Info Strip (Visible when inside a room) -->
@@ -1232,6 +1471,12 @@
         <span class="room-online-badge" id="roomOnlineBadge">1 人在线</span>
       </div>
       <button class="copy-link-btn" id="copyInviteBtn" type="button">📋 复制邀请链接</button>
+    </div>
+
+    <!-- Room Game Switcher (Blindbox vs Xiaojie Pai inside Online Room) -->
+    <div class="room-game-switch hidden" id="roomGameSwitch">
+      <button class="mode-tab active" id="roomTabBlindbox" type="button">🎲 盲盒点屏</button>
+      <button class="mode-tab" id="roomTabXiaojie" type="button">🃏 小姐牌发牌</button>
     </div>
 
     <!-- 1. LOCAL SETUP VIEW -->
@@ -1441,6 +1686,56 @@
         <button class="secondary-btn" id="changeConfigBtn" type="button">修改口数 / 次数</button>
       </div>
     </section>
+
+    <!-- 6. XIAOJIE PAI VIEW (Shared by Local & Online Room) -->
+    <section class="view hidden" id="xiaojieView">
+      <div class="xj-status-bar">
+        <div class="xj-stat-pill" id="xjMissPill">
+          <span class="xj-stat-label">👑 当前小姐 (2)</span>
+          <span class="xj-stat-val" id="xjMissVal">空缺</span>
+        </div>
+        <div class="xj-stat-pill" id="xjCrazyPill">
+          <span class="xj-stat-label">🤪 神经病 (10)</span>
+          <span class="xj-stat-val" id="xjCrazyVal">空缺</span>
+        </div>
+        <div class="xj-stat-pill">
+          <span class="xj-stat-label">🃏 剩余牌堆</span>
+          <span class="xj-stat-val" id="xjRemainVal">52 / 52</span>
+        </div>
+      </div>
+
+      <div class="xj-king-strip hidden" id="xjKingStrip"></div>
+
+      <div class="xj-stage">
+        <div class="poker-card" id="pokerCard" role="button" tabindex="0">
+          <div class="poker-top-row">
+            <span class="poker-corner" id="pokerCornerTop">🃏</span>
+            <span class="poker-drawer-tag" id="pokerDrawerTag">点击发第一张牌</span>
+          </div>
+          <div class="poker-center">
+            <div class="poker-big-suit" id="pokerBigSuit">🍻</div>
+            <div class="poker-title" id="pokerTitle">小姐牌 · 52张</div>
+            <div class="poker-desc" id="pokerDesc">每人点一下发一张牌，A～K 自动亮出酒令并追踪小姐、神经病与国王规矩！</div>
+          </div>
+          <div class="poker-top-row">
+            <span class="poker-drawer-tag" id="pokerShieldHint">免死牌：暂无</span>
+            <span class="poker-corner" id="pokerCornerBot" style="transform:rotate(180deg);">🃏</span>
+          </div>
+        </div>
+
+        <div class="xj-quick-actions" id="xjQuickActions">
+          <button class="xj-mini-btn accent" id="xjLogDrinkBtn" type="button">🍻 记一笔罚酒</button>
+          <button class="xj-mini-btn pink hidden" id="xjCallMissBtn" type="button">👯 喊小姐陪喝</button>
+          <button class="xj-mini-btn hidden" id="xjAddKingRuleBtn" type="button">👑 定国王规矩</button>
+          <button class="xj-mini-btn" id="xjToBlindboxBtn" type="button">🎲 盲盒测喝不喝</button>
+        </div>
+      </div>
+
+      <div class="xj-bottom-bar">
+        <button class="primary-btn" id="xjDrawBtn" type="button">点 一 下 · 发 一 张 牌</button>
+        <button class="xj-shuffle-btn" id="xjShuffleBtn" type="button">洗牌</button>
+      </div>
+    </section>
   </main>
 
   <!-- Drinking Ledger Drawer -->
@@ -1480,9 +1775,49 @@
       const STORAGE_KEY = 'drink_roulette_v2';
       const ONLINE_SERVER_FALLBACK = 'http://140.82.9.210';
 
+      const XJ_SUITS = ['♠', '♥', '♣', '♦'];
+      const XJ_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      const XJ_RULES = {
+        A: { title: '指定牌', desc: '指定场上任意一人喝！' },
+        '2': { title: '小姐牌', desc: '成为新「小姐」！先自罚，此后有人罚酒喊陪酒必须陪喝（忘喊则受罚者喝双倍）。' },
+        '3': { title: '逛三园', desc: '定主题（动物园/水果园等）顺时针接龙，重复或卡壳罚酒！' },
+        '4': { title: '摸鼻子', desc: '功能牌留手，随时偷偷摸鼻子，最后一个跟着摸的人罚酒！' },
+        '5': { title: '照相机', desc: '随时喊「照相机」，全场立刻定格，先动或笑场的人罚酒！' },
+        '6': { title: '扭柳树', desc: '接龙「一棵柳树扭一扭、两棵柳树扭两扭…」，说错或卡壳罚酒！' },
+        '7': { title: '逢7过', desc: '报数遇到含7或7的倍数拍手喊「过」，喊错或慢了罚酒！' },
+        '8': { title: '免死/厕所牌', desc: '获得一张免死金牌，可去洗手间或抵挡一次罚酒！' },
+        '9': { title: '自饮牌', desc: '最朴素的惩罚：抽牌人自己直接喝！' },
+        '10': { title: '神经病', desc: '变身「神经病」！任何人不得与你搭话或回应，搭理者立刻罚酒！' },
+        J: { title: '左边喝', desc: '抽牌人左手边第一位玩家罚酒！' },
+        Q: { title: '右边喝', desc: '抽牌人右手边第一位玩家罚酒！' },
+        K: { title: '国王牌', desc: '制定一条全场通用新规矩（如左手端杯/禁说某字），违者罚酒！' },
+      };
+
+      function createLocalDeck() {
+        const deck = [];
+        for (const s of XJ_SUITS) for (const r of XJ_RANKS) deck.push({ suit: s, rank: r });
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function createLocalXjState() {
+        return {
+          deck: createLocalDeck(),
+          drawnCount: 0,
+          lastCard: null,
+          missPlayer: '',
+          crazyPlayer: '',
+          shields: [],
+          kingRules: [],
+        };
+      }
+
       // ---------- State ----------
       const state = {
-        mode: 'local', // 'local' | 'online'
+        mode: 'local', // 'local' | 'xiaojie' | 'online'
         sipMode: 'number',
         sipNumber: 2,
         sipPreset: '半杯',
@@ -1498,7 +1833,10 @@
         localHistory: [],
         lastRecordId: '',
         busy: false,
-        phase: 'setup', // 'setup' | 'online_entry' | 'online_lobby' | 'play' | 'result'
+        phase: 'setup', // 'setup' | 'xiaojie' | 'online_entry' | 'online_lobby' | 'play' | 'result'
+        // Local Xiaojie Pai state
+        localXj: createLocalXjState(),
+        lastXjCardTs: 0,
         // Online room state
         roomCode: '',
         playerId: '',
@@ -1556,8 +1894,12 @@
 
       const modeTabs = $('modeTabs');
       const tabLocal = $('tabLocal');
+      const tabXiaojie = $('tabXiaojie');
       const tabOnline = $('tabOnline');
       const roomStrip = $('roomStrip');
+      const roomGameSwitch = $('roomGameSwitch');
+      const roomTabBlindbox = $('roomTabBlindbox');
+      const roomTabXiaojie = $('roomTabXiaojie');
       const roomCodeTag = $('roomCodeTag');
       const roomOnlineBadge = $('roomOnlineBadge');
       const copyInviteBtn = $('copyInviteBtn');
@@ -1567,6 +1909,28 @@
       const onlineLobbyView = $('onlineLobbyView');
       const playView = $('playView');
       const resultView = $('resultView');
+      const xiaojieView = $('xiaojieView');
+
+      const xjMissPill = $('xjMissPill');
+      const xjMissVal = $('xjMissVal');
+      const xjCrazyPill = $('xjCrazyPill');
+      const xjCrazyVal = $('xjCrazyVal');
+      const xjRemainVal = $('xjRemainVal');
+      const xjKingStrip = $('xjKingStrip');
+      const pokerCard = $('pokerCard');
+      const pokerCornerTop = $('pokerCornerTop');
+      const pokerCornerBot = $('pokerCornerBot');
+      const pokerDrawerTag = $('pokerDrawerTag');
+      const pokerBigSuit = $('pokerBigSuit');
+      const pokerTitle = $('pokerTitle');
+      const pokerDesc = $('pokerDesc');
+      const pokerShieldHint = $('pokerShieldHint');
+      const xjLogDrinkBtn = $('xjLogDrinkBtn');
+      const xjCallMissBtn = $('xjCallMissBtn');
+      const xjAddKingRuleBtn = $('xjAddKingRuleBtn');
+      const xjToBlindboxBtn = $('xjToBlindboxBtn');
+      const xjDrawBtn = $('xjDrawBtn');
+      const xjShuffleBtn = $('xjShuffleBtn');
 
       const sipDisplay = $('sipDisplay');
       const sipMinusBtn = $('sipMinusBtn');
@@ -1789,6 +2153,23 @@
           osc.start(now + 0.02);
           osc.stop(now + 0.68 + idx * 0.04);
         });
+      }
+
+      function playCardFlipSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.08);
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
       }
 
       function vibrate(pattern) {
@@ -2051,18 +2432,25 @@
         onlineLobbyView.classList.toggle('hidden', phase !== 'online_lobby');
         playView.classList.toggle('hidden', phase !== 'play');
         resultView.classList.toggle('hidden', phase !== 'result');
+        xiaojieView.classList.toggle('hidden', phase !== 'xiaojie');
 
-        const isHome = phase === 'setup' || phase === 'online_entry';
+        const inOnlineRoom = state.mode === 'online' && Boolean(state.roomCode) && phase !== 'online_entry';
+        const isHome = !inOnlineRoom && (phase === 'setup' || phase === 'online_entry' || phase === 'xiaojie');
         modeTabs.classList.toggle('hidden', !isHome);
         tabLocal.classList.toggle('active', state.mode === 'local');
+        tabXiaojie.classList.toggle('active', state.mode === 'xiaojie');
         tabOnline.classList.toggle('active', state.mode === 'online');
 
-        const inRoom = state.mode === 'online' && Boolean(state.roomCode) && !isHome;
-        roomStrip.classList.toggle('hidden', !inRoom);
+        roomStrip.classList.toggle('hidden', !inOnlineRoom);
+        roomGameSwitch.classList.toggle('hidden', !inOnlineRoom);
+        if (inOnlineRoom && state.room) {
+          roomTabBlindbox.classList.toggle('active', state.room.gameType !== 'xiaojie');
+          roomTabXiaojie.classList.toggle('active', state.room.gameType === 'xiaojie');
+        }
 
         brandTitle.classList.toggle('hidden', !isHome);
         backBtn.classList.toggle('hidden', isHome);
-        backBtn.textContent = inRoom ? '← 退房' : '← 重设';
+        backBtn.textContent = inOnlineRoom ? '← 退房' : '← 重设';
 
         if (isHome || phase === 'online_lobby') {
           document.body.dataset.mood = 'idle';
@@ -2241,6 +2629,226 @@
         }[c]));
       }
 
+      // ================= XIAOJIE PAI (LOCAL & ONLINE) =================
+      function getActiveXj() {
+        if (state.mode === 'online' && state.room && state.room.xj) {
+          return {
+            isOnline: true,
+            remaining: state.room.xj.remaining,
+            total: state.room.xj.total || 52,
+            drawnCount: state.room.xj.drawnCount || 0,
+            lastCard: state.room.xj.lastCard,
+            missPlayer: state.room.xj.missPlayer || '',
+            crazyPlayer: state.room.xj.crazyPlayer || '',
+            shields: state.room.xj.shields || [],
+            kingRules: state.room.xj.kingRules || [],
+          };
+        }
+        const lx = state.localXj;
+        return {
+          isOnline: false,
+          remaining: lx.deck.length,
+          total: 52,
+          drawnCount: lx.drawnCount,
+          lastCard: lx.lastCard,
+          missPlayer: lx.missPlayer,
+          crazyPlayer: lx.crazyPlayer,
+          shields: lx.shields,
+          kingRules: lx.kingRules,
+        };
+      }
+
+      function renderXiaojieUI(animateFlip) {
+        const xj = getActiveXj();
+        xjMissVal.textContent = xj.missPlayer || '空缺';
+        xjMissPill.classList.toggle('active-miss', Boolean(xj.missPlayer));
+        xjCrazyVal.textContent = xj.crazyPlayer || '空缺';
+        xjCrazyPill.classList.toggle('active-crazy', Boolean(xj.crazyPlayer));
+        xjRemainVal.textContent = `${xj.remaining} / ${xj.total}`;
+
+        if (xj.kingRules.length) {
+          xjKingStrip.classList.remove('hidden');
+          xjKingStrip.innerHTML = xj.kingRules.map((kr) =>
+            `<span class="xj-king-chip">👑 ${escapeHtml(kr.rule)}${kr.by ? `（${escapeHtml(kr.by)}）` : ''}</span>`
+          ).join('');
+        } else {
+          xjKingStrip.classList.add('hidden');
+          xjKingStrip.innerHTML = '';
+        }
+
+        const shieldsUnique = [...new Set(xj.shields)];
+        pokerShieldHint.textContent = shieldsUnique.length ? `免死牌：${shieldsUnique.join('、')}` : '免死牌：暂无';
+
+        const card = xj.lastCard;
+        if (!card) {
+          pokerCard.className = 'poker-card';
+          pokerCornerTop.textContent = '🃏';
+          pokerCornerBot.textContent = '🃏';
+          pokerDrawerTag.textContent = xj.isOnline ? '全员可点 · 轮流发牌' : '点击发第一张牌';
+          pokerBigSuit.textContent = '🍻';
+          pokerTitle.textContent = '小姐牌 · 52张';
+          pokerDesc.textContent = '每人点一下发一张牌，A～K 自动亮出酒令并实时追踪小姐、神经病与国王规矩！';
+          xjCallMissBtn.classList.add('hidden');
+          xjAddKingRuleBtn.classList.add('hidden');
+        } else {
+          const isRed = card.suit === '♥' || card.suit === '♦';
+          pokerCard.className = `poker-card${isRed ? ' red-suit' : ''}`;
+          if (animateFlip) {
+            void pokerCard.offsetWidth;
+            pokerCard.classList.add('flip-anim');
+          }
+          pokerCornerTop.textContent = `${card.suit}${card.rank}`;
+          pokerCornerBot.textContent = `${card.suit}${card.rank}`;
+          pokerDrawerTag.textContent = card.playerName ? `${card.playerName} 抽中 · 第 ${xj.drawnCount} 张` : `第 ${xj.drawnCount} 张牌`;
+          pokerBigSuit.textContent = `${card.suit} ${card.rank}`;
+          pokerTitle.textContent = card.title;
+          pokerDesc.textContent = card.desc;
+
+          xjCallMissBtn.classList.toggle('hidden', !xj.missPlayer);
+          xjCallMissBtn.textContent = xj.missPlayer ? `👯 喊 ${xj.missPlayer} 陪喝` : '👯 喊小姐陪喝';
+          xjAddKingRuleBtn.classList.toggle('hidden', card.rank !== 'K');
+        }
+
+        xjDrawBtn.textContent = xj.remaining === 0 ? '52 张已抽完 · 点我重新洗牌' : '点 一 下 · 发 一 张 牌';
+      }
+
+      async function handleXjDraw() {
+        unlockAudioGesture();
+        if (state.mode === 'online' && state.roomCode) {
+          const xj = getActiveXj();
+          if (xj.remaining === 0) {
+            await handleXjReset();
+            return;
+          }
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/xj-draw`, {
+              playerId: state.playerId,
+            });
+            if (data.room) applyRoomState(data.room, false);
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+          return;
+        }
+
+        if (state.localXj.deck.length === 0) {
+          state.localXj = createLocalXjState();
+          renderXiaojieUI(false);
+          showToast('已重新洗好 52 张牌！');
+          return;
+        }
+        const raw = state.localXj.deck.pop();
+        const rule = XJ_RULES[raw.rank];
+        const drawer = localLoserInput.value.trim() || `第${state.localXj.drawnCount + 1}位`;
+        state.localXj.drawnCount += 1;
+        state.localXj.lastCard = {
+          suit: raw.suit,
+          rank: raw.rank,
+          title: rule.title,
+          desc: rule.desc,
+          playerName: drawer,
+          ts: Date.now(),
+        };
+        if (raw.rank === '2') state.localXj.missPlayer = drawer;
+        if (raw.rank === '10') state.localXj.crazyPlayer = drawer;
+        if (raw.rank === '8') state.localXj.shields.push(drawer);
+
+        playCardFlipSound();
+        vibrate(22);
+        renderXiaojieUI(true);
+      }
+
+      async function handleXjReset() {
+        unlockAudioGesture();
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/xj-reset`, {
+              playerId: state.playerId,
+            });
+            if (data.room) applyRoomState(data.room, false);
+            showToast('全房已重新洗牌（52 张）');
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+        } else {
+          state.localXj = createLocalXjState();
+          renderXiaojieUI(false);
+          showToast('已重新洗牌（52 张）');
+        }
+      }
+
+      async function handleXjAddKingRule() {
+        const rule = window.prompt('输入国王新规矩（例如：必须左手端杯 / 说话不能带“我”字）：');
+        if (!rule || !rule.trim()) return;
+        const clean = rule.trim().slice(0, 36);
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/xj-rule`, {
+              playerId: state.playerId,
+              rule: clean,
+            });
+            if (data.room) applyRoomState(data.room, false);
+            showToast('👑 国王新规矩已同步全房！');
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+        } else {
+          state.localXj.kingRules.push({ rule: clean, by: '国王' });
+          renderXiaojieUI(false);
+          showToast('👑 国王新规矩已挂到顶部！');
+        }
+      }
+
+      async function handleXjRecordDrink(includeMiss) {
+        const xj = getActiveXj();
+        const defaultTarget = (xj.lastCard && xj.lastCard.playerName) || state.loserName || '受罚者';
+        const target = window.prompt(includeMiss ? '谁被罚酒？（小姐将同步陪喝记账）' : '谁被罚酒？', defaultTarget);
+        if (target === null) return;
+        const targetName = target.trim() || defaultTarget;
+        const note = xj.lastCard ? `小姐牌 ${xj.lastCard.rank}·${xj.lastCard.title}` : '小姐牌罚酒';
+
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/add-record`, {
+              playerId: state.playerId,
+              targetName,
+              note,
+              includeMiss,
+            });
+            if (data.room) applyRoomState(data.room, false);
+            showToast(includeMiss && xj.missPlayer && xj.missPlayer !== targetName
+              ? `已记账：${targetName} + 小姐 ${xj.missPlayer} 陪喝！`
+              : `已记账：${targetName} 罚喝！`);
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+        } else {
+          const targets = [targetName];
+          if (includeMiss && xj.missPlayer && xj.missPlayer !== targetName) targets.push(xj.missPlayer);
+          targets.forEach((tname, idx) => {
+            state.localRoundNo += 1;
+            state.localHistory.push({
+              id: `xj_${Date.now()}_${idx}`,
+              roundNo: state.localRoundNo,
+              targetName: tname,
+              drinkLabel: formatDrink(state),
+              sipMode: state.sipMode,
+              sipNumber: state.sipNumber,
+              sipPreset: state.sipPreset,
+              killerName: `${note}${idx === 1 ? '（小姐陪酒）' : ''}`,
+              clickNo: xj.drawnCount || 1,
+              maxClicks: 52,
+              confirmed: false,
+              confirmedBy: '',
+              ts: Date.now() + idx,
+            });
+          });
+          savePrefs();
+          renderLedgerUI();
+          showToast(targets.length > 1 ? `已记账：${targets.join(' + 小姐 ')}！` : `已记入账本：${targetName}`);
+        }
+      }
+
       // ================= ONLINE MODE (HTTP + SSE) =================
       function canUseSameOriginApi() {
         return window.location.protocol === 'http:' || window.location.protocol === 'https:';
@@ -2323,6 +2931,15 @@
             }
           } catch (_) {}
         });
+
+        es.addEventListener('xj_drawn', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data.room) {
+              applyRoomState(data.room, false);
+            }
+          } catch (_) {}
+        });
       }
 
       function applyRoomState(room, isFreshRound, incomingTap) {
@@ -2357,6 +2974,20 @@
         lobbyClicksChips.querySelectorAll('.chip').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.clicks) === cfg.maxClicks);
         });
+
+        // If room is in Xiaojie Pai mode, show Xiaojie view
+        if (room.gameType === 'xiaojie') {
+          const card = room.xj && room.xj.lastCard;
+          const isNewCard = Boolean(card && card.ts && card.ts !== state.lastXjCardTs);
+          if (isNewCard) {
+            state.lastXjCardTs = card.ts;
+            playCardFlipSound();
+            vibrate(22);
+          }
+          setView('xiaojie');
+          renderXiaojieUI(isNewCard);
+          return;
+        }
 
         // Switch phase
         if (room.phase === 'lobby') {
@@ -2597,10 +3228,67 @@
         setView('setup');
       });
 
+      tabXiaojie.addEventListener('click', () => {
+        state.mode = 'xiaojie';
+        setView('xiaojie');
+        renderXiaojieUI(false);
+      });
+
       tabOnline.addEventListener('click', () => {
         state.mode = 'online';
         renderSetup();
         setView('online_entry');
+      });
+
+      roomTabBlindbox.addEventListener('click', async () => {
+        if (!state.roomCode) return;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+            playerId: state.playerId,
+            gameType: 'blindbox',
+            returnToLobby: true,
+          });
+          if (data.room) applyRoomState(data.room, false);
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      });
+
+      roomTabXiaojie.addEventListener('click', async () => {
+        if (!state.roomCode) return;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+            playerId: state.playerId,
+            gameType: 'xiaojie',
+            returnToLobby: false,
+          });
+          if (data.room) applyRoomState(data.room, false);
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      });
+
+      pokerCard.addEventListener('click', handleXjDraw);
+      xjDrawBtn.addEventListener('click', handleXjDraw);
+      xjShuffleBtn.addEventListener('click', handleXjReset);
+      xjAddKingRuleBtn.addEventListener('click', handleXjAddKingRule);
+      xjLogDrinkBtn.addEventListener('click', () => handleXjRecordDrink(false));
+      xjCallMissBtn.addEventListener('click', () => handleXjRecordDrink(true));
+      xjToBlindboxBtn.addEventListener('click', async () => {
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+              playerId: state.playerId,
+              gameType: 'blindbox',
+              returnToLobby: true,
+            });
+            if (data.room) applyRoomState(data.room, false);
+          } catch (_) {}
+        } else {
+          state.mode = 'local';
+          setView('setup');
+          showToast('已切到盲盒模式，点「开始本轮」决定喝不喝！');
+        }
       });
 
       backBtn.addEventListener('click', () => {
