@@ -350,6 +350,63 @@
       align-self: flex-start;
     }
 
+    .active-room-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      margin-bottom: 4px;
+    }
+
+    .active-room-info {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #A7F3D0;
+      line-height: 1.35;
+      min-width: 0;
+    }
+
+    .home-join-bar {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .home-join-bar .text-input {
+      flex: 1;
+      height: 44px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .duration-chips {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .ledger-timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      font-size: 12px;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+
     .room-game-switch .mode-tab {
       height: 32px;
       font-size: 12.5px;
@@ -2031,6 +2088,7 @@
       <button class="icon-btn hidden" id="backBtn" type="button">← 返回</button>
       <div class="topbar-title hidden" id="topbarTitle"></div>
       <div class="topbar-actions">
+        <button class="icon-btn hidden" id="topbarInviteBtn" type="button" aria-label="复制邀请">📋</button>
         <button class="icon-btn has-badge" id="ledgerBtn" type="button" aria-label="喝酒记录">📜 账本<span class="badge-count hidden" id="ledgerBadge">0</span></button>
         <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="切换全屏">⛶</button>
         <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="切换音效">🔊</button>
@@ -2064,13 +2122,22 @@
       <button class="mode-tab" id="roomTabBomb" type="button">💣 炸弹</button>
     </div>
 
-    <!-- 0. GAME HALL VIEW (5-Game Launcher) -->
+    <!-- 0. GAME HALL VIEW (Unified Home: All Games First!) -->
     <section class="view" id="hallView">
       <div class="scroll-body">
         <div class="setup-inner">
           <div class="setup-header">
             <h1>酒桌游戏大厅</h1>
-            <p>单机即开即玩 · 切顶部「联机房间」可多手机同局</p>
+            <p>选一款游戏直接单机玩或建房联机 · 全程共用同一本记酒本</p>
+          </div>
+
+          <!-- Active Online Room Banner (Shown when user returns to Home while inside a valid room) -->
+          <div class="active-room-banner hidden" id="homeActiveRoomBanner">
+            <div class="active-room-info" id="homeActiveRoomText">🟢 房间 ------ · 剩余 2:00</div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="copy-link-btn" id="homeBannerCopyBtn" type="button">邀请</button>
+              <button class="icon-btn" id="homeBannerLeaveBtn" type="button" style="height:30px;padding:0 9px;font-size:12px;">退房</button>
+            </div>
           </div>
 
           <div class="hall-grid">
@@ -2079,39 +2146,45 @@
               <div>
                 <div class="hall-title">喝不喝 · 开盲盒</div>
                 <div class="hall-sub">设口数与最大次数，轮流点屏，随时引爆必喝</div>
-                <span class="hall-tag">单机 + 联机</span>
+                <span class="hall-tag">支持单机 / 建房联机</span>
               </div>
-            </button>
-
-            <button class="hall-card" data-open-game="xiaojie" type="button">
-              <span class="hall-icon">🃏</span>
-              <div class="hall-title">小姐牌</div>
-              <div class="hall-sub">52张扑克发牌，自动记小姐/神经病/国王规矩</div>
-              <span class="hall-tag">单机 + 联机</span>
             </button>
 
             <button class="hall-card" data-open-game="dice" type="button">
               <span class="hall-icon">🎯</span>
               <div class="hall-title">大话骰</div>
-              <div class="hall-sub">私密5颗骰盅，智能过滤叫点，一键开牌算总和</div>
-              <span class="hall-tag">单机 + 联机</span>
+              <div class="hall-sub">3D象牙骰盅，智能叫点，一键开牌</div>
+              <span class="hall-tag">单机 / 建房</span>
+            </button>
+
+            <button class="hall-card" data-open-game="xiaojie" type="button">
+              <span class="hall-icon">🃏</span>
+              <div class="hall-title">小姐牌</div>
+              <div class="hall-sub">52张发牌，自动记小姐与国王规矩</div>
+              <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="bomb" type="button">
               <span class="hall-icon">💣</span>
               <div class="hall-title">数字炸弹</div>
-              <div class="hall-sub">1~100暗藏炸弹，范围越缩越小，踩中直接罚酒</div>
-              <span class="hall-tag">单机 + 联机</span>
+              <div class="hall-sub">1~100范围紧缩，踩中爆炸入账</div>
+              <span class="hall-tag">单机 / 建房</span>
             </button>
 
             <button class="hall-card" data-open-game="roulette" type="button">
               <span class="hall-icon">👆</span>
               <div class="hall-title">指尖轮盘</div>
-              <div class="hall-sub">多人同时按住屏幕，2秒倒数随机锁定谁喝</div>
+              <div class="hall-sub">多人按屏2秒，激光锁定谁喝</div>
               <span class="hall-tag">同屏多人</span>
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Compact Join Existing Room Bar -->
+      <div class="home-join-bar" id="homeJoinBar">
+        <input class="text-input" id="homeJoinCodeInput" type="text" maxlength="6" placeholder="输入好友 6 位房间号加入" />
+        <button class="join-btn" id="homeJoinBtn" type="button">加入房间</button>
       </div>
     </section>
 
@@ -2562,6 +2635,10 @@
         </div>
       </div>
       <div class="drawer-body">
+        <div class="ledger-timer-bar" id="ledgerTimerBar">
+          <span id="ledgerTimerText">⏱ 当前酒局有效期内，所有游戏统一记账</span>
+          <span id="ledgerTimerRemain">2小时</span>
+        </div>
         <div>
           <div class="ledger-section-title">
             <span>🏆 喝酒排行（按人汇总）</span>
@@ -2575,6 +2652,37 @@
           </div>
           <div class="history-list" id="ledgerHistoryList"></div>
         </div>
+      </div>
+    </div>
+  </div>
+  <!-- Game Launch Modal (Pick Single-Device vs Create Online Room with Duration) -->
+  <div class="drawer-backdrop hidden" id="launchModal">
+    <div class="drawer-panel" role="dialog" aria-label="开始游戏">
+      <div class="drawer-head">
+        <div class="drawer-title" id="launchModalTitle">🎯 大话骰</div>
+        <button class="icon-btn" id="closeLaunchModalBtn" type="button">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="card-label-row" style="margin-bottom:6px;">
+            <span class="card-label">你的昵称（联机显示）</span>
+          </div>
+          <input class="text-input" id="launchNickInput" type="text" maxlength="12" placeholder="输入昵称（不填默认房主）" />
+        </div>
+        <div>
+          <div class="card-label-row" style="margin-bottom:4px;">
+            <span class="card-label">本次酒局 / 房间有效时长</span>
+            <span class="card-hint">期间玩的所有游戏共用同一记酒本</span>
+          </div>
+          <div class="duration-chips" id="launchDurationChips">
+            <button class="chip" data-mins="60" type="button">1小时</button>
+            <button class="chip active" data-mins="120" type="button">2小时</button>
+            <button class="chip" data-mins="240" type="button">4小时</button>
+            <button class="chip" data-mins="360" type="button">6小时</button>
+          </div>
+        </div>
+        <button class="primary-btn" id="launchCreateRoomBtn" type="button">🌐 创建房间并直接开始</button>
+        <button class="secondary-btn" id="launchPlayLocalBtn" type="button">📱 单机直接玩</button>
       </div>
     </div>
   </div>
@@ -2657,6 +2765,9 @@
         lastBombIndex: null,
         localRoundNo: 0,
         localHistory: [],
+        localSessionExpiresAt: 0,
+        durationMinutes: 120,
+        pendingLaunchGame: 'blindbox',
         lastRecordId: '',
         busy: false,
         phase: 'hall', // 'hall' | 'setup' | 'xiaojie' | 'dice' | 'bomb' | 'roulette' | 'online_entry' | 'online_lobby' | 'play' | 'result'
@@ -2690,6 +2801,17 @@
         if (typeof saved.nickname === 'string') state.nickname = saved.nickname.slice(0, 12);
         if (Array.isArray(saved.localHistory)) state.localHistory = saved.localHistory.slice(-50);
         if (Number.isInteger(saved.localRoundNo)) state.localRoundNo = saved.localRoundNo;
+        if (Number.isInteger(saved.durationMinutes)) state.durationMinutes = saved.durationMinutes;
+        if (typeof saved.localSessionExpiresAt === 'number') {
+          if (saved.localSessionExpiresAt > Date.now()) {
+            state.localSessionExpiresAt = saved.localSessionExpiresAt;
+          } else {
+            // Session expired — start fresh ledger
+            state.localHistory = [];
+            state.localRoundNo = 0;
+            state.localSessionExpiresAt = 0;
+          }
+        }
       } catch (_) {}
 
       function savePrefs() {
@@ -2703,6 +2825,8 @@
             nickname: state.nickname,
             localHistory: state.localHistory.slice(-50),
             localRoundNo: state.localRoundNo,
+            durationMinutes: state.durationMinutes,
+            localSessionExpiresAt: state.localSessionExpiresAt,
           }));
         } catch (_) {}
       }
@@ -2713,11 +2837,31 @@
       const brandTitle = $('brandTitle');
       const backBtn = $('backBtn');
       const topbarTitle = $('topbarTitle');
+      const topbarInviteBtn = $('topbarInviteBtn');
       const ledgerBtn = $('ledgerBtn');
       const ledgerBadge = $('ledgerBadge');
       const fullscreenBtn = $('fullscreenBtn');
       const soundToggleBtn = $('soundToggleBtn');
       const toastEl = $('toast');
+
+      const homeActiveRoomBanner = $('homeActiveRoomBanner');
+      const homeActiveRoomText = $('homeActiveRoomText');
+      const homeBannerCopyBtn = $('homeBannerCopyBtn');
+      const homeBannerLeaveBtn = $('homeBannerLeaveBtn');
+      const homeJoinBar = $('homeJoinBar');
+      const homeJoinCodeInput = $('homeJoinCodeInput');
+      const homeJoinBtn = $('homeJoinBtn');
+
+      const launchModal = $('launchModal');
+      const launchModalTitle = $('launchModalTitle');
+      const closeLaunchModalBtn = $('closeLaunchModalBtn');
+      const launchNickInput = $('launchNickInput');
+      const launchDurationChips = $('launchDurationChips');
+      const launchCreateRoomBtn = $('launchCreateRoomBtn');
+      const launchPlayLocalBtn = $('launchPlayLocalBtn');
+
+      const ledgerTimerText = $('ledgerTimerText');
+      const ledgerTimerRemain = $('ledgerTimerRemain');
 
       const ledgerDrawer = $('ledgerDrawer');
       const closeLedgerBtn = $('closeLedgerBtn');
@@ -3269,7 +3413,47 @@
         };
       }
 
+      function formatRemainingTime(msLeft) {
+        if (!msLeft || msLeft <= 0) return '已到期';
+        const totalMin = Math.ceil(msLeft / 60000);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return h > 0 ? `${h}小时${m > 0 ? `${m}分` : ''}` : `${m}分钟`;
+      }
+
+      function ensureLocalSessionWindow() {
+        if (!state.localSessionExpiresAt || state.localSessionExpiresAt <= Date.now()) {
+          state.localSessionExpiresAt = Date.now() + state.durationMinutes * 60 * 1000;
+        }
+      }
+
+      function updateSessionTimersUI() {
+        const inOnlineRoom = Boolean(state.roomCode && state.room);
+        if (inOnlineRoom) {
+          const leftMs = Math.max(0, (state.room.expiresAt || 0) - Date.now());
+          const leftStr = formatRemainingTime(leftMs);
+          homeActiveRoomBanner.classList.remove('hidden');
+          homeJoinBar.classList.add('hidden');
+          homeActiveRoomText.textContent = `🟢 房间 ${state.roomCode}（${state.room.onlineCount || 1}人）· 剩 ${leftStr}，点游戏直接切换`;
+          ledgerTimerText.textContent = `🌐 房间 ${state.roomCode} 通用记酒本`;
+          ledgerTimerRemain.textContent = `剩余 ${leftStr}`;
+        } else {
+          homeActiveRoomBanner.classList.add('hidden');
+          homeJoinBar.classList.remove('hidden');
+          if (state.localSessionExpiresAt > Date.now()) {
+            ledgerTimerText.textContent = '📱 本场通用记酒本（所有游戏汇总）';
+            ledgerTimerRemain.textContent = `剩余 ${formatRemainingTime(state.localSessionExpiresAt - Date.now())}`;
+          } else {
+            ledgerTimerText.textContent = '📱 通用记酒本（默认记录时长）';
+            ledgerTimerRemain.textContent = `${state.durationMinutes / 60}小时`;
+          }
+        }
+      }
+
+      setInterval(updateSessionTimersUI, 30000);
+
       function renderLedgerUI() {
+        updateSessionTimersUI();
         const { isOnline, history, scoreboard, pending } = getCurrentLedgerData();
 
         if (pending > 0) {
@@ -3397,10 +3581,9 @@
         rouletteView.classList.toggle('hidden', phase !== 'roulette');
 
         const inOnlineRoom = state.mode === 'online' && Boolean(state.roomCode) && phase !== 'online_entry';
-        const isHome = !inOnlineRoom && (phase === 'hall' || phase === 'online_entry');
-        modeTabs.classList.toggle('hidden', !isHome);
-        tabHall.classList.toggle('active', phase === 'hall');
-        tabOnline.classList.toggle('active', phase === 'online_entry');
+        const isHome = phase === 'hall' || phase === 'online_entry';
+        // Unified Home: hide redundant mode tabs, show all games directly!
+        modeTabs.classList.add('hidden');
 
         // Keep every individual game page completely clean & fullscreen: hide extra top strips!
         roomStrip.classList.add('hidden');
@@ -3408,21 +3591,20 @@
 
         brandTitle.classList.toggle('hidden', !isHome);
         backBtn.classList.toggle('hidden', isHome);
-        if (inOnlineRoom && phase === 'online_room_hall') {
-          backBtn.textContent = '← 退房';
-        } else {
-          backBtn.textContent = '← 返回';
-        }
+        backBtn.textContent = '← 首页';
+        topbarInviteBtn.classList.toggle('hidden', !(inOnlineRoom && !isHome));
 
         if (!isHome) {
           const baseTitle = PAGE_TITLES[phase] || '喝不喝';
-          topbarTitle.textContent = (inOnlineRoom && phase !== 'online_room_hall')
+          topbarTitle.textContent = inOnlineRoom
             ? `${baseTitle} · ${state.roomCode}`
             : baseTitle;
           topbarTitle.classList.remove('hidden');
         } else {
           topbarTitle.classList.add('hidden');
         }
+
+        updateSessionTimersUI();
 
         if (isHome || phase === 'online_lobby' || phase === 'online_room_hall') {
           document.body.dataset.mood = 'idle';
@@ -4307,6 +4489,7 @@
 
       function leaveRoom() {
         closeRoomStream();
+        state.mode = 'hall';
         state.roomCode = '';
         state.playerId = '';
         state.room = null;
@@ -4314,7 +4497,8 @@
         const url = new URL(window.location.href);
         url.searchParams.delete('room');
         try { window.history.replaceState({}, '', url.toString()); } catch (_) {}
-        setView('online_entry');
+        setView('hall');
+        showToast('已退出房间');
       }
 
       function connectRoomStream(code, playerId) {
@@ -4418,8 +4602,9 @@
           btn.classList.toggle('active', Number(btn.dataset.clicks) === cfg.maxClicks);
         });
 
-        // If user chose to view the Online Room Hall, stay there unless a round/action actively starts
-        if (state.phase === 'online_room_hall' && !isFreshRound && !incomingTap && !subAction) {
+        // If user navigated back to Home while staying in room, don't force-pull unless an active round/action starts
+        if (state.phase === 'hall' && !isFreshRound && !incomingTap && !subAction) {
+          updateSessionTimersUI();
           return;
         }
 
@@ -4590,8 +4775,9 @@
         url.searchParams.set('room', data.roomCode);
         try { window.history.replaceState({}, '', url.toString()); } catch (_) {}
 
-        applyRoomState(data.room, false);
-        setView('online_room_hall');
+        // Go directly into the chosen game's dedicated fullscreen page!
+        state.phase = '';
+        applyRoomState(data.room, true);
         connectRoomStream(data.roomCode, data.playerId);
       }
 
@@ -4722,10 +4908,16 @@
         setView('online_entry');
       });
 
-      hallView.addEventListener('click', (e) => {
-        const card = e.target.closest('.hall-card');
-        if (!card) return;
-        const g = card.dataset.openGame;
+      const GAME_LABELS = {
+        blindbox: '🍻 喝不喝 · 开盲盒',
+        dice: '🎯 大话骰',
+        xiaojie: '🃏 小姐牌',
+        bomb: '💣 数字炸弹',
+      };
+
+      function openLocalGame(g) {
+        ensureLocalSessionWindow();
+        savePrefs();
         if (g === 'blindbox') {
           state.mode = 'local';
           renderSetup();
@@ -4746,6 +4938,118 @@
           state.mode = 'roulette';
           setView('roulette');
           resetRoulette();
+        }
+      }
+
+      hallView.addEventListener('click', async (e) => {
+        const card = e.target.closest('.hall-card');
+        if (!card) return;
+        const g = card.dataset.openGame;
+        if (g === 'roulette') {
+          openLocalGame('roulette');
+          return;
+        }
+        // If already in an active online room, tapping any game switches the room directly into that game!
+        if (state.roomCode && state.room) {
+          state.mode = 'online';
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+              playerId: state.playerId,
+              gameType: g,
+              returnToLobby: g === 'blindbox',
+            });
+            if (data.room) {
+              state.phase = '';
+              applyRoomState(data.room, true);
+            }
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+          return;
+        }
+        // Otherwise open clean Launch Modal to pick Single-Device vs Create Room (with Duration)
+        state.pendingLaunchGame = g;
+        launchModalTitle.textContent = GAME_LABELS[g] || '开始游戏';
+        launchNickInput.value = state.nickname || '';
+        launchDurationChips.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', Number(c.dataset.mins) === state.durationMinutes);
+        });
+        launchModal.classList.remove('hidden');
+      });
+
+      closeLaunchModalBtn.addEventListener('click', () => launchModal.classList.add('hidden'));
+      launchModal.addEventListener('click', (e) => {
+        if (e.target === launchModal) launchModal.classList.add('hidden');
+      });
+
+      launchDurationChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.durationMinutes = Number(btn.dataset.mins) || 120;
+        savePrefs();
+        launchDurationChips.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', Number(c.dataset.mins) === state.durationMinutes);
+        });
+      });
+
+      launchPlayLocalBtn.addEventListener('click', () => {
+        const n = launchNickInput.value.trim();
+        if (n) state.nickname = n;
+        launchModal.classList.add('hidden');
+        openLocalGame(state.pendingLaunchGame);
+      });
+
+      launchCreateRoomBtn.addEventListener('click', async () => {
+        unlockAudioGesture();
+        const name = launchNickInput.value.trim() || state.nickname || '房主';
+        state.nickname = name;
+        savePrefs();
+        launchCreateRoomBtn.disabled = true;
+        try {
+          const data = await apiPost('/api/rooms', {
+            name,
+            gameType: state.pendingLaunchGame,
+            durationMinutes: state.durationMinutes,
+            sipMode: state.sipMode,
+            sipNumber: state.sipNumber,
+            sipPreset: state.sipPreset,
+            maxClicks: state.maxClicks,
+          });
+          launchModal.classList.add('hidden');
+          enterRoomSuccess(data);
+          showToast(`房间 ${data.roomCode} 已创建（有效 ${state.durationMinutes / 60} 小时）`);
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        } finally {
+          launchCreateRoomBtn.disabled = false;
+        }
+      });
+
+      topbarInviteBtn.addEventListener('click', copyInviteLink);
+      homeBannerCopyBtn.addEventListener('click', copyInviteLink);
+      homeBannerLeaveBtn.addEventListener('click', leaveRoom);
+
+      homeJoinBtn.addEventListener('click', async () => {
+        unlockAudioGesture();
+        const code = homeJoinCodeInput.value.trim().toUpperCase();
+        if (code.length < 4) {
+          showToast('请输入 6 位房间号');
+          return;
+        }
+        const name = state.nickname || window.prompt('输入你的昵称（显示在房间与记酒本中）：', '') || '';
+        if (name.trim()) {
+          state.nickname = name.trim().slice(0, 12);
+          savePrefs();
+        }
+        homeJoinBtn.disabled = true;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(code)}/join`, { name: state.nickname });
+          homeJoinCodeInput.value = '';
+          enterRoomSuccess(data);
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        } finally {
+          homeJoinBtn.disabled = false;
         }
       });
 
@@ -4943,16 +5247,13 @@
       });
 
       backBtn.addEventListener('click', () => {
-        if (state.mode === 'online' && state.roomCode) {
-          if (state.phase === 'online_room_hall') {
-            leaveRoom();
+        if (state.phase === 'play' || state.phase === 'result') {
+          if (state.mode === 'online' && state.roomCode) {
+            setView('hall');
           } else {
-            setView('online_room_hall');
+            setView('setup');
           }
-        } else if (state.phase === 'play' || state.phase === 'result') {
-          setView('setup');
         } else {
-          state.mode = 'hall';
           setView('hall');
         }
       });
@@ -5094,10 +5395,9 @@
       const params = new URLSearchParams(window.location.search);
       const invitedRoom = (params.get('room') || '').trim().toUpperCase();
       if (invitedRoom) {
-        state.mode = 'online';
-        roomCodeInput.value = invitedRoom.slice(0, 6);
-        setView('online_entry');
-        showToast(`已填入房间号 ${invitedRoom.slice(0, 6)}，点「加入房间」即可一起玩`);
+        homeJoinCodeInput.value = invitedRoom.slice(0, 6);
+        setView('hall');
+        showToast(`已填入房间号 ${invitedRoom.slice(0, 6)}，点底部「加入房间」直接进局`);
       } else {
         state.mode = 'hall';
         setView('hall');

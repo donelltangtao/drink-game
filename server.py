@@ -295,6 +295,10 @@ def room_public_state(room: dict, viewer_pid: str | None = None) -> dict:
         "hostId": room["hostId"],
         "gameType": room.get("gameType", "blindbox"),  # 'blindbox' | 'xiaojie' | 'dice' | 'bomb'
         "phase": room["phase"],  # 'lobby' | 'play' | 'result'
+        "durationMinutes": room.get("durationMinutes", 120),
+        "createdAt": int(room.get("createdAt", now_ts()) * 1000),
+        "expiresAt": int(room.get("expiresAt", now_ts() + 7200) * 1000),
+        "remainingSeconds": max(0, int(room.get("expiresAt", now_ts() + 7200) - now_ts())),
         "config": room["config"],
         "roundNo": room["roundNo"],
         "currentClicks": room["currentClicks"],
@@ -330,8 +334,11 @@ async def broadcast(room: dict, event_name: str, payload: dict):
 
 
 def cleanup_stale_rooms():
-    cutoff = now_ts() - ROOM_TTL_SECONDS
-    stale = [code for code, r in rooms.items() if r["updatedAt"] < cutoff]
+    now = now_ts()
+    stale = [
+        code for code, r in rooms.items()
+        if now > r.get("expiresAt", r["updatedAt"] + ROOM_TTL_SECONDS)
+    ]
     for code in stale:
         rooms.pop(code, None)
 
@@ -496,11 +503,16 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             game_type = payload.get("gameType", "blindbox")
             if game_type not in ("blindbox", "xiaojie", "dice", "bomb"):
                 game_type = "blindbox"
+            duration_minutes = clamp_int(payload.get("durationMinutes"), 15, 720, 120)
+            created_at = now_ts()
             room = {
                 "code": code,
                 "hostId": player_id,
                 "gameType": game_type,
                 "phase": "lobby",
+                "durationMinutes": duration_minutes,
+                "createdAt": created_at,
+                "expiresAt": created_at + duration_minutes * 60,
                 "config": cfg,
                 "roundNo": 0,
                 "currentClicks": 0,
@@ -541,8 +553,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             code = segs[2].upper()
             action = segs[3]
             room = rooms.get(code)
-            if not room:
-                writer.write(json_response(404, "Not Found", {"error": "房间不存在或已过期"}))
+            if not room or now_ts() > room.get("expiresAt", now_ts() + 1):
+                if code in rooms and now_ts() > rooms[code].get("expiresAt", now_ts() + 1):
+                    rooms.pop(code, None)
+                writer.write(json_response(404, "Not Found", {"error": "房间不存在或已超过设定时长"}))
                 await writer.drain()
                 return
 
