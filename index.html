@@ -236,8 +236,8 @@
     /* Mode Tabs */
     .mode-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 5px;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
       padding: 4px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.05);
@@ -247,12 +247,13 @@
     }
 
     .mode-tab {
-      height: 35px;
+      height: 36px;
+      padding: 0 4px;
       border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -261,14 +262,82 @@
 
     .room-game-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       padding: 3px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border);
       margin-top: 6px;
       flex-shrink: 0;
+    }
+
+    .room-game-switch .mode-tab {
+      height: 32px;
+      font-size: 11.5px;
+    }
+
+    /* ================= GAME HALL GRID ================= */
+    .hall-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hall-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hall-card:active {
+      transform: scale(0.96);
+      background: var(--surface-strong);
+    }
+
+    .hall-card.featured {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(255, 46, 84, 0.14), rgba(245, 158, 11, 0.1));
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .hall-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .hall-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .hall-sub {
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    .hall-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.2);
+      color: #C7D2FE;
+      align-self: flex-start;
     }
 
     .room-game-switch .mode-tab {
@@ -1388,6 +1457,354 @@
 
     .xj-shuffle-btn:active { transform: scale(0.95); }
 
+    /* ================= LIAR'S DICE VIEW ================= */
+    .dice-hud {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dice-rule-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+    }
+
+    .dice-rule-pill.strict {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #CBD5E1;
+    }
+
+    .dice-current-bid {
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(255, 46, 84, 0.14));
+      border: 1px solid rgba(129, 140, 248, 0.38);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .dice-bid-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dice-bid-main {
+      margin-top: 3px;
+      font-size: clamp(22px, 3.6vh, 28px);
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: 1px;
+    }
+
+    .dice-bid-main span {
+      color: #FDE68A;
+    }
+
+    .dice-cup-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .die-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #25253E, #151526);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(26px, 4.4vh, 34px);
+      line-height: 1;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease;
+    }
+
+    .die-tile.wild-one {
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #FDE68A;
+      background: linear-gradient(145deg, #3A2C12, #1E170A);
+    }
+
+    .die-tile.covered {
+      color: rgba(148, 163, 184, 0.45);
+      font-size: 20px;
+      background: #12121E;
+      border-style: dashed;
+    }
+
+    .die-tile.roll-anim {
+      animation: dieShake 0.35s ease;
+    }
+
+    @keyframes dieShake {
+      0% { transform: scale(0.85) rotate(-12deg); }
+      50% { transform: scale(1.06) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .face-picker {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .face-btn {
+      height: clamp(42px, 5.6vh, 48px);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .face-btn small {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .face-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #FDE68A;
+    }
+
+    .face-btn:disabled {
+      opacity: 0.24;
+      cursor: not-allowed;
+      filter: grayscale(1);
+    }
+
+    .dice-action-bar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dice-action-bar .primary-btn { flex: 1.5; }
+
+    .open-btn {
+      flex: 1;
+      height: clamp(46px, 6.2vh, 54px);
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 46, 84, 0.75);
+      background: rgba(255, 46, 84, 0.22);
+      color: #FFE4E6;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .open-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .open-btn:active:not(:disabled) { transform: scale(0.96); }
+
+    .reveal-banner {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 46, 84, 0.16);
+      border: 1px solid rgba(255, 46, 84, 0.55);
+      text-align: center;
+    }
+
+    .reveal-banner h3 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #FDE68A;
+    }
+
+    .reveal-banner p {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: #FECDD3;
+    }
+
+    .reveal-hands {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reveal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .reveal-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      min-width: 60px;
+    }
+
+    .reveal-dice-strip {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-die {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #94A3B8;
+    }
+
+    .mini-die.match {
+      background: rgba(251, 191, 36, 0.24);
+      border-color: rgba(251, 191, 36, 0.8);
+      color: #FDE68A;
+      font-weight: 800;
+    }
+
+    /* ================= NUMBER BOMB VIEW ================= */
+    .bomb-range-box {
+      margin-top: 8px;
+      padding: 18px 14px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 46, 84, 0.22), rgba(18, 18, 34, 0.85));
+      border: 1.5px solid rgba(255, 46, 84, 0.35);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .bomb-range-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .bomb-range-num {
+      margin-top: 6px;
+      font-size: clamp(38px, 6.4vh, 52px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+      letter-spacing: 2px;
+    }
+
+    .bomb-range-num span {
+      color: #FDE68A;
+      margin: 0 8px;
+      font-size: 28px;
+    }
+
+    .bomb-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bomb-input-row .text-input {
+      flex: 1;
+      height: 50px;
+      font-size: 22px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bomb-guess-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .bomb-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+
+    .bomb-chip.boom {
+      background: rgba(255, 46, 84, 0.25);
+      border-color: rgba(255, 46, 84, 0.7);
+      color: #FFE4E6;
+    }
+
+    /* ================= FINGER ROULETTE VIEW ================= */
+    .roulette-pad {
+      flex: 1;
+      min-height: 0;
+      margin: 8px 0;
+      border-radius: 24px;
+      border: 2px dashed rgba(251, 191, 36, 0.35);
+      background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.12), rgba(9, 9, 15, 0.9));
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #rouletteCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .roulette-hint {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .roulette-hint h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #FDE68A;
+    }
+
+    .roulette-hint p {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
     /* Toast Tip */
     .toast {
       position: fixed;
@@ -1459,9 +1876,8 @@
 
     <!-- Mode Switcher (Visible on Home) -->
     <div class="mode-tabs" id="modeTabs">
-      <button class="mode-tab active" id="tabLocal" type="button">🎲 单机盲盒</button>
-      <button class="mode-tab" id="tabXiaojie" type="button">🃏 小姐牌</button>
-      <button class="mode-tab" id="tabOnline" type="button">🌐 线上房间</button>
+      <button class="mode-tab active" id="tabHall" type="button">🎮 游戏大厅</button>
+      <button class="mode-tab" id="tabOnline" type="button">🌐 联机房间</button>
     </div>
 
     <!-- Online Room Info Strip (Visible when inside a room) -->
@@ -1473,14 +1889,67 @@
       <button class="copy-link-btn" id="copyInviteBtn" type="button">📋 复制邀请链接</button>
     </div>
 
-    <!-- Room Game Switcher (Blindbox vs Xiaojie Pai inside Online Room) -->
+    <!-- Room Game Switcher (4 Online Games inside Room) -->
     <div class="room-game-switch hidden" id="roomGameSwitch">
-      <button class="mode-tab active" id="roomTabBlindbox" type="button">🎲 盲盒点屏</button>
-      <button class="mode-tab" id="roomTabXiaojie" type="button">🃏 小姐牌发牌</button>
+      <button class="mode-tab active" id="roomTabBlindbox" type="button">🎲 盲盒</button>
+      <button class="mode-tab" id="roomTabXiaojie" type="button">🃏 小姐牌</button>
+      <button class="mode-tab" id="roomTabDice" type="button">🎯 大话骰</button>
+      <button class="mode-tab" id="roomTabBomb" type="button">💣 炸弹</button>
     </div>
 
-    <!-- 1. LOCAL SETUP VIEW -->
-    <section class="view" id="localSetupView">
+    <!-- 0. GAME HALL VIEW (5-Game Launcher) -->
+    <section class="view" id="hallView">
+      <div class="scroll-body">
+        <div class="setup-inner">
+          <div class="setup-header">
+            <h1>酒桌游戏大厅</h1>
+            <p>单机即开即玩 · 切顶部「联机房间」可多手机同局</p>
+          </div>
+
+          <div class="hall-grid">
+            <button class="hall-card featured" data-open-game="blindbox" type="button">
+              <span class="hall-icon">🍻</span>
+              <div>
+                <div class="hall-title">喝不喝 · 开盲盒</div>
+                <div class="hall-sub">设口数与最大次数，轮流点屏，随时引爆必喝</div>
+                <span class="hall-tag">单机 + 联机</span>
+              </div>
+            </button>
+
+            <button class="hall-card" data-open-game="xiaojie" type="button">
+              <span class="hall-icon">🃏</span>
+              <div class="hall-title">小姐牌</div>
+              <div class="hall-sub">52张扑克发牌，自动记小姐/神经病/国王规矩</div>
+              <span class="hall-tag">单机 + 联机</span>
+            </button>
+
+            <button class="hall-card" data-open-game="dice" type="button">
+              <span class="hall-icon">🎯</span>
+              <div class="hall-title">大话骰</div>
+              <div class="hall-sub">私密5颗骰盅，智能过滤叫点，一键开牌算总和</div>
+              <span class="hall-tag">单机 + 联机</span>
+            </button>
+
+            <button class="hall-card" data-open-game="bomb" type="button">
+              <span class="hall-icon">💣</span>
+              <div class="hall-title">数字炸弹</div>
+              <div class="hall-sub">1~100暗藏炸弹，范围越缩越小，踩中直接罚酒</div>
+              <span class="hall-tag">单机 + 联机</span>
+            </button>
+
+            <button class="hall-card" data-open-game="roulette" type="button">
+              <span class="hall-icon">👆</span>
+              <div class="hall-title">指尖轮盘</div>
+              <div class="hall-sub">多人同时按住屏幕，2秒倒数随机锁定谁喝</div>
+              <span class="hall-tag">同屏多人</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. LOCAL SETUP VIEW (Blindbox) -->
+    <section class="view hidden" id="localSetupView">
       <div class="scroll-body">
         <div class="setup-inner">
           <div class="setup-header">
@@ -1736,6 +2205,139 @@
         <button class="xj-shuffle-btn" id="xjShuffleBtn" type="button">洗牌</button>
       </div>
     </section>
+
+    <!-- 7. LIAR'S DICE VIEW (Private Cup in Local / Full Game in Online Room) -->
+    <section class="view hidden" id="diceView">
+      <div class="dice-hud">
+        <span class="dice-rule-pill" id="diceWildPill">✨ 1点万能（叫1变斋）</span>
+        <span class="card-hint" id="diceTotalHint">每人 5 颗私密骰子</span>
+      </div>
+
+      <!-- Current Bid Banner (Online Playing) -->
+      <div class="dice-current-bid hidden" id="diceCurrentBidBox">
+        <div class="dice-bid-label" id="diceBidWho">本局还没人叫点</div>
+        <div class="dice-bid-main" id="diceBidText">请喊出第一个点数</div>
+      </div>
+
+      <div class="scroll-body">
+        <div class="setup-inner">
+          <!-- My Private 5-Dice Cup -->
+          <div class="card">
+            <div class="card-label-row">
+              <span class="card-label" id="diceCupLabel">我的私密骰盅（仅自己可见）</span>
+              <button class="copy-link-btn" id="diceToggleCoverBtn" type="button">🙈 盖住防偷看</button>
+            </div>
+            <div class="dice-cup-row" id="myDiceRow"></div>
+          </div>
+
+          <!-- Smart Filtered Bidding Controls (Online Playing Only) -->
+          <div class="card hidden" id="diceBidPanel">
+            <div class="card-label-row">
+              <span class="card-label">我要叫点（自动过滤非法选项）</span>
+              <span class="card-hint" id="diceFilterHint">增加数量或提高点数</span>
+            </div>
+            <div class="stepper" style="margin-bottom:10px;">
+              <button class="step-btn" id="bidQtyMinusBtn" type="button">−</button>
+              <div class="step-value" id="bidQtyDisplay">2<span class="unit">个</span></div>
+              <button class="step-btn" id="bidQtyPlusBtn" type="button">+</button>
+            </div>
+            <div class="face-picker" id="bidFacePicker">
+              <button class="face-btn" data-face="1" type="button">⚀<small>1(斋)</small></button>
+              <button class="face-btn" data-face="2" type="button">⚁<small>2点</small></button>
+              <button class="face-btn" data-face="3" type="button">⚂<small>3点</small></button>
+              <button class="face-btn" data-face="4" type="button">⚃<small>4点</small></button>
+              <button class="face-btn" data-face="5" type="button">⚄<small>5点</small></button>
+              <button class="face-btn active" data-face="6" type="button">⚅<small>6点</small></button>
+            </div>
+          </div>
+
+          <!-- Reveal Result Panel (Online Revealed Only) -->
+          <div class="hidden" id="diceRevealPanel">
+            <div class="reveal-banner">
+              <h3 id="diceRevealTitle">吹牛被抓！</h3>
+              <p id="diceRevealDesc">全场实有 4 个 6</p>
+            </div>
+            <div class="reveal-hands" id="diceRevealHands"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="dice-action-bar" id="diceLocalBar">
+        <button class="primary-btn" id="diceLocalRollBtn" type="button">🎲 重摇 5 颗骰子</button>
+        <button class="xj-shuffle-btn" id="diceGoOnlineBtn" type="button" style="width:96px;">去联机玩</button>
+      </div>
+
+      <div class="dice-action-bar hidden" id="diceOnlinePlayBar">
+        <button class="primary-btn" id="diceSubmitBidBtn" type="button">喊：2 个 6</button>
+        <button class="open-btn" id="diceOpenBtn" type="button" disabled>💥 开！</button>
+      </div>
+
+      <div class="dice-action-bar hidden" id="diceOnlineRevealBar">
+        <button class="primary-btn" id="diceNewRoundBtn" type="button">🎲 全员再摇一局</button>
+        <button class="xj-shuffle-btn" id="diceCheckinBtn" type="button" style="width:108px;">⏳ 打卡已喝</button>
+      </div>
+    </section>
+
+    <!-- 8. NUMBER BOMB VIEW (Local & Online) -->
+    <section class="view hidden" id="bombView">
+      <div class="bomb-range-box">
+        <div class="bomb-range-label" id="bombStatusLabel">安全范围不断缩小，谁踩中谁喝！</div>
+        <div class="bomb-range-num" id="bombRangeDisplay">1<span>～</span>100</div>
+      </div>
+
+      <div class="scroll-body">
+        <div class="setup-inner">
+          <div class="card" id="bombInputCard">
+            <div class="card-label-row">
+              <span class="card-label">报一个数字</span>
+              <span class="card-hint" id="bombRangeHint">请输入 2 ～ 99</span>
+            </div>
+            <div class="bomb-input-row">
+              <input class="text-input" id="bombGuessInput" type="number" inputmode="numeric" placeholder="输入数字" />
+              <button class="primary-btn" id="bombSubmitBtn" type="button" style="width:110px;">报 数</button>
+            </div>
+          </div>
+
+          <div class="card hidden" id="bombBoomCard" style="border-color:rgba(255,46,84,0.6);background:rgba(255,46,84,0.14);text-align:center;">
+            <div style="font-size:44px;line-height:1;">💥</div>
+            <div style="margin-top:6px;font-size:22px;font-weight:900;color:#FDE68A;" id="bombBoomTitle">踩中炸弹 47！</div>
+            <div style="margin-top:4px;font-size:13.5px;color:#FECDD3;" id="bombBoomSub">已自动记入防逃酒账本</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label-row">
+              <span class="card-label">本轮已报记录</span>
+              <span class="card-hint">范围快捷重开</span>
+            </div>
+            <div class="bomb-guess-list" id="bombGuessList">
+              <span class="card-hint">还没人报数，先来第一枪！</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="bombRestartBtn" type="button">💣 重新埋雷（1~100）</button>
+        <button class="xj-shuffle-btn" id="bombMax50Btn" type="button" style="width:82px;">1~50</button>
+      </div>
+    </section>
+
+    <!-- 9. FINGER ROULETTE VIEW (Multi-Touch Local) -->
+    <section class="view hidden" id="rouletteView">
+      <div class="roulette-pad" id="roulettePad">
+        <canvas id="rouletteCanvas"></canvas>
+        <div class="roulette-hint" id="rouletteHint">
+          <h2>👆 全员把手指按上来</h2>
+          <p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>
+        </div>
+      </div>
+
+      <div class="dice-action-bar">
+        <button class="primary-btn" id="rouletteResetBtn" type="button">🔄 重置轮盘</button>
+        <button class="xj-shuffle-btn" id="rouletteLogBtn" type="button" style="width:108px;">🍻 记一笔酒</button>
+      </div>
+    </section>
   </main>
 
   <!-- Drinking Ledger Drawer -->
@@ -1815,9 +2417,22 @@
         };
       }
 
+      const DIE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+      function createLocalDiceHand() {
+        const arr = [];
+        for (let i = 0; i < 5; i++) arr.push(Math.floor(Math.random() * 6) + 1);
+        return arr.sort((a, b) => a - b);
+      }
+
+      function createLocalBombState(high = 100) {
+        const secret = 2 + Math.floor(Math.random() * (high - 2));
+        return { low: 1, high, secret, phase: 'playing', guesses: [], boom: null, maxInit: high };
+      }
+
       // ---------- State ----------
       const state = {
-        mode: 'local', // 'local' | 'xiaojie' | 'online'
+        mode: 'hall', // 'hall' | 'local' | 'xiaojie' | 'dice' | 'bomb' | 'roulette' | 'online'
         sipMode: 'number',
         sipNumber: 2,
         sipPreset: '半杯',
@@ -1833,10 +2448,19 @@
         localHistory: [],
         lastRecordId: '',
         busy: false,
-        phase: 'setup', // 'setup' | 'xiaojie' | 'online_entry' | 'online_lobby' | 'play' | 'result'
+        phase: 'hall', // 'hall' | 'setup' | 'xiaojie' | 'dice' | 'bomb' | 'roulette' | 'online_entry' | 'online_lobby' | 'play' | 'result'
         // Local Xiaojie Pai state
         localXj: createLocalXjState(),
         lastXjCardTs: 0,
+        // Dice state
+        localDiceHand: createLocalDiceHand(),
+        diceCovered: false,
+        bidQty: 2,
+        bidFace: 6,
+        lastDiceRevealTs: 0,
+        // Number Bomb state
+        localBomb: createLocalBombState(100),
+        lastBombBoomTs: 0,
         // Online room state
         roomCode: '',
         playerId: '',
@@ -1893,23 +2517,78 @@
       const resultCheckinBtn = $('resultCheckinBtn');
 
       const modeTabs = $('modeTabs');
-      const tabLocal = $('tabLocal');
-      const tabXiaojie = $('tabXiaojie');
+      const tabHall = $('tabHall');
       const tabOnline = $('tabOnline');
       const roomStrip = $('roomStrip');
       const roomGameSwitch = $('roomGameSwitch');
       const roomTabBlindbox = $('roomTabBlindbox');
       const roomTabXiaojie = $('roomTabXiaojie');
+      const roomTabDice = $('roomTabDice');
+      const roomTabBomb = $('roomTabBomb');
       const roomCodeTag = $('roomCodeTag');
       const roomOnlineBadge = $('roomOnlineBadge');
       const copyInviteBtn = $('copyInviteBtn');
 
+      const hallView = $('hallView');
       const localSetupView = $('localSetupView');
       const onlineEntryView = $('onlineEntryView');
       const onlineLobbyView = $('onlineLobbyView');
       const playView = $('playView');
       const resultView = $('resultView');
       const xiaojieView = $('xiaojieView');
+      const diceView = $('diceView');
+      const bombView = $('bombView');
+      const rouletteView = $('rouletteView');
+
+      // Dice DOM
+      const diceWildPill = $('diceWildPill');
+      const diceTotalHint = $('diceTotalHint');
+      const diceCurrentBidBox = $('diceCurrentBidBox');
+      const diceBidWho = $('diceBidWho');
+      const diceBidText = $('diceBidText');
+      const diceCupLabel = $('diceCupLabel');
+      const diceToggleCoverBtn = $('diceToggleCoverBtn');
+      const myDiceRow = $('myDiceRow');
+      const diceBidPanel = $('diceBidPanel');
+      const diceFilterHint = $('diceFilterHint');
+      const bidQtyMinusBtn = $('bidQtyMinusBtn');
+      const bidQtyPlusBtn = $('bidQtyPlusBtn');
+      const bidQtyDisplay = $('bidQtyDisplay');
+      const bidFacePicker = $('bidFacePicker');
+      const diceRevealPanel = $('diceRevealPanel');
+      const diceRevealTitle = $('diceRevealTitle');
+      const diceRevealDesc = $('diceRevealDesc');
+      const diceRevealHands = $('diceRevealHands');
+      const diceLocalBar = $('diceLocalBar');
+      const diceLocalRollBtn = $('diceLocalRollBtn');
+      const diceGoOnlineBtn = $('diceGoOnlineBtn');
+      const diceOnlinePlayBar = $('diceOnlinePlayBar');
+      const diceSubmitBidBtn = $('diceSubmitBidBtn');
+      const diceOpenBtn = $('diceOpenBtn');
+      const diceOnlineRevealBar = $('diceOnlineRevealBar');
+      const diceNewRoundBtn = $('diceNewRoundBtn');
+      const diceCheckinBtn = $('diceCheckinBtn');
+
+      // Number Bomb DOM
+      const bombStatusLabel = $('bombStatusLabel');
+      const bombRangeDisplay = $('bombRangeDisplay');
+      const bombInputCard = $('bombInputCard');
+      const bombRangeHint = $('bombRangeHint');
+      const bombGuessInput = $('bombGuessInput');
+      const bombSubmitBtn = $('bombSubmitBtn');
+      const bombBoomCard = $('bombBoomCard');
+      const bombBoomTitle = $('bombBoomTitle');
+      const bombBoomSub = $('bombBoomSub');
+      const bombGuessList = $('bombGuessList');
+      const bombRestartBtn = $('bombRestartBtn');
+      const bombMax50Btn = $('bombMax50Btn');
+
+      // Finger Roulette DOM
+      const roulettePad = $('roulettePad');
+      const rouletteCanvas = $('rouletteCanvas');
+      const rouletteHint = $('rouletteHint');
+      const rouletteResetBtn = $('rouletteResetBtn');
+      const rouletteLogBtn = $('rouletteLogBtn');
 
       const xjMissPill = $('xjMissPill');
       const xjMissVal = $('xjMissVal');
@@ -2427,33 +3106,41 @@
 
       function setView(phase) {
         state.phase = phase;
+        hallView.classList.toggle('hidden', phase !== 'hall');
         localSetupView.classList.toggle('hidden', phase !== 'setup');
         onlineEntryView.classList.toggle('hidden', phase !== 'online_entry');
         onlineLobbyView.classList.toggle('hidden', phase !== 'online_lobby');
         playView.classList.toggle('hidden', phase !== 'play');
         resultView.classList.toggle('hidden', phase !== 'result');
         xiaojieView.classList.toggle('hidden', phase !== 'xiaojie');
+        diceView.classList.toggle('hidden', phase !== 'dice');
+        bombView.classList.toggle('hidden', phase !== 'bomb');
+        rouletteView.classList.toggle('hidden', phase !== 'roulette');
 
         const inOnlineRoom = state.mode === 'online' && Boolean(state.roomCode) && phase !== 'online_entry';
-        const isHome = !inOnlineRoom && (phase === 'setup' || phase === 'online_entry' || phase === 'xiaojie');
+        const isHome = !inOnlineRoom && (phase === 'hall' || phase === 'online_entry');
         modeTabs.classList.toggle('hidden', !isHome);
-        tabLocal.classList.toggle('active', state.mode === 'local');
-        tabXiaojie.classList.toggle('active', state.mode === 'xiaojie');
-        tabOnline.classList.toggle('active', state.mode === 'online');
+        tabHall.classList.toggle('active', phase === 'hall');
+        tabOnline.classList.toggle('active', phase === 'online_entry');
 
         roomStrip.classList.toggle('hidden', !inOnlineRoom);
         roomGameSwitch.classList.toggle('hidden', !inOnlineRoom);
         if (inOnlineRoom && state.room) {
-          roomTabBlindbox.classList.toggle('active', state.room.gameType !== 'xiaojie');
+          roomTabBlindbox.classList.toggle('active', state.room.gameType === 'blindbox');
           roomTabXiaojie.classList.toggle('active', state.room.gameType === 'xiaojie');
+          roomTabDice.classList.toggle('active', state.room.gameType === 'dice');
+          roomTabBomb.classList.toggle('active', state.room.gameType === 'bomb');
         }
 
         brandTitle.classList.toggle('hidden', !isHome);
         backBtn.classList.toggle('hidden', isHome);
-        backBtn.textContent = inOnlineRoom ? '← 退房' : '← 重设';
+        backBtn.textContent = inOnlineRoom ? '← 退房' : (phase === 'play' || phase === 'result' ? '← 重设' : '← 大厅');
 
         if (isHome || phase === 'online_lobby') {
           document.body.dataset.mood = 'idle';
+        }
+        if (phase === 'roulette') {
+          setTimeout(resizeRouletteCanvas, 30);
         }
       }
 
@@ -2849,6 +3536,400 @@
         }
       }
 
+      // ================= LIAR'S DICE (LOCAL CUP + ONLINE SMART BIDDING) =================
+      function getMinLegalDiceBid(cb) {
+        if (!cb) return { qty: 2, face: 2 };
+        if (cb.face < 6) return { qty: cb.qty, face: cb.face + 1 };
+        return { qty: cb.qty + 1, face: 2 };
+      }
+
+      function isDiceFaceLegal(qty, face, cb) {
+        if (!cb) return true;
+        if (qty > cb.qty) return true;
+        if (qty === cb.qty && face > cb.face) return true;
+        return false;
+      }
+
+      function normalizeDiceSelection(cb, totalDice) {
+        const minLegal = getMinLegalDiceBid(cb);
+        const maxQty = Math.max(5, totalDice || 10);
+        const minQty = cb ? (cb.face < 6 ? cb.qty : cb.qty + 1) : 1;
+        if (state.bidQty < minQty) state.bidQty = minLegal.qty;
+        if (state.bidQty > maxQty) state.bidQty = maxQty;
+        if (!isDiceFaceLegal(state.bidQty, state.bidFace, cb)) {
+          let picked = null;
+          for (let f = 1; f <= 6; f++) {
+            if (isDiceFaceLegal(state.bidQty, f, cb)) { picked = f; break; }
+          }
+          if (picked === null) {
+            state.bidQty = Math.min(maxQty, minLegal.qty);
+            state.bidFace = minLegal.face;
+          } else {
+            state.bidFace = picked;
+          }
+        }
+      }
+
+      function renderDiceUI(animateRoll) {
+        const isOnline = state.mode === 'online' && Boolean(state.room && state.room.dice);
+        const d = isOnline ? state.room.dice : null;
+        const hand = isOnline ? (d.myHand || []) : state.localDiceHand;
+        const wildOnes = isOnline ? d.wildOnes : true;
+
+        diceWildPill.textContent = wildOnes ? '✨ 1点万能（叫1变斋）' : '🔒 斋局（1不算万能）';
+        diceWildPill.classList.toggle('strict', !wildOnes);
+        diceTotalHint.textContent = isOnline ? `全场 ${d.playerCount} 人 · 共 ${d.totalDice} 颗骰子` : '单机私人骰盅 · 5 颗骰子';
+        diceCupLabel.textContent = isOnline ? '我的私密骰盅（仅自己可见）' : '我的 5 颗骰子（盖住防偷看）';
+        diceToggleCoverBtn.textContent = state.diceCovered ? '👀 掀开偷看' : '🙈 盖住防偷看';
+
+        myDiceRow.innerHTML = (hand.length ? hand : [1, 2, 3, 4, 5]).map((v) => {
+          if (state.diceCovered) {
+            return '<div class="die-tile covered">？</div>';
+          }
+          const isWild = wildOnes && v === 1;
+          return `<div class="die-tile ${isWild ? 'wild-one' : ''} ${animateRoll ? 'roll-anim' : ''}">${DIE_GLYPHS[v]}</div>`;
+        }).join('');
+
+        diceLocalBar.classList.toggle('hidden', isOnline);
+        if (!isOnline) {
+          diceCurrentBidBox.classList.add('hidden');
+          diceBidPanel.classList.add('hidden');
+          diceRevealPanel.classList.add('hidden');
+          diceOnlinePlayBar.classList.add('hidden');
+          diceOnlineRevealBar.classList.add('hidden');
+          return;
+        }
+
+        diceCurrentBidBox.classList.remove('hidden');
+        const cb = d.currentBid;
+        if (cb) {
+          diceBidWho.textContent = `当前最高叫点（${cb.playerName}）`;
+          diceBidText.innerHTML = `<span>${cb.qty}</span> 个 <span>${DIE_GLYPHS[cb.face]} ${cb.face}</span>`;
+        } else {
+          diceBidWho.textContent = `第 ${d.roundNo} 局 · 还没人叫点`;
+          diceBidText.textContent = '任意一人先喊出点数';
+        }
+
+        const isRevealed = d.phase === 'revealed' && Boolean(d.reveal);
+        diceBidPanel.classList.toggle('hidden', isRevealed);
+        diceOnlinePlayBar.classList.toggle('hidden', isRevealed);
+        diceRevealPanel.classList.toggle('hidden', !isRevealed);
+        diceOnlineRevealBar.classList.toggle('hidden', !isRevealed);
+
+        if (!isRevealed) {
+          normalizeDiceSelection(cb, d.totalDice);
+          bidQtyDisplay.innerHTML = `${state.bidQty}<span class="unit">个</span>`;
+          diceFilterHint.textContent = cb ? `必须大于 ${cb.qty} 个 ${cb.face}` : '自由起叫';
+          bidFacePicker.querySelectorAll('.face-btn').forEach((btn) => {
+            const f = Number(btn.dataset.face);
+            const legal = isDiceFaceLegal(state.bidQty, f, cb);
+            btn.disabled = !legal;
+            btn.classList.toggle('active', legal && f === state.bidFace);
+          });
+          diceSubmitBidBtn.textContent = `喊：${state.bidQty} 个 ${state.bidFace}`;
+          diceOpenBtn.disabled = !cb;
+        } else {
+          const rev = d.reveal;
+          diceRevealTitle.textContent = `${rev.loserName} 输了 · 罚喝 ${formatDrink(state.room.config)}！`;
+          diceRevealDesc.textContent = `${rev.reason}${rev.wildUsed ? `（含 ${rev.wildUsed} 个万能 1）` : ''}`;
+          diceRevealHands.innerHTML = rev.hands.map((h) => {
+            const diceHtml = h.dice.map((v) => {
+              const isMatch = v === rev.bidFace || (rev.wildOnes && v === 1);
+              return `<span class="mini-die ${isMatch ? 'match' : ''}">${DIE_GLYPHS[v]}</span>`;
+            }).join('');
+            return `<div class="reveal-row">
+              <span class="reveal-name">${escapeHtml(h.playerName)} <small style="color:#FDE68A;">(${h.matches})</small></span>
+              <div class="reveal-dice-strip">${diceHtml}</div>
+            </div>`;
+          }).join('');
+          state.lastRecordId = rev.recordId || '';
+          const rec = (state.room.history || []).find((r) => r.id === state.lastRecordId);
+          diceCheckinBtn.textContent = rec && rec.confirmed ? '✓ 已喝打卡' : '⏳ 打卡已喝';
+        }
+      }
+
+      // ================= NUMBER BOMB (LOCAL & ONLINE) =================
+      function renderBombUI() {
+        const isOnline = state.mode === 'online' && Boolean(state.room && state.room.bomb);
+        const b = isOnline ? state.room.bomb : state.localBomb;
+        const isBoom = b.phase === 'boom';
+
+        bombRangeDisplay.innerHTML = `${b.low}<span>～</span>${b.high}`;
+        bombRangeHint.textContent = `请输入 ${b.low + 1} ～ ${b.high - 1} 之间的数字`;
+        bombGuessInput.min = String(b.low + 1);
+        bombGuessInput.max = String(b.high - 1);
+        bombInputCard.classList.toggle('hidden', isBoom);
+        bombBoomCard.classList.toggle('hidden', !isBoom);
+
+        if (isBoom && b.boom) {
+          bombStatusLabel.textContent = `💥 炸弹已引爆！答案就是 ${b.boom.num}`;
+          bombBoomTitle.textContent = `${b.boom.playerName} 踩中炸弹 ${b.boom.num}！`;
+          const drinkStr = formatDrink(isOnline ? state.room.config : state);
+          bombBoomSub.textContent = `罚喝 ${drinkStr} · 已自动记入防逃酒账本`;
+        } else {
+          bombStatusLabel.textContent = `安全范围越来越窄，踩中炸弹直接罚喝！`;
+        }
+
+        if (!b.guesses || !b.guesses.length) {
+          bombGuessList.innerHTML = '<span class="card-hint">还没人报数，先来第一枪！</span>';
+        } else {
+          bombGuessList.innerHTML = b.guesses.map((g) =>
+            `<span class="bomb-chip ${g.boom ? 'boom' : ''}">${g.playerName ? `${escapeHtml(g.playerName)}：` : ''}${g.num}${g.boom ? ' 💥' : ''}</span>`
+          ).join('');
+        }
+      }
+
+      async function handleBombGuess() {
+        unlockAudioGesture();
+        const rawVal = parseInt(bombGuessInput.value, 10);
+        if (Number.isNaN(rawVal)) {
+          showToast('请先输入一个数字');
+          return;
+        }
+        const isOnline = state.mode === 'online' && Boolean(state.roomCode);
+        if (isOnline) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/bomb-guess`, {
+              playerId: state.playerId,
+              num: rawVal,
+            });
+            bombGuessInput.value = '';
+            if (data.room) applyRoomState(data.room, false);
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+          return;
+        }
+
+        const b = state.localBomb;
+        if (b.phase !== 'playing') return;
+        if (rawVal <= b.low || rawVal >= b.high) {
+          showToast(`请输入 ${b.low + 1} ～ ${b.high - 1} 之间的数字`);
+          return;
+        }
+        bombGuessInput.value = '';
+        const isBoom = rawVal === b.secret;
+        const pname = localLoserInput.value.trim() || `第${b.guesses.length + 1}位`;
+        b.guesses.push({ num: rawVal, playerName: pname, boom: isBoom });
+        if (isBoom) {
+          b.phase = 'boom';
+          b.boom = { num: rawVal, playerName: pname };
+          state.localRoundNo += 1;
+          state.localHistory.push({
+            id: `bomb_${Date.now()}`,
+            roundNo: state.localRoundNo,
+            targetName: pname,
+            drinkLabel: formatDrink(state),
+            sipMode: state.sipMode,
+            sipNumber: state.sipNumber,
+            sipPreset: state.sipPreset,
+            killerName: `数字炸弹踩中 ${rawVal}`,
+            clickNo: b.guesses.length,
+            maxClicks: b.maxInit,
+            confirmed: false,
+            confirmedBy: '',
+            ts: Date.now(),
+          });
+          savePrefs();
+          renderLedgerUI();
+          playBoomSound();
+          vibrate([120, 60, 220]);
+          launchSparks();
+          appEl.classList.remove('shake');
+          void appEl.offsetWidth;
+          appEl.classList.add('shake');
+        } else {
+          if (rawVal < b.secret) b.low = rawVal;
+          else b.high = rawVal;
+          playSafeSound();
+          vibrate(18);
+        }
+        renderBombUI();
+      }
+
+      async function handleBombRestart(maxHigh) {
+        unlockAudioGesture();
+        bombGuessInput.value = '';
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/bomb-start`, {
+              playerId: state.playerId,
+              high: maxHigh,
+            });
+            if (data.room) applyRoomState(data.room, false);
+            showToast(`全房重新埋雷（1～${maxHigh}）`);
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+        } else {
+          state.localBomb = createLocalBombState(maxHigh);
+          renderBombUI();
+          showToast(`已重新埋雷（1～${maxHigh}）`);
+        }
+      }
+
+      // ================= FINGER ROULETTE (MULTI-TOUCH) =================
+      const rCtx = rouletteCanvas.getContext('2d');
+      const rColors = ['#38BDF8', '#A78BFA', '#34D399', '#FBBF24', '#F472B6', '#FB923C', '#2DD4BF', '#818CF8'];
+      const roulette = {
+        touches: new Map(), // id -> { x, y, color }
+        winnerId: null,
+        countdownStart: 0,
+        countdownMs: 1800,
+        rafId: null,
+      };
+
+      function resizeRouletteCanvas() {
+        const rect = roulettePad.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        rouletteCanvas.width = rect.width * dpr;
+        rouletteCanvas.height = rect.height * dpr;
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawRouletteFrame();
+      }
+      window.addEventListener('resize', resizeRouletteCanvas);
+
+      function resetRoulette() {
+        roulette.touches.clear();
+        roulette.winnerId = null;
+        roulette.countdownStart = 0;
+        rouletteHint.classList.remove('hidden');
+        rouletteHint.innerHTML = '<h2>👆 全员把手指按上来</h2><p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>';
+        drawRouletteFrame();
+      }
+
+      function updateRouletteCountdown() {
+        if (roulette.winnerId !== null) return;
+        if (roulette.touches.size >= 2) {
+          roulette.countdownStart = performance.now();
+          rouletteHint.classList.add('hidden');
+          ensureRouletteLoop();
+        } else {
+          roulette.countdownStart = 0;
+          rouletteHint.classList.remove('hidden');
+          rouletteHint.innerHTML = roulette.touches.size === 1
+            ? '<h2>👆 再放至少 1 根手指</h2><p>当前 1 人按住，等待其他人加入…</p>'
+            : '<h2>👆 全员把手指按上来</h2><p>2～6 人同时各按一根手指在屏幕上<br>稳住 2 秒后自动激光锁定 1 人喝酒！</p>';
+          drawRouletteFrame();
+        }
+      }
+
+      function ensureRouletteLoop() {
+        if (roulette.rafId) return;
+        const step = () => {
+          drawRouletteFrame();
+          if (roulette.touches.size > 0 || roulette.winnerId !== null) {
+            roulette.rafId = requestAnimationFrame(step);
+          } else {
+            roulette.rafId = null;
+          }
+        };
+        roulette.rafId = requestAnimationFrame(step);
+      }
+
+      function drawRouletteFrame() {
+        const rect = roulettePad.getBoundingClientRect();
+        rCtx.clearRect(0, 0, rect.width, rect.height);
+        const now = performance.now();
+
+        let progress = 0;
+        if (roulette.winnerId === null && roulette.countdownStart > 0 && roulette.touches.size >= 2) {
+          progress = Math.min(1, (now - roulette.countdownStart) / roulette.countdownMs);
+          if (progress >= 1) {
+            const ids = Array.from(roulette.touches.keys());
+            roulette.winnerId = ids[Math.floor(Math.random() * ids.length)];
+            playBoomSound();
+            vibrate([120, 60, 240]);
+            launchSparks();
+            rouletteHint.classList.remove('hidden');
+            rouletteHint.innerHTML = '<h2 style="color:#FF2E54;">🎯 锁定目标！就是你喝！</h2><p>点下方「重置轮盘」再来一局</p>';
+          }
+        }
+
+        for (const [id, t] of roulette.touches.entries()) {
+          const isWinner = roulette.winnerId === id;
+          const isLoserAfterLock = roulette.winnerId !== null && !isWinner;
+          if (isLoserAfterLock) continue;
+
+          const baseR = isWinner ? 54 : 42;
+          const pulse = Math.sin(now / 120) * 4;
+          const col = isWinner ? '#FF2E54' : t.color;
+
+          rCtx.save();
+          // Outer halo
+          rCtx.beginPath();
+          rCtx.arc(t.x, t.y, baseR + 12 + pulse, 0, Math.PI * 2);
+          rCtx.strokeStyle = col;
+          rCtx.globalAlpha = isWinner ? 0.9 : 0.45;
+          rCtx.lineWidth = isWinner ? 5 : 3;
+          rCtx.stroke();
+
+          // Countdown progress arc
+          if (progress > 0 && roulette.winnerId === null) {
+            rCtx.beginPath();
+            rCtx.arc(t.x, t.y, baseR + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+            rCtx.strokeStyle = '#FDE68A';
+            rCtx.globalAlpha = 0.95;
+            rCtx.lineWidth = 4;
+            rCtx.stroke();
+          }
+
+          // Inner fill
+          rCtx.beginPath();
+          rCtx.arc(t.x, t.y, baseR - 6, 0, Math.PI * 2);
+          rCtx.fillStyle = col;
+          rCtx.globalAlpha = isWinner ? 0.45 : 0.25;
+          rCtx.fill();
+
+          if (isWinner) {
+            rCtx.globalAlpha = 1;
+            rCtx.fillStyle = '#FFFFFF';
+            rCtx.font = 'bold 20px -apple-system, sans-serif';
+            rCtx.textAlign = 'center';
+            rCtx.textBaseline = 'middle';
+            rCtx.fillText('喝！', t.x, t.y);
+          }
+          rCtx.restore();
+        }
+      }
+
+      roulettePad.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        unlockAudioGesture();
+        if (roulette.winnerId !== null) return;
+        const rect = roulettePad.getBoundingClientRect();
+        for (const ch of e.changedTouches) {
+          const color = rColors[roulette.touches.size % rColors.length];
+          roulette.touches.set(ch.identifier, { x: ch.clientX - rect.left, y: ch.clientY - rect.top, color });
+        }
+        playTickSound();
+        vibrate(15);
+        updateRouletteCountdown();
+      }, { passive: false });
+
+      roulettePad.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const rect = roulettePad.getBoundingClientRect();
+        for (const ch of e.changedTouches) {
+          const t = roulette.touches.get(ch.identifier);
+          if (t) {
+            t.x = ch.clientX - rect.left;
+            t.y = ch.clientY - rect.top;
+          }
+        }
+      }, { passive: false });
+
+      function removeRouletteTouches(e) {
+        if (roulette.winnerId !== null) return;
+        for (const ch of e.changedTouches) {
+          roulette.touches.delete(ch.identifier);
+        }
+        updateRouletteCountdown();
+      }
+      roulettePad.addEventListener('touchend', removeRouletteTouches);
+      roulettePad.addEventListener('touchcancel', removeRouletteTouches);
+
       // ================= ONLINE MODE (HTTP + SSE) =================
       function canUseSameOriginApi() {
         return window.location.protocol === 'http:' || window.location.protocol === 'https:';
@@ -2940,9 +4021,27 @@
             }
           } catch (_) {}
         });
+
+        es.addEventListener('dice_update', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data.room) {
+              applyRoomState(data.room, false, null, data.action);
+            }
+          } catch (_) {}
+        });
+
+        es.addEventListener('bomb_update', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data.room) {
+              applyRoomState(data.room, false, null, data.action);
+            }
+          } catch (_) {}
+        });
       }
 
-      function applyRoomState(room, isFreshRound, incomingTap) {
+      function applyRoomState(room, isFreshRound, incomingTap, subAction) {
         state.room = room;
         roomCodeTag.textContent = room.code;
         roomOnlineBadge.textContent = `${room.onlineCount || 1} 人在线`;
@@ -2986,6 +4085,45 @@
           }
           setView('xiaojie');
           renderXiaojieUI(isNewCard);
+          return;
+        }
+
+        // If room is in Liar's Dice mode
+        if (room.gameType === 'dice') {
+          const rev = room.dice && room.dice.reveal;
+          const isNewReveal = Boolean(rev && rev.ts && rev.ts !== state.lastDiceRevealTs);
+          if (isNewReveal) {
+            state.lastDiceRevealTs = rev.ts;
+            playBoomSound();
+            vibrate([100, 50, 220]);
+            launchSparks();
+          } else if (subAction === 'bid') {
+            playTickSound();
+          } else if (subAction === 'start') {
+            playCardFlipSound();
+          }
+          setView('dice');
+          renderDiceUI(subAction === 'start');
+          return;
+        }
+
+        // If room is in Number Bomb mode
+        if (room.gameType === 'bomb') {
+          const bm = room.bomb && room.bomb.boom;
+          const isNewBoom = Boolean(bm && bm.ts && bm.ts !== state.lastBombBoomTs);
+          if (isNewBoom) {
+            state.lastBombBoomTs = bm.ts;
+            playBoomSound();
+            vibrate([120, 60, 220]);
+            launchSparks();
+            appEl.classList.remove('shake');
+            void appEl.offsetWidth;
+            appEl.classList.add('shake');
+          } else if (subAction === 'guess') {
+            playSafeSound();
+          }
+          setView('bomb');
+          renderBombUI();
           return;
         }
 
@@ -3223,15 +4361,9 @@
         }
       });
 
-      tabLocal.addEventListener('click', () => {
-        state.mode = 'local';
-        setView('setup');
-      });
-
-      tabXiaojie.addEventListener('click', () => {
-        state.mode = 'xiaojie';
-        setView('xiaojie');
-        renderXiaojieUI(false);
+      tabHall.addEventListener('click', () => {
+        state.mode = 'hall';
+        setView('hall');
       });
 
       tabOnline.addEventListener('click', () => {
@@ -3240,32 +4372,178 @@
         setView('online_entry');
       });
 
-      roomTabBlindbox.addEventListener('click', async () => {
+      hallView.addEventListener('click', (e) => {
+        const card = e.target.closest('.hall-card');
+        if (!card) return;
+        const g = card.dataset.openGame;
+        if (g === 'blindbox') {
+          state.mode = 'local';
+          renderSetup();
+          setView('setup');
+        } else if (g === 'xiaojie') {
+          state.mode = 'xiaojie';
+          setView('xiaojie');
+          renderXiaojieUI(false);
+        } else if (g === 'dice') {
+          state.mode = 'dice';
+          setView('dice');
+          renderDiceUI(false);
+        } else if (g === 'bomb') {
+          state.mode = 'bomb';
+          setView('bomb');
+          renderBombUI();
+        } else if (g === 'roulette') {
+          state.mode = 'roulette';
+          setView('roulette');
+          resetRoulette();
+        }
+      });
+
+      async function switchRoomGame(gameType) {
         if (!state.roomCode) return;
         try {
           const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
             playerId: state.playerId,
-            gameType: 'blindbox',
-            returnToLobby: true,
+            gameType,
+            returnToLobby: gameType === 'blindbox',
           });
           if (data.room) applyRoomState(data.room, false);
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      }
+
+      roomTabBlindbox.addEventListener('click', () => switchRoomGame('blindbox'));
+      roomTabXiaojie.addEventListener('click', () => switchRoomGame('xiaojie'));
+      roomTabDice.addEventListener('click', () => switchRoomGame('dice'));
+      roomTabBomb.addEventListener('click', () => switchRoomGame('bomb'));
+
+      // Dice listeners
+      diceToggleCoverBtn.addEventListener('click', () => {
+        state.diceCovered = !state.diceCovered;
+        renderDiceUI(false);
+      });
+
+      diceLocalRollBtn.addEventListener('click', () => {
+        unlockAudioGesture();
+        state.localDiceHand = createLocalDiceHand();
+        state.diceCovered = false;
+        playCardFlipSound();
+        vibrate(25);
+        renderDiceUI(true);
+      });
+
+      diceGoOnlineBtn.addEventListener('click', () => {
+        state.mode = 'online';
+        renderSetup();
+        setView('online_entry');
+      });
+
+      bidQtyMinusBtn.addEventListener('click', () => {
+        const d = state.room && state.room.dice;
+        const cb = d ? d.currentBid : null;
+        const minQty = cb ? (cb.face < 6 ? cb.qty : cb.qty + 1) : 1;
+        if (state.bidQty > minQty) {
+          state.bidQty -= 1;
+          renderDiceUI(false);
+        }
+      });
+
+      bidQtyPlusBtn.addEventListener('click', () => {
+        const d = state.room && state.room.dice;
+        const maxQty = d ? d.totalDice : 10;
+        if (state.bidQty < maxQty) {
+          state.bidQty += 1;
+          renderDiceUI(false);
+        }
+      });
+
+      bidFacePicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('.face-btn');
+        if (!btn || btn.disabled) return;
+        state.bidFace = Number(btn.dataset.face);
+        renderDiceUI(false);
+      });
+
+      diceSubmitBidBtn.addEventListener('click', async () => {
+        if (!state.roomCode) return;
+        unlockAudioGesture();
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/dice-bid`, {
+            playerId: state.playerId,
+            qty: state.bidQty,
+            face: state.bidFace,
+          });
+          if (data.room) applyRoomState(data.room, false, null, 'bid');
         } catch (err) {
           if (err.message !== 'NO_BACKEND') showToast(err.message);
         }
       });
 
-      roomTabXiaojie.addEventListener('click', async () => {
+      diceOpenBtn.addEventListener('click', async () => {
         if (!state.roomCode) return;
+        unlockAudioGesture();
         try {
-          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/dice-open`, {
             playerId: state.playerId,
-            gameType: 'xiaojie',
-            returnToLobby: false,
           });
-          if (data.room) applyRoomState(data.room, false);
+          if (data.room) applyRoomState(data.room, false, null, 'open');
         } catch (err) {
           if (err.message !== 'NO_BACKEND') showToast(err.message);
         }
+      });
+
+      diceNewRoundBtn.addEventListener('click', async () => {
+        if (!state.roomCode) return;
+        unlockAudioGesture();
+        state.diceCovered = false;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/dice-start`, {
+            playerId: state.playerId,
+            wildOnes: true,
+          });
+          if (data.room) applyRoomState(data.room, false, null, 'start');
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      });
+
+      diceCheckinBtn.addEventListener('click', () => {
+        if (state.lastRecordId) toggleRecordConfirm(state.lastRecordId);
+      });
+
+      // Number Bomb listeners
+      bombSubmitBtn.addEventListener('click', handleBombGuess);
+      bombGuessInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleBombGuess();
+      });
+      bombRestartBtn.addEventListener('click', () => handleBombRestart(100));
+      bombMax50Btn.addEventListener('click', () => handleBombRestart(50));
+
+      // Finger Roulette listeners
+      rouletteResetBtn.addEventListener('click', resetRoulette);
+      rouletteLogBtn.addEventListener('click', () => {
+        const who = window.prompt('指尖轮盘选中了谁喝酒？', '中奖者');
+        if (!who || !who.trim()) return;
+        state.localRoundNo += 1;
+        state.localHistory.push({
+          id: `rl_${Date.now()}`,
+          roundNo: state.localRoundNo,
+          targetName: who.trim(),
+          drinkLabel: formatDrink(state),
+          sipMode: state.sipMode,
+          sipNumber: state.sipNumber,
+          sipPreset: state.sipPreset,
+          killerName: '指尖轮盘锁定',
+          clickNo: 1,
+          maxClicks: 1,
+          confirmed: false,
+          confirmedBy: '',
+          ts: Date.now(),
+        });
+        savePrefs();
+        renderLedgerUI();
+        showToast(`已记入账本：${who.trim()} 罚喝 ${formatDrink(state)}`);
       });
 
       pokerCard.addEventListener('click', handleXjDraw);
@@ -3294,8 +4572,11 @@
       backBtn.addEventListener('click', () => {
         if (state.mode === 'online' && state.roomCode) {
           leaveRoom();
-        } else {
+        } else if (state.phase === 'play' || state.phase === 'result') {
           setView('setup');
+        } else {
+          state.mode = 'hall';
+          setView('hall');
         }
       });
 
@@ -3440,7 +4721,8 @@
         setView('online_entry');
         showToast(`已填入房间号 ${invitedRoom.slice(0, 6)}，点「加入房间」即可一起玩`);
       } else {
-        setView('setup');
+        state.mode = 'hall';
+        setView('hall');
       }
     })();
   </script>

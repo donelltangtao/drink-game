@@ -199,7 +199,88 @@ def build_scoreboard(history: list[dict]) -> list[dict]:
     return result
 
 
-def room_public_state(room: dict) -> dict:
+def roll_five_dice() -> list[int]:
+    return sorted(secrets.randbelow(6) + 1 for _ in range(5))
+
+
+def create_dice_state(players: dict | None = None) -> dict:
+    hands = {}
+    if players:
+        for pid in players:
+            hands[pid] = roll_five_dice()
+    return {
+        "roundNo": 1 if players else 0,
+        "phase": "playing" if players else "idle",  # 'idle' | 'playing' | 'revealed'
+        "hands": hands,          # pid -> [d1..d5] (private until revealed)
+        "wildOnes": True,        # 1点万能，一旦有人叫1则变斋局(False)
+        "currentBid": None,      # { qty, face, playerId, playerName, ts }
+        "bidHistory": [],        # recent bids
+        "reveal": None,          # { openerName, bidderName, bidQty, bidFace, actualCount, wildOnes, loserName, reason, hands: [...] }
+    }
+
+
+def is_valid_dice_bid(current_bid: dict | None, qty: int, face: int, total_dice: int) -> tuple[bool, str]:
+    if face < 1 or face > 6:
+        return False, "点数必须在 1~6 之间"
+    if qty < 1 or qty > max(5, total_dice):
+        return False, f"数量必须在 1~{max(5, total_dice)} 之间"
+    if current_bid is None:
+        return True, ""
+    cq, cf = current_bid["qty"], current_bid["face"]
+    if qty > cq:
+        return True, ""
+    if qty == cq and face > cf:
+        return True, ""
+    return False, f"必须比 {cq} 个 {cf} 更大（增加数量或提高点数）"
+
+
+def dice_public_state(room: dict, viewer_pid: str | None = None) -> dict:
+    d = room["dice"]
+    revealed = d["phase"] == "revealed"
+    player_count = max(1, len(d["hands"]) or len(room["players"]))
+    my_hand = d["hands"].get(viewer_pid, []) if viewer_pid else []
+    return {
+        "roundNo": d["roundNo"],
+        "phase": d["phase"],
+        "wildOnes": d["wildOnes"],
+        "totalDice": player_count * 5,
+        "currentBid": d["currentBid"],
+        "bidHistory": d["bidHistory"][-10:],
+        "reveal": d["reveal"] if revealed else None,
+        "myHand": my_hand,
+        "playerCount": len(d["hands"]),
+    }
+
+
+def create_bomb_state(low: int = 1, high: int = 100, round_no: int = 1) -> dict:
+    lo = max(1, min(900, low))
+    hi = max(lo + 2, min(1000, high))
+    secret = lo + 1 + secrets.randbelow(hi - lo - 1)
+    return {
+        "roundNo": round_no,
+        "phase": "playing",  # 'playing' | 'boom'
+        "low": lo,
+        "high": hi,
+        "secret": secret,
+        "guesses": [],       # recent { num, playerName, boom }
+        "boom": None,        # { num, playerName, recordId, ts }
+    }
+
+
+def bomb_public_state(room: dict) -> dict:
+    b = room["bomb"]
+    return {
+        "roundNo": b["roundNo"],
+        "phase": b["phase"],
+        "low": b["low"],
+        "high": b["high"],
+        "secret": b["secret"] if b["phase"] == "boom" else None,
+        "guesses": b["guesses"][-8:],
+        "boom": b["boom"],
+    }
+
+
+def room_public_state(room: dict, viewer_pid: str | None = None) -> dict:
     players = []
     for pid, p in room["players"].items():
         players.append({
@@ -212,7 +293,7 @@ def room_public_state(room: dict) -> dict:
     return {
         "code": room["code"],
         "hostId": room["hostId"],
-        "gameType": room.get("gameType", "blindbox"),  # 'blindbox' | 'xiaojie'
+        "gameType": room.get("gameType", "blindbox"),  # 'blindbox' | 'xiaojie' | 'dice' | 'bomb'
         "phase": room["phase"],  # 'lobby' | 'play' | 'result'
         "config": room["config"],
         "roundNo": room["roundNo"],
@@ -226,13 +307,21 @@ def room_public_state(room: dict) -> dict:
         "scoreboard": build_scoreboard(history),
         "pendingDrinks": sum(1 for h in history if not h.get("confirmed")),
         "xj": xj_public_state(room["xj"]),
+        "dice": dice_public_state(room, viewer_pid),
+        "bomb": bomb_public_state(room),
     }
 
 
 async def broadcast(room: dict, event_name: str, payload: dict):
-    data_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    frame = f"event: {event_name}\ndata: {data_str}\n\n".encode("utf-8")
-    for p in list(room["players"].values()):
+    # Note: for dice privacy, personalize `room` per player so each player only sees their own hand
+    for pid, p in list(room["players"].items()):
+        if not p["queues"]:
+            continue
+        p_payload = dict(payload)
+        if "room" in p_payload:
+            p_payload["room"] = room_public_state(room, pid)
+        data_str = json.dumps(p_payload, ensure_ascii=False, separators=(",", ":"))
+        frame = f"event: {event_name}\ndata: {data_str}\n\n".encode("utf-8")
         for q in list(p["queues"]):
             try:
                 q.put_nowait(frame)
@@ -405,7 +494,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             nickname = clean_str(payload.get("name"), "房主", 12)
             cfg = sanitize_config(payload)
             game_type = payload.get("gameType", "blindbox")
-            if game_type not in ("blindbox", "xiaojie"):
+            if game_type not in ("blindbox", "xiaojie", "dice", "bomb"):
                 game_type = "blindbox"
             room = {
                 "code": code,
@@ -421,6 +510,8 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "boom": None,
                 "history": [],
                 "xj": create_xj_state(),
+                "dice": create_dice_state({player_id: {}}),
+                "bomb": create_bomb_state(1, 100, 1),
                 "players": {
                     player_id: {
                         "name": nickname,
@@ -435,7 +526,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             writer.write(json_response(200, "OK", {
                 "roomCode": code,
                 "playerId": player_id,
-                "room": room_public_state(room),
+                "room": room_public_state(room, player_id),
             }))
             await writer.drain()
             return
@@ -483,8 +574,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                             "queues": set(),
                             "lastTapAt": 0.0,
                         }
+                        if player_id not in room["dice"]["hands"]:
+                            room["dice"]["hands"][player_id] = roll_five_dice()
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, player_id)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {
                     "roomCode": code,
@@ -502,14 +595,237 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
                         await writer.drain()
                         return
-                    if payload.get("gameType") in ("blindbox", "xiaojie"):
+                    if payload.get("gameType") in ("blindbox", "xiaojie", "dice", "bomb"):
                         room["gameType"] = payload["gameType"]
+                        if room["gameType"] == "dice" and room["dice"]["phase"] == "idle":
+                            room["dice"] = create_dice_state(room["players"])
                     room["config"] = sanitize_config(payload, room["config"])
                     if payload.get("returnToLobby", True) and room["gameType"] == "blindbox":
                         room["phase"] = "lobby"
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "room_state", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/bomb-start — reset Number Bomb range
+            if method == "POST" and action == "bomb-start":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    if pid not in room["players"]:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    high = clamp_int(payload.get("high"), 10, 1000, 100)
+                    prev_r = room["bomb"].get("roundNo", 0)
+                    room["bomb"] = create_bomb_state(1, high, prev_r + 1)
+                    room["gameType"] = "bomb"
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room, pid)
+                await broadcast(room, "bomb_update", {"action": "start", "room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/bomb-guess — submit a number guess
+            if method == "POST" and action == "bomb-guess":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    b = room["bomb"]
+                    if b["phase"] != "playing":
+                        writer.write(json_response(409, "Conflict", {"error": "本局炸弹已引爆，请点「再来一局」"}))
+                        await writer.drain()
+                        return
+                    num = clamp_int(payload.get("num"), -1, 10000, -1)
+                    if num <= b["low"] or num >= b["high"]:
+                        writer.write(json_response(400, "Bad Request", {"error": f"请输入 {b['low'] + 1} ～ {b['high'] - 1} 之间的数字"}))
+                        await writer.drain()
+                        return
+                    now = now_ts()
+                    is_boom = num == b["secret"]
+                    entry = {"num": num, "playerName": player["name"], "boom": is_boom, "ts": int(now * 1000)}
+                    b["guesses"].append(entry)
+                    if is_boom:
+                        b["phase"] = "boom"
+                        cfg = room["config"]
+                        room["roundNo"] += 1
+                        rec_id = gen_id(6)
+                        room["history"].append({
+                            "id": rec_id,
+                            "roundNo": room["roundNo"],
+                            "targetName": player["name"],
+                            "drinkLabel": format_drink_label(cfg),
+                            "sipMode": cfg["sipMode"],
+                            "sipNumber": cfg["sipNumber"],
+                            "sipPreset": cfg["sipPreset"],
+                            "killerName": f"数字炸弹踩中 {num}",
+                            "clickNo": len(b["guesses"]),
+                            "maxClicks": b["high"],
+                            "confirmed": False,
+                            "confirmedBy": "",
+                            "ts": int(now * 1000),
+                        })
+                        b["boom"] = {"num": num, "playerName": player["name"], "recordId": rec_id, "ts": int(now * 1000)}
+                    elif num < b["secret"]:
+                        b["low"] = num
+                    else:
+                        b["high"] = num
+                    room["updatedAt"] = now
+                    state_snap = room_public_state(room, pid)
+                await broadcast(room, "bomb_update", {"action": "guess", "guess": entry, "room": state_snap})
+                writer.write(json_response(200, "OK", {"guess": entry, "room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/dice-start — roll fresh secret dice for all players
+            if method == "POST" and action == "dice-start":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    if pid not in room["players"]:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    prev_round = room["dice"].get("roundNo", 0)
+                    wild_ones = bool(payload.get("wildOnes", True))
+                    room["dice"] = create_dice_state(room["players"])
+                    room["dice"]["roundNo"] = prev_round + 1
+                    room["dice"]["wildOnes"] = wild_ones
+                    room["gameType"] = "dice"
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room, pid)
+                await broadcast(room, "dice_update", {"action": "start", "room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/dice-bid — place a higher bid
+            if method == "POST" and action == "dice-bid":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    d = room["dice"]
+                    if d["phase"] != "playing":
+                        writer.write(json_response(409, "Conflict", {"error": "本局已开牌，请点「再摇一局」"}))
+                        await writer.drain()
+                        return
+                    qty = clamp_int(payload.get("qty"), 1, 200, 0)
+                    face = clamp_int(payload.get("face"), 1, 6, 0)
+                    total_dice = max(5, len(d["hands"]) * 5)
+                    ok, err_msg = is_valid_dice_bid(d["currentBid"], qty, face, total_dice)
+                    if not ok:
+                        writer.write(json_response(400, "Bad Request", {"error": err_msg}))
+                        await writer.drain()
+                        return
+                    if face == 1:
+                        d["wildOnes"] = False  # 叫了 1 点自动变斋局
+                    bid = {
+                        "qty": qty,
+                        "face": face,
+                        "playerId": pid,
+                        "playerName": player["name"],
+                        "ts": int(now_ts() * 1000),
+                    }
+                    d["currentBid"] = bid
+                    d["bidHistory"].append(bid)
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room, pid)
+                await broadcast(room, "dice_update", {"action": "bid", "bid": bid, "room": state_snap})
+                writer.write(json_response(200, "OK", {"bid": bid, "room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/dice-open — challenge current bid, reveal all dice & log loser
+            if method == "POST" and action == "dice-open":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    opener = room["players"].get(pid)
+                    if not opener:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    d = room["dice"]
+                    if d["phase"] != "playing" or not d["currentBid"]:
+                        writer.write(json_response(409, "Conflict", {"error": "还没有人叫点，先喊一个点数吧"}))
+                        await writer.drain()
+                        return
+                    cb = d["currentBid"]
+                    bid_qty, bid_face = cb["qty"], cb["face"]
+                    wild_ones = d["wildOnes"] and bid_face != 1
+                    actual_count = 0
+                    wild_used = 0
+                    revealed_hands = []
+                    for h_pid, dice_list in d["hands"].items():
+                        pname = room["players"][h_pid]["name"] if h_pid in room["players"] else "已退房玩家"
+                        matches = 0
+                        for val in dice_list:
+                            if val == bid_face:
+                                matches += 1
+                                actual_count += 1
+                            elif wild_ones and val == 1:
+                                matches += 1
+                                actual_count += 1
+                                wild_used += 1
+                        revealed_hands.append({
+                            "playerId": h_pid,
+                            "playerName": pname,
+                            "dice": dice_list,
+                            "matches": matches,
+                        })
+                    bidder_won = actual_count >= bid_qty
+                    loser_name = opener["name"] if bidder_won else cb["playerName"]
+                    reason = (
+                        f"全场实有 {actual_count} 个 {bid_face}（够 {bid_qty} 个），开牌者 {opener['name']} 开错了！"
+                        if bidder_won
+                        else f"全场只有 {actual_count} 个 {bid_face}（不够 {bid_qty} 个），{cb['playerName']} 吹牛被抓！"
+                    )
+                    cfg = room["config"]
+                    now = now_ts()
+                    room["roundNo"] += 1
+                    rec_id = gen_id(6)
+                    room["history"].append({
+                        "id": rec_id,
+                        "roundNo": room["roundNo"],
+                        "targetName": loser_name,
+                        "drinkLabel": format_drink_label(cfg),
+                        "sipMode": cfg["sipMode"],
+                        "sipNumber": cfg["sipNumber"],
+                        "sipPreset": cfg["sipPreset"],
+                        "killerName": f"大话骰（{cb['playerName']}叫{bid_qty}个{bid_face}，实有{actual_count}个）",
+                        "clickNo": actual_count,
+                        "maxClicks": bid_qty,
+                        "confirmed": False,
+                        "confirmedBy": "",
+                        "ts": int(now * 1000),
+                    })
+                    d["phase"] = "revealed"
+                    d["reveal"] = {
+                        "openerName": opener["name"],
+                        "bidderName": cb["playerName"],
+                        "bidQty": bid_qty,
+                        "bidFace": bid_face,
+                        "actualCount": actual_count,
+                        "wildUsed": wild_used,
+                        "wildOnes": wild_ones,
+                        "bidderWon": bidder_won,
+                        "loserName": loser_name,
+                        "reason": reason,
+                        "hands": revealed_hands,
+                        "recordId": rec_id,
+                        "ts": int(now * 1000),
+                    }
+                    room["updatedAt"] = now
+                    state_snap = room_public_state(room, pid)
+                await broadcast(room, "dice_update", {"action": "open", "room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
                 return
