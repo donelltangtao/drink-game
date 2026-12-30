@@ -121,6 +121,41 @@ def sanitize_config(data: dict, fallback: dict | None = None) -> dict:
     }
 
 
+def format_drink_label(cfg: dict) -> str:
+    if cfg.get("sipMode") == "preset":
+        return cfg.get("sipPreset", "半杯")
+    return f"{cfg.get('sipNumber', 2)} 口"
+
+
+def build_scoreboard(history: list[dict]) -> list[dict]:
+    stats: dict[str, dict] = {}
+    for item in history:
+        name = item["targetName"]
+        if name not in stats:
+            stats[name] = {
+                "name": name,
+                "rounds": 0,
+                "sips": 0,
+                "halfCups": 0,
+                "fullCups": 0,
+                "pendingCount": 0,
+            }
+        st = stats[name]
+        st["rounds"] += 1
+        if item["sipMode"] == "preset":
+            if item["sipPreset"] == "满杯":
+                st["fullCups"] += 1
+            else:
+                st["halfCups"] += 1
+        else:
+            st["sips"] += int(item.get("sipNumber", 0))
+        if not item.get("confirmed"):
+            st["pendingCount"] += 1
+    result = list(stats.values())
+    result.sort(key=lambda x: (x["pendingCount"], x["fullCups"] * 10 + x["halfCups"] * 5 + x["sips"], x["rounds"]), reverse=True)
+    return result
+
+
 def room_public_state(room: dict) -> dict:
     players = []
     for pid, p in room["players"].items():
@@ -130,6 +165,7 @@ def room_public_state(room: dict) -> dict:
             "isHost": pid == room["hostId"],
             "online": len(p["queues"]) > 0,
         })
+    history = room.get("history", [])
     return {
         "code": room["code"],
         "hostId": room["hostId"],
@@ -142,6 +178,9 @@ def room_public_state(room: dict) -> dict:
         "players": players,
         "onlineCount": sum(1 for p in players if p["online"]),
         "totalPlayers": len(players),
+        "history": history[-50:],
+        "scoreboard": build_scoreboard(history),
+        "pendingDrinks": sum(1 for h in history if not h.get("confirmed")),
     }
 
 
@@ -331,6 +370,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "lastBombIndex": None,
                 "lastTap": None,
                 "boom": None,
+                "history": [],
                 "players": {
                     player_id: {
                         "name": nickname,
@@ -484,11 +524,58 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     if is_hit:
                         room["phase"] = "result"
                         room["boom"] = tap_info
+                        cfg = room["config"]
+                        target_name = cfg.get("loserName") or "本轮输家"
+                        rec = {
+                            "id": gen_id(6),
+                            "roundNo": room["roundNo"],
+                            "targetName": target_name,
+                            "drinkLabel": format_drink_label(cfg),
+                            "sipMode": cfg["sipMode"],
+                            "sipNumber": cfg["sipNumber"],
+                            "sipPreset": cfg["sipPreset"],
+                            "killerName": player["name"],
+                            "clickNo": click_no,
+                            "maxClicks": cfg["maxClicks"],
+                            "confirmed": False,
+                            "confirmedBy": "",
+                            "ts": int(now * 1000),
+                        }
+                        room["history"].append(rec)
+                        tap_info["recordId"] = rec["id"]
                     room["updatedAt"] = now
                     state_snap = room_public_state(room)
 
                 await broadcast(room, "tap_result", {"tap": tap_info, "room": state_snap})
                 writer.write(json_response(200, "OK", {"tap": tap_info, "room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/confirm-drink — toggle drink check-in
+            if method == "POST" and action == "confirm-drink":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    player = room["players"].get(pid)
+                    if not player:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    rec_id = clean_str(payload.get("recordId"), "", 24)
+                    found = None
+                    for item in room["history"]:
+                        if item["id"] == rec_id:
+                            found = item
+                            break
+                    if not found:
+                        writer.write(json_response(404, "Not Found", {"error": "记录不存在"}))
+                        await writer.drain()
+                        return
+                    found["confirmed"] = not found["confirmed"]
+                    found["confirmedBy"] = player["name"] if found["confirmed"] else ""
+                    room["updatedAt"] = now_ts()
+                    state_snap = room_public_state(room)
+                await broadcast(room, "room_state", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
                 return
 

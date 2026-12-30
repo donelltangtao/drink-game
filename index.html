@@ -194,6 +194,28 @@
       background: var(--surface-strong);
     }
 
+    .icon-btn.has-badge {
+      position: relative;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(255, 46, 84, 0.55);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -602,13 +624,23 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
       font-size: 12.5px;
       font-weight: 600;
       color: #E2E8F0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .player-pill:active { transform: scale(0.95); }
+
+    .player-pill.is-loser {
+      background: rgba(255, 46, 84, 0.22);
+      border-color: rgba(255, 46, 84, 0.72);
+      color: #FFE4E6;
     }
 
     .player-pill.offline {
@@ -921,6 +953,203 @@
       flex-shrink: 0;
     }
 
+    .checkin-btn {
+      width: 100%;
+      height: clamp(44px, 5.8vh, 50px);
+      border-radius: 15px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.16);
+      color: #FDE68A;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .checkin-btn.done {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+    }
+
+    .checkin-btn:active { transform: scale(0.97); }
+
+    /* Ledger Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 78vh;
+      background: #12121E;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: none;
+      padding: 14px 16px max(24px, calc(16px + env(safe-area-inset-bottom)));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .drawer-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .ledger-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .score-list, .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .score-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-detail {
+      font-size: 12.5px;
+      color: #FDE68A;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .pending-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 46, 84, 0.2);
+      border: 1px solid rgba(255, 46, 84, 0.5);
+      color: #FDA4AF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .history-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    .history-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .drink-status-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 46, 84, 0.55);
+      background: rgba(255, 46, 84, 0.16);
+      color: #FDA4AF;
+    }
+
+    .drink-status-btn.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+    }
+
+    .empty-ledger {
+      text-align: center;
+      padding: 24px 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .local-loser-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .local-loser-row .text-input {
+      height: 38px;
+      font-size: 13.5px;
+      border-radius: 11px;
+    }
+
     /* Toast Tip */
     .toast {
       position: fixed;
@@ -980,8 +1209,9 @@
       </div>
       <button class="icon-btn hidden" id="backBtn" type="button">← 返回</button>
       <div class="topbar-actions">
-        <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="切换全屏">⛶ 全屏</button>
-        <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="切换音效">🔊 音效</button>
+        <button class="icon-btn has-badge" id="ledgerBtn" type="button" aria-label="喝酒记录">📜 账本<span class="badge-count hidden" id="ledgerBadge">0</span></button>
+        <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="切换全屏">⛶</button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="切换音效">🔊</button>
       </div>
     </header>
 
@@ -1032,6 +1262,9 @@
                 <button class="chip" data-sip="5" type="button">5口</button>
                 <button class="chip" data-sip="半杯" type="button">半杯</button>
                 <button class="chip" data-sip="满杯" type="button">满杯</button>
+              </div>
+              <div class="local-loser-row">
+                <input class="text-input" id="localLoserInput" type="text" maxlength="12" placeholder="谁喝？（选填，填名字可防逃酒记账）" />
               </div>
             </div>
 
@@ -1113,7 +1346,7 @@
         <div class="setup-inner">
           <div class="card">
             <div class="card-label-row">
-              <span class="card-label">房间成员</span>
+              <span class="card-label">房间成员（点名字设为本轮输家）</span>
               <span class="card-hint" id="lobbyRoleHint">等待开局</span>
             </div>
             <div class="players-wrap" id="lobbyPlayers"></div>
@@ -1203,11 +1436,40 @@
       </div>
 
       <div class="result-actions">
+        <button class="checkin-btn" id="resultCheckinBtn" type="button">⏳ 输家喝完了？点我打卡记录</button>
         <button class="primary-btn" id="playAgainBtn" type="button">原配置再来一轮</button>
         <button class="secondary-btn" id="changeConfigBtn" type="button">修改口数 / 次数</button>
       </div>
     </section>
   </main>
+
+  <!-- Drinking Ledger Drawer -->
+  <div class="drawer-backdrop hidden" id="ledgerDrawer">
+    <div class="drawer-panel" role="dialog" aria-label="喝酒账本">
+      <div class="drawer-head">
+        <div class="drawer-title">📜 喝酒账本 · 防逃酒记录</div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn hidden" id="clearLocalLedgerBtn" type="button">清空</button>
+          <button class="icon-btn" id="closeLedgerBtn" type="button">✕ 关闭</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div>
+          <div class="ledger-section-title">
+            <span>🏆 喝酒排行（按人汇总）</span>
+            <span id="ledgerPendingSummary"></span>
+          </div>
+          <div class="score-list" id="ledgerScoreList"></div>
+        </div>
+        <div>
+          <div class="ledger-section-title">
+            <span>🧾 逐轮明细（点击按钮打卡已喝）</span>
+          </div>
+          <div class="history-list" id="ledgerHistoryList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1232,6 +1494,9 @@
         currentClicks: 0,
         bombIndex: 1,
         lastBombIndex: null,
+        localRoundNo: 0,
+        localHistory: [],
+        lastRecordId: '',
         busy: false,
         phase: 'setup', // 'setup' | 'online_entry' | 'online_lobby' | 'play' | 'result'
         // Online room state
@@ -1250,6 +1515,8 @@
         if (Number.isInteger(saved.maxClicks) && saved.maxClicks >= 1 && saved.maxClicks <= 100) state.maxClicks = saved.maxClicks;
         if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
         if (typeof saved.nickname === 'string') state.nickname = saved.nickname.slice(0, 12);
+        if (Array.isArray(saved.localHistory)) state.localHistory = saved.localHistory.slice(-50);
+        if (Number.isInteger(saved.localRoundNo)) state.localRoundNo = saved.localRoundNo;
       } catch (_) {}
 
       function savePrefs() {
@@ -1261,6 +1528,8 @@
             maxClicks: state.maxClicks,
             soundOn: state.soundOn,
             nickname: state.nickname,
+            localHistory: state.localHistory.slice(-50),
+            localRoundNo: state.localRoundNo,
           }));
         } catch (_) {}
       }
@@ -1270,9 +1539,20 @@
       const appEl = $('app');
       const brandTitle = $('brandTitle');
       const backBtn = $('backBtn');
+      const ledgerBtn = $('ledgerBtn');
+      const ledgerBadge = $('ledgerBadge');
       const fullscreenBtn = $('fullscreenBtn');
       const soundToggleBtn = $('soundToggleBtn');
       const toastEl = $('toast');
+
+      const ledgerDrawer = $('ledgerDrawer');
+      const closeLedgerBtn = $('closeLedgerBtn');
+      const clearLocalLedgerBtn = $('clearLocalLedgerBtn');
+      const ledgerPendingSummary = $('ledgerPendingSummary');
+      const ledgerScoreList = $('ledgerScoreList');
+      const ledgerHistoryList = $('ledgerHistoryList');
+      const localLoserInput = $('localLoserInput');
+      const resultCheckinBtn = $('resultCheckinBtn');
 
       const modeTabs = $('modeTabs');
       const tabLocal = $('tabLocal');
@@ -1366,7 +1646,7 @@
       }
 
       function renderFullscreenBtn() {
-        fullscreenBtn.textContent = isFullscreen() ? '✕ 退出' : '⛶ 全屏';
+        fullscreenBtn.textContent = isFullscreen() ? '✕' : '⛶';
       }
 
       async function toggleFullscreen() {
@@ -1598,7 +1878,135 @@
       }
 
       function renderSoundBtn() {
-        soundToggleBtn.textContent = state.soundOn ? '🔊 音效' : '🔇 静音';
+        soundToggleBtn.textContent = state.soundOn ? '🔊' : '🔇';
+      }
+
+      // ---------- Drinking Ledger & Scoreboard ----------
+      function buildLocalScoreboard(history) {
+        const map = {};
+        for (const item of history) {
+          const name = item.targetName || '本轮输家';
+          if (!map[name]) {
+            map[name] = { name, rounds: 0, sips: 0, halfCups: 0, fullCups: 0, pendingCount: 0 };
+          }
+          const st = map[name];
+          st.rounds += 1;
+          if (item.sipMode === 'preset') {
+            if (item.sipPreset === '满杯') st.fullCups += 1;
+            else st.halfCups += 1;
+          } else {
+            st.sips += Number(item.sipNumber || 0);
+          }
+          if (!item.confirmed) st.pendingCount += 1;
+        }
+        return Object.values(map).sort((a, b) =>
+          (b.pendingCount - a.pendingCount) ||
+          ((b.fullCups * 10 + b.halfCups * 5 + b.sips) - (a.fullCups * 10 + a.halfCups * 5 + a.sips)) ||
+          (b.rounds - a.rounds)
+        );
+      }
+
+      function formatScoreTotal(st) {
+        const parts = [];
+        if (st.fullCups) parts.push(`${st.fullCups} 满杯`);
+        if (st.halfCups) parts.push(`${st.halfCups} 半杯`);
+        if (st.sips) parts.push(`${st.sips} 口`);
+        return parts.length ? parts.join(' + ') : '0 口';
+      }
+
+      function getCurrentLedgerData() {
+        if (state.mode === 'online' && state.room) {
+          return {
+            isOnline: true,
+            history: state.room.history || [],
+            scoreboard: state.room.scoreboard || [],
+            pending: state.room.pendingDrinks || 0,
+          };
+        }
+        const history = state.localHistory || [];
+        return {
+          isOnline: false,
+          history,
+          scoreboard: buildLocalScoreboard(history),
+          pending: history.filter((h) => !h.confirmed).length,
+        };
+      }
+
+      function renderLedgerUI() {
+        const { isOnline, history, scoreboard, pending } = getCurrentLedgerData();
+
+        if (pending > 0) {
+          ledgerBadge.textContent = String(pending);
+          ledgerBadge.classList.remove('hidden');
+        } else {
+          ledgerBadge.classList.add('hidden');
+        }
+
+        clearLocalLedgerBtn.classList.toggle('hidden', isOnline || history.length === 0);
+        ledgerPendingSummary.textContent = pending > 0 ? `还有 ${pending} 笔未喝` : (history.length ? '全部已喝完 ✓' : '');
+
+        if (!scoreboard.length) {
+          ledgerScoreList.innerHTML = '<div class="empty-ledger">还没有喝酒记录，开一局就会自动记账</div>';
+        } else {
+          ledgerScoreList.innerHTML = scoreboard.map((st, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+            const pendingHtml = st.pendingCount > 0 ? `<span class="pending-tag">欠 ${st.pendingCount} 笔</span>` : '';
+            return `<div class="score-row">
+              <div class="score-name"><span>${medal}</span><span>${escapeHtml(st.name)}</span>${pendingHtml}</div>
+              <div class="score-detail">${st.rounds} 轮 · ${formatScoreTotal(st)}</div>
+            </div>`;
+          }).join('');
+        }
+
+        if (!history.length) {
+          ledgerHistoryList.innerHTML = '<div class="empty-ledger">暂无明细</div>';
+        } else {
+          ledgerHistoryList.innerHTML = [...history].reverse().map((rec) => {
+            const byText = rec.killerName ? `${escapeHtml(rec.killerName)} 第 ${rec.clickNo}/${rec.maxClicks} 次点中` : `第 ${rec.clickNo}/${rec.maxClicks} 次点中`;
+            const doneText = rec.confirmed ? `✓ 已喝${rec.confirmedBy ? ` (${escapeHtml(rec.confirmedBy)}确认)` : ''}` : '⏳ 待喝 · 打卡';
+            return `<div class="history-row">
+              <div class="history-info">
+                <div class="history-main">第 ${rec.roundNo} 轮 · ${escapeHtml(rec.targetName)} 罚 ${escapeHtml(rec.drinkLabel)}</div>
+                <div class="history-sub">${byText}</div>
+              </div>
+              <button class="drink-status-btn ${rec.confirmed ? 'done' : ''}" data-rec-id="${escapeHtml(rec.id)}" type="button">${doneText}</button>
+            </div>`;
+          }).join('');
+        }
+
+        // Update result screen check-in button if visible
+        if (state.lastRecordId) {
+          const curRec = history.find((r) => r.id === state.lastRecordId);
+          if (curRec) {
+            resultCheckinBtn.classList.toggle('done', Boolean(curRec.confirmed));
+            resultCheckinBtn.textContent = curRec.confirmed
+              ? `✓ 已喝完打卡${curRec.confirmedBy ? `（${curRec.confirmedBy} 确认）` : ''}`
+              : `⏳ ${curRec.targetName} 喝完了？点我打卡记录`;
+          }
+        }
+      }
+
+      async function toggleRecordConfirm(recId) {
+        if (!recId) return;
+        if (state.mode === 'online' && state.roomCode) {
+          try {
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/confirm-drink`, {
+              playerId: state.playerId,
+              recordId: recId,
+            });
+            if (data.room) applyRoomState(data.room, false);
+          } catch (err) {
+            if (err.message !== 'NO_BACKEND') showToast(err.message);
+          }
+        } else {
+          const rec = state.localHistory.find((r) => r.id === recId);
+          if (rec) {
+            rec.confirmed = !rec.confirmed;
+            savePrefs();
+            renderLedgerUI();
+            if (rec.confirmed) showToast(`已打卡：${rec.targetName} 喝完 ${rec.drinkLabel}`);
+          }
+        }
       }
 
       function renderSetup() {
@@ -1687,9 +2095,12 @@
         ensureAudio();
         requestWakeLock();
         state.mode = 'local';
+        state.loserName = localLoserInput.value.trim();
+        state.localRoundNo += 1;
         state.currentClicks = 0;
         state.bombIndex = pickBombIndex(state.maxClicks, state.lastBombIndex);
         state.lastBombIndex = state.bombIndex;
+        state.lastRecordId = '';
         state.busy = false;
 
         tapBtn.className = 'tap-btn';
@@ -1727,6 +2138,26 @@
           state.currentClicks = nextClick;
           tapBtn.classList.remove('charging');
           if (isHit) {
+            const rec = {
+              id: `loc_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`,
+              roundNo: state.localRoundNo,
+              targetName: state.loserName || '本轮输家',
+              drinkLabel: formatDrink(state),
+              sipMode: state.sipMode,
+              sipNumber: state.sipNumber,
+              sipPreset: state.sipPreset,
+              killerName: '',
+              clickNo: state.currentClicks,
+              maxClicks: state.maxClicks,
+              confirmed: false,
+              confirmedBy: '',
+              ts: Date.now(),
+            };
+            state.localHistory.push(rec);
+            if (state.localHistory.length > 50) state.localHistory = state.localHistory.slice(-50);
+            state.lastRecordId = rec.id;
+            savePrefs();
+            renderLedgerUI();
             triggerBoomUI(state.currentClicks, state.maxClicks, state, '');
           } else {
             triggerSafeUI(state.currentClicks, state.maxClicks, state, '');
@@ -1902,8 +2333,12 @@
         lobbyPlayers.innerHTML = room.players.map((p) => {
           const hostTag = p.isHost ? ' 👑' : '';
           const meTag = p.id === state.playerId ? ' (我)' : '';
-          return `<span class="player-pill ${p.online ? '' : 'offline'}"><span class="player-dot"></span>${escapeHtml(p.name)}${hostTag}${meTag}</span>`;
+          const isLoser = Boolean(cfg.loserName && cfg.loserName === p.name);
+          const loserTag = isLoser ? ' 🎯' : '';
+          return `<button type="button" class="player-pill ${p.online ? '' : 'offline'} ${isLoser ? 'is-loser' : ''}" data-player-name="${escapeHtml(p.name)}"><span class="player-dot"></span>${escapeHtml(p.name)}${hostTag}${meTag}${loserTag}</button>`;
         }).join('');
+
+        renderLedgerUI();
 
         lobbySipChips.querySelectorAll('.chip').forEach((btn) => {
           const val = btn.dataset.sip;
@@ -1950,6 +2385,12 @@
 
         if (room.phase === 'result') {
           const boom = incomingTap || room.boom;
+          if (boom && boom.recordId) {
+            state.lastRecordId = boom.recordId;
+          } else if (room.history && room.history.length) {
+            state.lastRecordId = room.history[room.history.length - 1].id;
+          }
+          renderLedgerUI();
           const isNewBoom = boom && boom.ts && boom.ts !== state.lastTapTs;
           if (isNewBoom || state.phase !== 'result') {
             if (boom && boom.ts) state.lastTapTs = boom.ts;
@@ -2078,6 +2519,55 @@
       }
 
       // ---------- Event Listeners ----------
+      ledgerBtn.addEventListener('click', () => {
+        renderLedgerUI();
+        ledgerDrawer.classList.remove('hidden');
+      });
+
+      closeLedgerBtn.addEventListener('click', () => {
+        ledgerDrawer.classList.add('hidden');
+      });
+
+      ledgerDrawer.addEventListener('click', (e) => {
+        if (e.target === ledgerDrawer) ledgerDrawer.classList.add('hidden');
+      });
+
+      clearLocalLedgerBtn.addEventListener('click', () => {
+        state.localHistory = [];
+        state.localRoundNo = 0;
+        savePrefs();
+        renderLedgerUI();
+        showToast('本地喝酒记录已清空');
+      });
+
+      ledgerHistoryList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.drink-status-btn');
+        if (btn && btn.dataset.recId) {
+          toggleRecordConfirm(btn.dataset.recId);
+        }
+      });
+
+      resultCheckinBtn.addEventListener('click', () => {
+        if (state.lastRecordId) toggleRecordConfirm(state.lastRecordId);
+      });
+
+      lobbyPlayers.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.player-pill');
+        if (!btn || !state.roomCode) return;
+        const picked = btn.dataset.playerName || '';
+        const curLoser = state.room && state.room.config ? state.room.config.loserName : '';
+        const nextLoser = curLoser === picked ? '' : picked;
+        try {
+          await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
+            playerId: state.playerId,
+            loserName: nextLoser,
+          });
+          showToast(nextLoser ? `本轮输家已设为：${nextLoser}` : '已取消指定输家');
+        } catch (err) {
+          if (err.message !== 'NO_BACKEND') showToast(err.message);
+        }
+      });
+
       fullscreenBtn.addEventListener('click', toggleFullscreen);
 
       soundToggleBtn.addEventListener('click', () => {
@@ -2237,6 +2727,7 @@
       renderFullscreenBtn();
       renderSoundBtn();
       renderSetup();
+      renderLedgerUI();
 
       const params = new URLSearchParams(window.location.search);
       const invitedRoom = (params.get('room') || '').trim().toUpperCase();
