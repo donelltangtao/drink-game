@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import party
+
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
 BASE_DIR = Path(__file__).resolve().parent
@@ -23,8 +25,10 @@ INDEX_HTML_PATH = BASE_DIR / "index.html"
 
 ROOM_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 MAX_ROOMS = 500
+background: set = set()
 ROOM_TTL_SECONDS = 7200  # 2 hours idle cleanup
 TAP_COOLDOWN_SECONDS = 0.65
+GAME_TYPES = ("blindbox", "xiaojie", "dice", "bomb") + party.GAMES
 LINGER_SECONDS = 5.0
 
 SUITS = ["♠", "♥", "♣", "♦"]
@@ -204,11 +208,9 @@ def roll_five_dice() -> list[int]:
     return sorted(secrets.randbelow(6) + 1 for _ in range(5))
 
 
-def create_dice_state(players: dict | None = None) -> dict:
-    hands = {}
-    if players:
-        for pid in players:
-            hands[pid] = roll_five_dice()
+def create_dice_state(players=None) -> dict:
+    """players：这一局上桌的人（玩家编号）。"""
+    hands = {pid: roll_five_dice() for pid in players or ()}
     return {
         "roundNo": 1 if players else 0,
         "phase": "playing" if players else "idle",  # 'idle' | 'playing' | 'revealed'
@@ -294,7 +296,9 @@ def room_public_state(room: dict, viewer_pid: str | None = None) -> dict:
     return {
         "code": room["code"],
         "hostId": room["hostId"],
-        "gameType": room.get("gameType", "blindbox"),  # 'blindbox' | 'xiaojie' | 'dice' | 'bomb'
+        "gameType": room.get("gameType", "blindbox"),  # GAME_TYPES 之一
+        "gameSeq": room["gameSeq"],  # 每换一次游戏加一，在大厅的人据此跟过去
+        "switchedBy": room["switchedBy"],
         "phase": room["phase"],  # 'lobby' | 'play' | 'result'
         "durationMinutes": room.get("durationMinutes", 120),
         "createdAt": int(room.get("createdAt", now_ts()) * 1000),
@@ -314,6 +318,7 @@ def room_public_state(room: dict, viewer_pid: str | None = None) -> dict:
         "xj": xj_public_state(room["xj"]),
         "dice": dice_public_state(room, viewer_pid),
         "bomb": bomb_public_state(room),
+        "party": party.public(room, viewer_pid, now_ts()),
     }
 
 
@@ -332,6 +337,46 @@ async def broadcast(room: dict, event_name: str, payload: dict):
                 q.put_nowait(frame)
             except asyncio.QueueFull:
                 pass
+
+
+def switch_game(room: dict, game: str, by: str):
+    """全房换到另一款游戏，开一局新的。"""
+    now = now_ts()
+    room["gameType"] = game
+    room["gameSeq"] += 1
+    room["switchedBy"] = by
+    if game in party.GAMES:
+        party.new_round(room, game, now)
+        return
+    room["party"] = None
+    if game == "blindbox":
+        room["phase"] = "lobby"
+    elif game == "dice":
+        prev = room["dice"].get("roundNo", 0)
+        room["dice"] = create_dice_state(party.live(room, now))
+        room["dice"]["roundNo"] = prev + 1
+    elif game == "bomb" and room["bomb"]["phase"] == "boom":
+        room["bomb"] = create_bomb_state(1, 100, room["bomb"]["roundNo"] + 1)
+
+
+def unique_name(room: dict, name: str, me: str = "") -> str:
+    """账本按名字记，房间里不能有两个一样的名字。"""
+    used = {p["name"] for pid, p in room["players"].items() if pid != me}
+    if name not in used:
+        return name
+    n = 2
+    while f"{name}{n}" in used:
+        n += 1
+    return f"{name}{n}"
+
+
+async def recheck_later(room: dict):
+    """掉线满宽限时间还没回来，就不再等 TA。"""
+    await asyncio.sleep(party.GRACE + 0.5)
+    async with room["lock"]:
+        changed = room["code"] in rooms and party.recheck(room, now_ts())
+    if changed:
+        await broadcast(room, "party_update", {"room": True})
 
 
 def cleanup_stale_rooms():
@@ -394,7 +439,7 @@ async def read_http_request(reader: asyncio.StreamReader):
     return (method, target, headers, body)
 
 
-async def handle_sse(writer: asyncio.StreamWriter, room: dict, player_id: str):
+async def handle_sse(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, room: dict, player_id: str):
     player = room["players"].get(player_id)
     if not player:
         writer.write(json_response(404, "Not Found", {"error": "玩家不在房间内"}))
@@ -419,22 +464,30 @@ async def handle_sse(writer: asyncio.StreamWriter, room: dict, player_id: str):
     # Broadcast updated online list & send full snapshot
     await broadcast(room, "room_state", {"room": room_public_state(room)})
 
+    closed = asyncio.create_task(reader.read(1))  # 对方关网页时马上知道，不用等下一次心跳
     try:
         while True:
             try:
-                frame = await asyncio.wait_for(q.get(), timeout=15.0)
-                writer.write(frame)
+                getter = asyncio.create_task(q.get())
+                await asyncio.wait({getter, closed}, timeout=15.0, return_when=asyncio.FIRST_COMPLETED)
+                if closed.done():
+                    break
+                writer.write(getter.result() if getter.done() else b": ping\n\n")
                 await writer.drain()
-            except asyncio.TimeoutError:
-                writer.write(b": ping\n\n")
-                await writer.drain()
+            finally:
+                getter.cancel()
     except (ConnectionError, BrokenPipeError, asyncio.CancelledError):
         pass
     finally:
+        closed.cancel()
         player["queues"].discard(q)
-        room["updatedAt"] = now_ts()
+        player["lastSeen"] = room["updatedAt"] = now_ts()
         if room["code"] in rooms:
-            await broadcast(room, "room_state", {"room": room_public_state(room)})
+            await broadcast(room, "room_state", {"room": True})
+            if not player["queues"] and player_id in room["players"]:
+                task = asyncio.create_task(recheck_later(room))
+                background.add(task)
+                task.add_done_callback(background.discard)
 
 
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
@@ -531,7 +584,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             nickname = clean_str(payload.get("name"), "房主", 12)
             cfg = sanitize_config(payload)
             game_type = payload.get("gameType", "blindbox")
-            if game_type not in ("blindbox", "xiaojie", "dice", "bomb"):
+            if game_type not in GAME_TYPES:
                 game_type = "blindbox"
             duration_minutes = clamp_int(payload.get("durationMinutes"), 15, 720, 120)
             created_at = now_ts()
@@ -539,6 +592,9 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "code": code,
                 "hostId": player_id,
                 "gameType": game_type,
+                "gameSeq": 1,
+                "switchedBy": "",
+                "party": None,
                 "phase": "lobby",
                 "durationMinutes": duration_minutes,
                 "createdAt": created_at,
@@ -552,18 +608,21 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 "boom": None,
                 "history": [],
                 "xj": create_xj_state(),
-                "dice": create_dice_state({player_id: {}}),
+                "dice": create_dice_state([player_id]),
                 "bomb": create_bomb_state(1, 100, 1),
                 "players": {
                     player_id: {
                         "name": nickname,
                         "queues": set(),
                         "lastTapAt": 0.0,
+                        "lastSeen": now_ts(),
                     }
                 },
                 "lock": asyncio.Lock(),
                 "updatedAt": now_ts(),
             }
+            if game_type in party.GAMES:
+                party.new_round(room, game_type, created_at)
             rooms[code] = room
             writer.write(json_response(200, "OK", {
                 "roomCode": code,
@@ -590,10 +649,62 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 await writer.drain()
                 return
 
+            # 换了游戏以后才到的旧操作不算数，免得把全房又拉回去
+            belongs = {"bomb-start": "bomb", "bomb-guess": "bomb", "dice-start": "dice", "dice-bid": "dice",
+                       "dice-open": "dice", "xj-draw": "xiaojie", "xj-reset": "xiaojie", "start": "blindbox", "tap": "blindbox"}
+            if method == "POST" and belongs.get(action, room["gameType"]) != room["gameType"]:
+                writer.write(json_response(409, "Conflict", {"error": "房间已经换到别的游戏了"}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/party — 11 款房间玩法的所有操作
+            if method == "POST" and action == "party":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    if pid not in room["players"]:
+                        writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
+                        await writer.drain()
+                        return
+                    if not room["party"] or payload.get("game") != room["party"]["game"]:
+                        writer.write(json_response(409, "Conflict", {"error": "房间已经换到别的游戏了"}))
+                        await writer.drain()
+                        return
+                    now = now_ts()
+                    room["players"][pid]["lastSeen"] = now
+                    try:
+                        changed = party.act(room, pid, str(payload.get("action")), payload, now)
+                    except party.PartyError as err:
+                        writer.write(json_response(400, "Bad Request", {"error": str(err)}))
+                        await writer.drain()
+                        return
+                    room["updatedAt"] = now
+                    state_snap = room_public_state(room, pid)
+                if changed:
+                    await broadcast(room, "party_update", {"room": state_snap})
+                writer.write(json_response(200, "OK", {"room": state_snap}))
+                await writer.drain()
+                return
+
+            # POST /api/rooms/{code}/leave — 主动退房
+            if method == "POST" and action == "leave":
+                async with room["lock"]:
+                    pid = clean_str(payload.get("playerId"), "", 32)
+                    if pid in room["players"]:
+                        now = now_ts()
+                        party.leaving(room, pid, now)
+                        del room["players"][pid]
+                        if room["hostId"] == pid and room["players"]:
+                            room["hostId"] = (party.live(room, now) or list(room["players"]))[0]
+                        party.recheck(room, now, pid)
+                await broadcast(room, "room_state", {"room": True})
+                writer.write(json_response(200, "OK", {"ok": True}))
+                await writer.drain()
+                return
+
             # GET /api/rooms/{code}/events?playerId=...
             if method == "GET" and action == "events":
                 pid = (query.get("playerId") or [""])[0]
-                await handle_sse(writer, room, pid)
+                await handle_sse(reader, writer, room, pid)
                 return
 
             # POST /api/rooms/{code}/join
@@ -603,8 +714,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     nickname = clean_str(payload.get("name"), "", 12)
                     if req_pid and req_pid in room["players"]:
                         player_id = req_pid
-                        if nickname:
-                            room["players"][player_id]["name"] = nickname
+                        room["players"][player_id]["lastSeen"] = now_ts()
                     else:
                         if len(room["players"]) >= 40:
                             writer.write(json_response(400, "Bad Request", {"error": "房间人数已满"}))
@@ -614,12 +724,15 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         if not nickname:
                             nickname = f"酒友{len(room['players']) + 1}"
                         room["players"][player_id] = {
-                            "name": nickname,
+                            "name": unique_name(room, nickname),
                             "queues": set(),
                             "lastTapAt": 0.0,
+                            "lastSeen": now_ts(),
                         }
-                        if player_id not in room["dice"]["hands"]:
-                            room["dice"]["hands"][player_id] = roll_five_dice()
+                        # 已经有人叫点了就等下一局，不然总数会中途变
+                        d = room["dice"]
+                        if d["phase"] == "playing" and not d["currentBid"]:
+                            d["hands"][player_id] = roll_five_dice()
                     room["updatedAt"] = now_ts()
                     state_snap = room_public_state(room, player_id)
                 await broadcast(room, "room_state", {"room": state_snap})
@@ -639,12 +752,11 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         writer.write(json_response(403, "Forbidden", {"error": "请先加入房间"}))
                         await writer.drain()
                         return
-                    if payload.get("gameType") in ("blindbox", "xiaojie", "dice", "bomb"):
-                        room["gameType"] = payload["gameType"]
-                        if room["gameType"] == "dice" and room["dice"]["phase"] == "idle":
-                            room["dice"] = create_dice_state(room["players"])
+                    want = payload.get("gameType")
+                    if want in GAME_TYPES and want != room["gameType"]:
+                        switch_game(room, want, room["players"][pid]["name"])
                     room["config"] = sanitize_config(payload, room["config"])
-                    if payload.get("returnToLobby", True) and room["gameType"] == "blindbox":
+                    if payload.get("returnToLobby") and room["gameType"] == "blindbox":
                         room["phase"] = "lobby"
                     room["updatedAt"] = now_ts()
                     state_snap = room_public_state(room, pid)
@@ -664,7 +776,6 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     high = clamp_int(payload.get("high"), 10, 1000, 100)
                     prev_r = room["bomb"].get("roundNo", 0)
                     room["bomb"] = create_bomb_state(1, high, prev_r + 1)
-                    room["gameType"] = "bomb"
                     room["updatedAt"] = now_ts()
                     state_snap = room_public_state(room, pid)
                 await broadcast(room, "bomb_update", {"action": "start", "room": state_snap})
@@ -737,10 +848,9 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         return
                     prev_round = room["dice"].get("roundNo", 0)
                     wild_ones = bool(payload.get("wildOnes", True))
-                    room["dice"] = create_dice_state(room["players"])
+                    room["dice"] = create_dice_state(party.live(room, now_ts()))
                     room["dice"]["roundNo"] = prev_round + 1
                     room["dice"]["wildOnes"] = wild_ones
-                    room["gameType"] = "dice"
                     room["updatedAt"] = now_ts()
                     state_snap = room_public_state(room, pid)
                 await broadcast(room, "dice_update", {"action": "start", "room": state_snap})
@@ -760,6 +870,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     d = room["dice"]
                     if d["phase"] != "playing":
                         writer.write(json_response(409, "Conflict", {"error": "本局已开牌，请点「再摇一局」"}))
+                        await writer.drain()
+                        return
+                    if pid not in d["hands"]:
+                        writer.write(json_response(409, "Conflict", {"error": "这局已经开始了，下一局你再上桌"}))
                         await writer.drain()
                         return
                     qty = clamp_int(payload.get("qty"), 1, 200, 0)
@@ -800,6 +914,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     d = room["dice"]
                     if d["phase"] != "playing" or not d["currentBid"]:
                         writer.write(json_response(409, "Conflict", {"error": "还没有人叫点，先喊一个点数吧"}))
+                        await writer.drain()
+                        return
+                    if pid not in d["hands"]:
+                        writer.write(json_response(409, "Conflict", {"error": "这局已经开始了，下一局你再上桌"}))
                         await writer.drain()
                         return
                     cb = d["currentBid"]
@@ -889,7 +1007,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         return
                     xj = room["xj"]
                     if not xj["deck"]:
-                        writer.write(json_response(409, "Conflict", {"error": "52 张牌已抽完，请重新洗牌", "room": room_public_state(room)}))
+                        writer.write(json_response(409, "Conflict", {"error": "52 张牌已抽完，请重新洗牌", "room": room_public_state(room, pid)}))
                         await writer.drain()
                         return
                     card = xj["deck"].pop()
@@ -911,9 +1029,8 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         xj["crazyPlayer"] = player["name"]
                     elif card["rank"] == "8":
                         xj["shields"].append(player["name"])
-                    room["gameType"] = "xiaojie"
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "xj_drawn", {"card": drawn, "room": state_snap})
                 writer.write(json_response(200, "OK", {"card": drawn, "room": state_snap}))
                 await writer.drain()
@@ -929,7 +1046,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         return
                     room["xj"] = create_xj_state()
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
@@ -951,7 +1068,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         return
                     room["xj"]["kingRules"].append({"rule": rule_text, "by": player["name"]})
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
@@ -993,7 +1110,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                             "ts": int(now * 1000) + idx_t,
                         })
                     room["updatedAt"] = now
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
@@ -1018,7 +1135,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     room["updatedAt"] = now_ts()
                     for p in room["players"].values():
                         p["lastTapAt"] = 0.0
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "round_started", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
@@ -1034,7 +1151,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         await writer.drain()
                         return
                     if room["phase"] != "play":
-                        writer.write(json_response(409, "Conflict", {"error": "当前不在点屏阶段", "room": room_public_state(room)}))
+                        writer.write(json_response(409, "Conflict", {"error": "当前不在点屏阶段", "room": room_public_state(room, pid)}))
                         await writer.drain()
                         return
 
@@ -1080,7 +1197,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                         room["history"].append(rec)
                         tap_info["recordId"] = rec["id"]
                     room["updatedAt"] = now
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
 
                 await broadcast(room, "tap_result", {"tap": tap_info, "room": state_snap})
                 writer.write(json_response(200, "OK", {"tap": tap_info, "room": state_snap}))
@@ -1109,7 +1226,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                     found["confirmed"] = not found["confirmed"]
                     found["confirmedBy"] = player["name"] if found["confirmed"] else ""
                     room["updatedAt"] = now_ts()
-                    state_snap = room_public_state(room)
+                    state_snap = room_public_state(room, pid)
                 await broadcast(room, "room_state", {"room": state_snap})
                 writer.write(json_response(200, "OK", {"room": state_snap}))
                 await writer.drain()
@@ -1159,9 +1276,9 @@ async def main():
         except NotImplementedError:
             pass
 
-    async with server:
-        await stop_event.wait()
-
+    # 不用 async with server：它会等所有人断开才退出，房间里有人时就重启不了
+    await stop_event.wait()
+    server.close()
     gc_task.cancel()
 
 

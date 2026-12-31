@@ -260,6 +260,7 @@
     // deg：瓶口朝向，0 = 屏幕上方，顺时针
     s.api = {
       set(d, st) { speed = Math.abs(d - deg); deg = d; spin = st.spin; done = st.done; B.rotation.y = -((deg - 90) * Math.PI) / 180; s.dirty = true; },
+      at: (d, r) => { const a = ((d - 90) * Math.PI) / 180; return toScreen(s, Math.cos(a) * r, 0.9, Math.sin(a) * r); },
       tip: () => { const a = ((deg - 90) * Math.PI) / 180; return toScreen(s, Math.cos(a) * 4.0, 0.9, Math.sin(a) * 4.0); },
     };
     s.tick = (t) => {

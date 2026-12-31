@@ -467,11 +467,12 @@
     s.deg = deg;
     if (api) api.set(deg, s);
   }
-  function spinBottle(done) {
+  // to、turns 可选：指定停在哪个方向、先转几圈（房间里由服务器定）
+  function spinBottle(done, to, turns) {
     const s = st('bottle');
     if (s.spin) return false;
     s.spin = true; s.done = false;
-    const from = s.deg, add = 1440 + Math.random() * 1080, dur = 3600, t0 = performance.now();
+    const from = s.deg, add = to == null ? 1440 + Math.random() * 1080 : turns * 360 + ((((to - from) % 360) + 360) % 360), dur = 3600, t0 = performance.now();
     let prev = from;
     (function step(now) {
       const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3.6), deg = from + add * e;
@@ -490,8 +491,10 @@
   // 场景里的屏幕坐标 → 底图坐标
   function toBox(name, [x, y]) { const s = scenes[name]; return [(x - s.x) / s.scale, (y - s.y) / s.scale]; }
 
+  function fromBox(name, [x, y]) { const s = scenes[name]; return [x * s.scale + s.x, y * s.scale + s.y]; }
+
   window.DrinkStage = {
-    toBox,
+    toBox, fromBox,
     show,
     fit,
     neonRing,

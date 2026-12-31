@@ -30,6 +30,20 @@
     .app.shake { animation: shake .5s cubic-bezier(.36, .07, .19, .97) both; }
     @keyframes shake { 10%, 90% { transform: translate(-3px, 0) } 20%, 80% { transform: translate(6px, -2px) } 30%, 50%, 70% { transform: translate(-9px, 3px) } 40%, 60% { transform: translate(9px, -2px) } }
 
+    /* 房间玩法：座位条和按钮；solo 是单机才用的按钮 */
+    .in-room .solo, body:not(.in-room) .party, body:not(.in-room) .ring-names { display: none !important; }
+    .party { display: flex; flex-direction: column; gap: clamp(8px, 1.300vh, 12px); } .party-btns { display: flex; flex-direction: column; gap: 8px; min-height: var(--bh); justify-content: center; } .party-btns:empty { display: none; }
+    .party-say { text-align: center; font-size: 16px; font-weight: 700; line-height: 1.400; color: #ffe9bd; text-shadow: 0 1px 3px #000; } .party-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .seats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 88px; overflow-y: auto; scrollbar-width: none; } .seats:empty { display: none; }
+    .seat { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 60%; padding: 0 13px; border-radius: 99px; font-size: 15px; font-weight: 700; color: #f6e6c6; border: 1.500px solid rgba(243, 200, 119, .35); background: rgba(10, 8, 14, .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+    .seat b { flex-shrink: 0; font-size: 13px; font-weight: 700; color: #ffcf7a; } .seat img { height: 24px; display: block; } .seat i { font-style: normal; overflow: hidden; text-overflow: ellipsis; } .seat.off { opacity: .45; }
+    .seats.many { gap: 5px; max-height: 164px; } .many .seat { min-height: 36px; padding: 0 10px; gap: 4px; font-size: 14px; } .many .seat i { max-width: 4.600em; }
+    .seat.turn { border-color: #ffd15c; box-shadow: 0 0 14px rgba(255, 190, 70, .65); color: #fff; } .seat.lose { border-color: #ff6a5a; background: rgba(150, 20, 26, .85); color: #fff; } .seat.lose b { color: #ffe3b0; }
+    .seat.can { cursor: pointer; border-color: rgba(255, 220, 140, .85); background: rgba(74, 48, 20, .85); } .seat.sel { border-color: #7dffb8; background: rgba(10, 92, 56, .9); color: #fff; }
+    .btn.picked, .rps-btn.sel { outline: 3px solid #8dffc2; outline-offset: 1px; }
+    .ring-names { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .ring-names span { position: absolute; left: 0; top: 0; max-width: 92px; padding: 4px 10px; border-radius: 99px; font-size: 14px; font-weight: 800; color: #ffeac0; background: rgba(20, 8, 4, .82); border: 1.500px solid rgba(243, 200, 119, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ring-names span.hit { color: #fff; background: #a3161c; border-color: #ffd98a; box-shadow: 0 0 18px rgba(255, 120, 60, .9); }
+    #homeActiveRoomText { text-align: left; font-weight: 700; line-height: 1.350; }
+
     /* 顶栏 */
     .topbar { position: relative; z-index: 6; flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: calc(var(--sat) + 5px) max(var(--pad), var(--sar)) 5px max(var(--pad), var(--sal)); min-height: calc(var(--sat) + 52px); background: linear-gradient(180deg, rgba(8, 6, 8, .94), rgba(14, 9, 9, .86)); border-bottom: 1px solid rgba(236, 184, 98, .5); }
     .is-home .topbar { grid-template-columns: 1fr auto; min-height: calc(var(--sat) + 64px); background: linear-gradient(180deg, #0a1030, #06291f); border-color: rgba(94, 178, 170, .5); }
@@ -261,9 +275,10 @@
       :root { --bh: 44px; } .topbar { min-height: calc(var(--sat) + 44px); padding-top: var(--sat); padding-bottom: 0; } .is-home .topbar { min-height: calc(var(--sat) + 54px); }
       .gv-panel { gap: 7px; padding-top: 4px; padding-bottom: calc(var(--sab) + 9px); } .play-hud { gap: 5px; padding-top: 18px; } .plaque.cut { min-height: 40px; padding: 4px 30px; } .status-banner { margin-bottom: calc(var(--sab) + 20px); font-size: 14px; } .qcard { height: 82px; padding: 8px 14px; } .mini { min-height: 36px; } .step-btn { height: 38px; } .rule-title { font-size: 17px; } .rule-desc { font-size: 14px; margin-top: 0; } .rule-plate { padding: 6px 12px; } .chip { min-height: 38px; } .card { padding: 11px; gap: 8px; } .rps-btn { height: 78px; font-size: 15px; }
     }
-    @media (max-width: 345px) { .c6 { grid-template-columns: repeat(3, 1fr); } .xj-stat-pill { font-size: 12.500px; padding: 0 5px; } .xj-stat-pill img { height: 20px; } .btn { letter-spacing: 0; padding: 4px 5px; } }
+    @media (max-width: 345px) { .in-room #topbarTitle small { display: none; } .c6 { grid-template-columns: repeat(3, 1fr); } .xj-stat-pill { font-size: 12.500px; padding: 0 5px; } .xj-stat-pill img { height: 20px; } .btn { letter-spacing: 0; padding: 4px 5px; } }
     /* 平板竖屏、折叠屏展开 */
     @media (min-width: 700px) and (min-height: 700px) {
+      .seat, .many .seat { font-size: 18px; min-height: 46px; padding: 0 16px; } .seat b { font-size: 16px; } .seats, .seats.many { max-height: 160px; gap: 8px; } .many .seat i { max-width: 8em; } .party-say { font-size: 20px; } .ring-names span { font-size: 20px; max-width: 150px; padding: 6px 14px; }
       .app, .ledger { max-width: 820px; } :root { --bh: 66px; --pad: 28px; } .hall-grid { grid-template-columns: 1fr 1fr; } .hall-card { height: 132px; } .hall-card span { font-size: 30px; } .btn { font-size: 23px; } .gv-panel { width: min(100%, 640px); margin: 0 auto; } .gv-panel::before { left: -50vw; right: -50vw; } .felt.pad .scroll-body, .felt.pad > .btn, .result-actions { width: min(100%, 600px); align-self: center; } .chip { font-size: 18px; min-height: 48px; } .card-hint { font-size: 16px; } .qcard { height: 160px; } .play-hud, .status-banner { width: min(100%, 600px); align-self: center; } .topbar-title { font-size: 26px; } .nav-btn { font-size: 19px; } .drawer-backdrop:not(.full) { align-items: center; } .drawer-panel { border-radius: 26px; } .rule-title { font-size: 25px; } .rule-desc { font-size: 20px; } .rule-meta { font-size: 17px; } .mini { font-size: 18px; min-height: 48px; padding: 0 18px; } .xj-stat-pill { font-size: 19px; min-height: 50px; } .xj-stat-pill img { height: 32px; } .status-banner, .progress-meta { font-size: 20px; } .text-input { font-size: 20px; height: 56px; } .count-pill { font-size: 22px; } .tag { font-size: 17px; } .lit { font-size: 20px; } .rps-btn { font-size: 21px; }
     }
     /* 手机横屏：左边画面，右边操作 */
@@ -338,7 +353,7 @@
     <section class="view felt" id="hallView">
       <div class="scroll-body">
         <div class="active-room-banner hidden" id="homeActiveRoomBanner">
-          <div class="active-room-info" id="homeActiveRoomText">房间 ------ · 剩余 2:00</div>
+          <button class="active-room-info" id="homeActiveRoomText" type="button"></button>
           <button class="copy-link-btn" id="homeBannerCopyBtn" type="button">邀请</button>
           <button class="copy-link-btn" id="homeBannerLeaveBtn" type="button">退房</button>
         </div>
@@ -611,6 +626,7 @@
       <div class="sheet-mask hidden" id="roulettePenaltyOverlay">
         <div class="sheet-title">再翻一张，定喝多少</div>
         <div class="pc penalty is-back" id="roulettePenaltyCard" role="button" tabindex="0"><div class="pc-in"><div class="pc-back"></div><div class="pc-face"><div class="penalty-val" id="roulettePenaltyVal" data-fit="46"></div><div class="penalty-sub" id="roulettePenaltySub"></div></div></div></div>
+        <div class="seats" id="rouletteSeats"></div>
         <div class="btn-row narrow">
           <button class="btn gold hidden" id="rouletteSaveDrinkBtn" type="button">记入记酒本</button>
           <button class="btn dark" id="rouletteCloseOverlayBtn" type="button">再来一局</button>
@@ -705,6 +721,7 @@
         <div class="bottle-prop" id="bottleProp"></div>
         <div class="plaque at bottle-plate" id="bottleTitle" data-fit="54" data-fx-before>甩一下，看瓶口指谁</div>
       </div></div>
+      <div class="ring-names" id="bottleNames"></div>
       <div class="gv-main"><div class="gv-focus tapable" id="bottleTap"></div></div>
       <div class="gv-panel">
         <div class="rule-plate" id="bottlePromptBox"><div class="rule-desc big idle" id="bottleDesc">转到谁，谁选真心话或大冒险</div></div>
@@ -803,7 +820,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/stage.js?v=1231d"></script>
+  <script src="assets/stage.js?v=1231i"></script>
   <script>
     (() => {
       const jsGuard = document.getElementById('jsGuard');
@@ -1712,7 +1729,7 @@
           const leftStr = formatRemainingTime(leftMs);
           homeActiveRoomBanner.classList.remove('hidden');
           homeJoinBar.classList.add('hidden');
-          homeActiveRoomText.textContent = `房间 ${state.roomCode} · ${state.room.onlineCount || 1}人 · 剩 ${leftStr}`;
+          homeActiveRoomText.innerHTML = `房间 ${escapeHtml(state.roomCode)} · ${state.room.onlineCount || 1}人 · 剩 ${leftStr}<br>正在玩「${(GAME_LABELS[state.room.gameType] || [''])[0]}」，点这里回去`;
           ledgerTimerText.textContent = `房间 ${state.roomCode} 记酒本`;
           ledgerTimerRemain.textContent = `剩余 ${leftStr}`;
         } else {
@@ -1738,6 +1755,7 @@
       }
 
       function renderLedgerUI() {
+        if (party.busy) return; // 转盘还没停，先不露底
         updateSessionTimersUI();
         const { isOnline, history, scoreboard, pending } = getCurrentLedgerData();
 
@@ -1799,7 +1817,7 @@
             });
             if (data.room) applyRoomState(data.room, false);
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           const rec = state.localHistory.find((r) => r.id === recId);
@@ -1836,6 +1854,12 @@
         createSummaryHint.textContent = `当前预设：${formatDrink(state)} · ${state.maxClicks} 次`;
       }
 
+      const GAME_LABELS = {
+        blindbox: ['喝不喝盲盒', 'n_blind'], dice: ['大话骰', 'n_dice'], xiaojie: ['小姐牌', 'n_xj'], bomb: ['数字炸弹', 'n_bomb'], roulette: ['指尖轮盘', 'n_finger'],
+        mostlikely: ['谁最有可能'], fivesec: ['五秒定律'], undercover: ['谁是卧底'], croc: ['鳄鱼拔牙'], wheel: ['幸运转盘'], revolver: ['六杯惊魂'],
+        bottle: ['转酒瓶'], never: ['我从来没有'], blackjack: ['21点'], rps: ['猜拳王'],
+      };
+
       const PAGE_TITLES = {
         setup: ['喝不喝盲盒', 'n_blind'], play: ['喝不喝盲盒', 'n_blind'], result: ['喝不喝盲盒', 'n_blind'], online_lobby: ['喝不喝盲盒', 'n_blind'],
         online_room_hall: ['联机房间'], xiaojie: ['小姐牌', 'n_xj'], dice: ['大话骰', 'n_dice'], bomb: ['数字炸弹', 'n_bomb'], roulette: ['指尖轮盘', 'n_finger'],
@@ -1843,8 +1867,11 @@
         bottle: ['转酒瓶'], never: ['我从来没有'], blackjack: ['21点'], rps: ['猜拳王'],
       };
 
+      const inRoom = () => state.mode === 'online' && Boolean(state.roomCode && state.room);
+
       function setView(phase) {
         state.phase = phase;
+        document.body.classList.toggle('in-room', inRoom());
         hallView.classList.toggle('hidden', phase !== 'hall');
         onlineRoomHallView.classList.toggle('hidden', phase !== 'online_room_hall');
         localSetupView.classList.toggle('hidden', phase !== 'setup');
@@ -2202,7 +2229,7 @@
             });
             if (data.room) applyRoomState(data.room, false);
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
           return;
         }
@@ -2246,7 +2273,7 @@
             if (data.room) applyRoomState(data.room, false);
             showToast('全房已重新洗牌（52 张）');
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           state.localXj = createLocalXjState();
@@ -2269,7 +2296,7 @@
             if (data.room) applyRoomState(data.room, false);
             showToast('国王新规矩已同步全房！');
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           state.localXj.kingRules.push({ rule: clean, by: '国王' });
@@ -2299,7 +2326,7 @@
               ? `已记账：${targetName} + 小姐 ${xj.missPlayer} 陪喝！`
               : `已记账：${targetName} 罚喝！`);
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           const targets = [targetName];
@@ -2399,7 +2426,7 @@
         if (window.Table3D || tableLoading) return tableLoading || Promise.resolve();
         tableLoading = Promise.resolve(loadDice3D()).then(() => {
           if (!window.Drink3D) throw new Error('no 3d');
-          return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/table3d.js?v=1231f'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+          return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/table3d.js?v=1231i'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         }).catch(() => { tableLoading = null; });
         return tableLoading;
       }
@@ -2476,12 +2503,15 @@
         const hand = isOnline ? (d.myHand || []) : state.localDiceHand;
         const wildOnes = isOnline ? d.wildOnes : true;
 
+        const watching = isOnline && !hand.length;
+        if (watching) state.diceCovered = true;
+
         diceWildPill.textContent = wildOnes ? '1 点万能' : '斋局，1 不万能';
         diceWildPill.classList.toggle('strict', !wildOnes);
         diceTotalHint.textContent = isOnline ? `${d.playerCount} 人 · 共 ${d.totalDice} 颗` : '只给自己看';
         diceCupLabel.textContent = isOnline ? '我的私密骰盅（仅自己可见）' : '我的 5 颗骰子（点盖住防偷看）';
         diceToggleCoverBtn.textContent = state.diceCovered ? '掀开看' : '盖住';
-        diceToggleCoverBtn.disabled = state.diceRolling;
+        diceToggleCoverBtn.disabled = state.diceRolling || watching;
         diceLocalRollBtn.disabled = state.diceRolling;
         diceLocalRollBtn.textContent = state.diceRolling ? '摇着呢…' : '摇骰子';
         if (!isOnline) diceTotalHint.textContent = state.diceRolling ? '正在摇' : state.diceCovered ? '点盅看，按住摇' : '只给自己看';
@@ -2543,7 +2573,9 @@
           });
           diceSubmitBidBtn.textContent = `喊：${state.bidQty}个${state.bidFace}`;
           const isMyOwnBid = Boolean(cb && cb.playerId === state.playerId);
-          diceOpenBtn.disabled = !cb || isMyOwnBid;
+          diceOpenBtn.disabled = !cb || isMyOwnBid || watching;
+          diceSubmitBidBtn.disabled = watching;
+          if (watching) diceFilterHint.textContent = '这局已经开始了，下一局你再上桌';
           diceOpenBtn.textContent = isMyOwnBid ? '等对方' : '开！';
         } else {
           const rev = d.reveal;
@@ -2618,7 +2650,7 @@
             bombGuessInput.value = '';
             if (data.room) applyRoomState(data.room, false);
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
           return;
         }
@@ -2681,7 +2713,7 @@
             if (data.room) applyRoomState(data.room, false);
             showToast(`全房重新埋雷（1～${maxHigh}）`);
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           state.localBomb = createLocalBombState(maxHigh);
@@ -2765,6 +2797,9 @@
         roulette.penaltyFlipped = false;
         roulette.chosenPenalty = null;
         roulettePenaltyOverlay.classList.add('hidden');
+        roulettePenaltyOverlay.querySelector('.sheet-title').textContent = '再翻一张，定喝多少';
+        rouletteCloseOverlayBtn.classList.remove('hidden');
+        $('rouletteSeats').innerHTML = $('rouletteSeats').dataset.h = '';
         roulettePenaltyCard.classList.add('is-back');
         roulettePenaltyVal.textContent = '';
         roulettePenaltySub.textContent = '';
@@ -2858,8 +2893,8 @@
       }
 
       // 按人数排手指位：试每种列数，取格子最大的那种，不满的一排居中
-      function rouletteGrid() {
-        const api = table('roul'), a = roulettePad.getBoundingClientRect(), n = roulette.count;
+      function rouletteGrid(n = roulette.count) {
+        const api = table('roul'), a = roulettePad.getBoundingClientRect();
         let w, h, at;
         if (api && api.ready()) {
           const b = document.querySelector('.scene[data-scene="roul"]').getBoundingClientRect();
@@ -2885,6 +2920,7 @@
         if (!rect.width) return;
         rCtx.clearRect(0, 0, rect.width, rect.height);
         const now = performance.now();
+        if (inRoom()) { if (state.room.party && state.room.party.game === 'roulette') drawRoomRoulette(now); return; }
         const { spots, base, flat } = rouletteGrid();
         if (roulette.winnerId === null && roulette.marqueeActiveId === null && roulette.touches.size < roulette.count) {
           // 还空着的手指位；已经按下的手指各占离它最近的一个
@@ -2922,6 +2958,7 @@
       }
 
       roulettePenaltyCard.addEventListener('click', () => {
+        if (inRoom()) { unlockAudioGesture(); if (state.room.party.phase === 'spin') partyAct('flip'); return; }
         if (roulette.penaltyFlipped) return;
         unlockAudioGesture();
         roulette.penaltyFlipped = true;
@@ -2936,7 +2973,7 @@
         launchSparks();
       });
 
-      rouletteCloseOverlayBtn.addEventListener('click', resetRoulette);
+      rouletteCloseOverlayBtn.addEventListener('click', () => (inRoom() ? partyAct('new') : resetRoulette()));
       rouletteSaveDrinkBtn.addEventListener('click', async () => {
         if (await quickLogDrink('中奖者', '指尖轮盘', roulette.chosenPenalty)) resetRoulette();
       });
@@ -2991,12 +3028,15 @@
 
       function nextMostLikely() {
         unlockAudioGesture();
-        replay($('crownProp'), 'hop');
-        const actx = ensureAudio();
-        if (actx) { cupThud(actx, actx.currentTime + 0.58, 0.6); glassTing(actx, actx.currentTime + 0.58, 0.14, 980); }
+        crownFx();
         const list = ML_BANK[mlCat] || ML_BANK.fun;
         popText(mlCard, mlQuestion, list[mlIdx % list.length]);
         mlIdx += 1;
+      }
+      function crownFx() {
+        replay($('crownProp'), 'hop');
+        const actx = ensureAudio();
+        if (actx) { cupThud(actx, actx.currentTime + 0.58, 0.6); glassTing(actx, actx.currentTime + 0.58, 0.14, 980); }
         Stage.burst('most', 450, 290, 60, { dir: -Math.PI / 2, spread: 0.8, speed: 1200, color: '#ffa03a', size: 7 });
       }
 
@@ -3004,6 +3044,7 @@
         const btn = e.target.closest('.chip');
         if (!btn) return;
         mlCat = btn.dataset.cat || 'fun';
+        if (inRoom()) { partyAct('ask', { cat: mlCat }); return; }
         mlCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === mlCat));
         nextMostLikely();
       });
@@ -3044,7 +3085,14 @@
         resetFiveSec();
         popText(fsCard, fsQuestion, FS_BANK[Math.floor(Math.random() * FS_BANK.length)]);
         playTickSound();
-        const endAt = Date.now() + 5000;
+        runFive(Date.now() + 5000, false);
+      });
+      // 倒数到 endAt；ready 表示题还没出，先停在 5.0
+      function runFive(endAt, ready) {
+        stopFiveSecTimer();
+        if (ready) { resetFiveSec(); return; }
+        if (endAt <= Date.now()) { fsTimerRing.textContent = '时间到'; return; }
+        fsTimerRing.classList.remove('urgent');
         let lastWhole = 5;
         Stage.set('five', { run: true });
         fsTimer = setInterval(() => {
@@ -3066,7 +3114,7 @@
             vibrate([120, 60, 220]);
           }
         }, 33);
-      });
+      }
 
       fsLogBtn.addEventListener('click', () => {
         stopFiveSecTimer();
@@ -3130,6 +3178,7 @@
       }
 
       function stepUndercover() {
+        if (inRoom()) { unlockAudioGesture(); if (state.room.party.phase === 'talk' && state.room.party.myWord) PARTY.undercover.btn('look'); return; }
         if (uc.done || uc.revealed) return;
         unlockAudioGesture();
         playCardFlipSound();
@@ -3145,7 +3194,7 @@
       }
 
       ucCard.addEventListener('click', stepUndercover);
-      ucCountPill.addEventListener('click', () => ucCountChips.classList.toggle('hidden'));
+      ucCountPill.addEventListener('click', () => !inRoom() && ucCountChips.classList.toggle('hidden'));
       ucCountChips.addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
         if (!btn) return;
@@ -3243,14 +3292,24 @@
         }
         if (crocState.pressed.has(idx)) return;
         unlockAudioGesture();
+        if (inRoom()) {
+          const p = state.room.party;
+          if (p.turn !== me() && isHere(p.turn)) showToast(`还没轮到你，现在是 ${p.turnName}`);
+          else partyAct('press', { i: idx });
+          return;
+        }
         crocState.pressed.add(idx);
+        crocState.bitten = idx === crocState.trap;
+        crocFx(idx, crocState.bitten);
+        crocStatusPill.textContent = crocState.bitten ? '咬住了，喝!' : '安全，下一位';
+        renderCrocTeeth();
+      });
+      function crocFx(idx, hit) {
         const [x, y] = TEETH[idx];
-        if (idx === crocState.trap) {
-          crocState.bitten = true;
+        if (hit) {
           crocMouth.classList.add('bitten');
           Stage.set('croc', { bite: true, biteT: 0 });
           Stage.burst('croc', x, y, 60, { speed: 1200, color: '#ff5a2a' });
-          crocStatusPill.textContent = '咬住了，喝!';
           playBoomSound();
           vibrate([140, 60, 240]);
           shakeApp();
@@ -3258,10 +3317,8 @@
           playSafeSound();
           vibrate(18);
           Stage.burst('croc', x, y, 12, { speed: 420, color: '#ffe2a0', size: 3 });
-          crocStatusPill.textContent = '安全，下一位';
         }
-        renderCrocTeeth();
-      });
+      }
       $('crocResetBtn').addEventListener('click', () => { unlockAudioGesture(); playResetSound('desk'); resetCroc(); });
       $('crocLogBtn').addEventListener('click', () => quickLogDrink('被咬的人', '鳄鱼拔牙'));
 
@@ -3288,21 +3345,32 @@
         wheelDisc.style.transform = `rotate(${wheelState.angle}rad)`;
       }
 
-      $('wheelSpinBtn').addEventListener('click', () => {
-        if (wheelState.spinning) return;
-        unlockAudioGesture();
+      function markWheel(seg) {
+        wheelResultText.textContent = `${WHEEL_ITEMS[seg].text}!`;
+        $('wheelWin').style.setProperty('--rot', `${seg * 45 + 22.5}deg`);
+        $('wheelWin').classList.add('on');
+        $('wheelLabels').querySelectorAll('span').forEach((el, i) => el.classList.toggle('win', i === seg));
+      }
+      $('wheelSpinBtn').addEventListener('click', () => { unlockAudioGesture(); spinWheel(); });
+      // to 不传就自己随机转；房间里传服务器定好的那一格
+      let wheelRun = 0;
+      function spinWheel(to, done) {
+        if (wheelState.spinning && !to) return;
+        const run = ++wheelRun;
         wheelState.spinning = true;
         Stage.set('wheel', { spin: true });
         $('wheelWin').classList.remove('on');
         $('wheelLabels').querySelectorAll('.win').forEach((el) => el.classList.remove('win'));
         wheelResultText.textContent = '转起来了';
         const startAngle = wheelState.angle;
-        const delta = Math.PI * 2 * (5 + Math.random() * 4) + Math.random() * Math.PI * 2;
+        const TAU = Math.PI * 2;
+        const delta = to ? to.turns * TAU + ((((-(to.seg + to.off) * TAU / 8 - startAngle) % TAU) + TAU) % TAU) : TAU * (5 + Math.random() * 4) + Math.random() * TAU;
         const dur = 3800;
         const t0 = performance.now();
         const step = (Math.PI * 2) / WHEEL_ITEMS.length;
         let lastSeg = -1;
         const anim = (now) => {
+          if (run !== wheelRun) return;
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           wheelState.angle = startAngle + delta * (1 - Math.pow(1 - p, 3.4));
           drawWheel();
@@ -3317,16 +3385,14 @@
           Stage.set('wheel', { spin: false });
           const win = WHEEL_ITEMS[seg];
           wheelState.last = win;
-          wheelResultText.textContent = `${win.text}!`;
-          $('wheelWin').style.setProperty('--rot', `${seg * 45 + 22.5}deg`);
-          $('wheelWin').classList.add('on');
-          $('wheelLabels').children[seg].classList.add('win');
+          markWheel(seg);
           Stage.burst('wheel', 424, 200, 80, { speed: 1200, color: '#ffc14a' });
           if (win.pay === null) playSafeSound();
           else { playBoomSound(); vibrate([90, 40, 160]); }
+          if (done) done();
         };
         requestAnimationFrame(anim);
-      });
+      }
       $('wheelLogBtn').addEventListener('click', () => {
         const w = wheelState.last;
         if (wheelState.spinning) return;
@@ -3385,6 +3451,9 @@
         if (revState.busy) return;
         unlockAudioGesture();
         if (revState.dead) { playResetSound('cups'); reloadRevolver(revState.bullets); return; }
+        spinCups();
+      });
+      function spinCups(done) {
         revState.busy = true;
         const token = revState.token;
         const left = revState.order.slice(revState.idx);
@@ -3433,13 +3502,15 @@
             revStatusTitle.textContent = '这杯没事，下一位';
           }
           renderCups();
+          if (done) setTimeout(done, revState.dead ? 0 : 700);
         }
-      });
+      }
       $('revReloadBtn').addEventListener('click', () => { unlockAudioGesture(); playResetSound('cups'); reloadRevolver(revState.bullets); });
       revLogBtn.addEventListener('click', () => quickLogDrink('中招的人', '六杯惊魂'));
       revBulletChips.addEventListener('click', (e) => {
         const b = e.target.closest('.chip');
-        if (b) reloadRevolver(Number(b.dataset.bullets));
+        if (b && inRoom()) partyAct('new', { bullets: Number(b.dataset.bullets) });
+        else if (b) reloadRevolver(Number(b.dataset.bullets));
       });
 
       // ================= 转酒瓶 =================
@@ -3474,16 +3545,22 @@
         Stage.setBottle(Stage.get('bottle').deg);
       }
 
+      function turnBottle(done, deg, turns) {
+        const ok = Stage.spinBottle(done, deg, turns);
+        if (!ok) return false;
+        playSpinSound(3.6, 3.6, ok / 360, true);
+        vibrate(25);
+        return true;
+      }
       function spinBottle() {
         unlockAudioGesture();
-        const ok = Stage.spinBottle(() => {
+        if (inRoom()) { if (state.room.party.phase !== 'spun') partyAct('spin'); return; }
+        const ok = turnBottle(() => {
           playSafeSound();
           vibrate([40, 30, 90]);
           bottleTitle.textContent = '瓶口指到你了!';
         });
         if (!ok) return;
-        playSpinSound(3.6, 3.6, ok / 360, true);
-        vibrate(25);
         bottleIdle();
         bottleTitle.textContent = '转起来了…';
       }
@@ -3535,6 +3612,9 @@
         const list = NV_BANK[nvCat] || NV_BANK.party;
         popText(nvCard, nvQuestion, list[nvIdx % list.length]);
         nvIdx += 1;
+        clinkFx();
+      }
+      function clinkFx() {
         replay($('neverBox'), 'clink');
         playClinkSound(0.45);
         vibrate([1, 450, 45]);
@@ -3544,6 +3624,7 @@
       nvCatChips.addEventListener('click', (e) => {
         const b = e.target.closest('.chip');
         if (!b) return;
+        if (inRoom()) { nvCat = b.dataset.cat; partyAct('ask', { cat: nvCat }); return; }
         nvCat = b.dataset.cat;
         nvCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === nvCat));
         nextNever();
@@ -3581,25 +3662,23 @@
 
       // 桌上先扣着两张，要牌就翻；翻完了再发新的
       const bjBack = '<div class="pc-in"><div class="pc-back"></div><div class="pc-face"></div></div>';
+      function clearBjHand() {
+        bjHand.innerHTML = `<div class="pc is-back new">${bjBack}</div><div class="pc is-back new late">${bjBack}</div>`;
+        layoutBjHand();
+      }
       function resetBlackjack() {
         const prev = bjState.stopped;
         if (bjState.deck.length < 12) bjState.deck = createLocalDeck();
         bjState.hand = [];
         bjState.bust = false;
         bjState.stopped = 0;
-        bjHand.innerHTML = `<div class="pc is-back new">${bjBack}</div><div class="pc is-back new late">${bjBack}</div>`;
-        layoutBjHand();
+        clearBjHand();
         bjScorePill.textContent = '先要牌';
         bjHitBtn.textContent = '要一张牌';
         bjMsg.textContent = prev ? `上家停在 ${prev} 点，看你能不能超过` : '尽量凑近 21 点，超过就爆牌罚喝';
       }
 
-      bjHitBtn.addEventListener('click', () => {
-        unlockAudioGesture();
-        if (bjState.bust || bjState.stopped) { playResetSound('cards'); resetBlackjack(); return; }
-        if (bjState.deck.length === 0) bjState.deck = createLocalDeck();
-        const c = bjState.deck.pop();
-        bjState.hand.push(c);
+      function addBjCard(c) {
         const face = cardFaceHtml(c.rank, c.suit);
         const down = bjHand.querySelector('.is-back');
         if (down) {
@@ -3612,6 +3691,14 @@
           bjHand.appendChild(el);
         }
         layoutBjHand();
+      }
+      bjHitBtn.addEventListener('click', () => {
+        unlockAudioGesture();
+        if (bjState.bust || bjState.stopped) { playResetSound('cards'); resetBlackjack(); return; }
+        if (bjState.deck.length === 0) bjState.deck = createLocalDeck();
+        const c = bjState.deck.pop();
+        bjState.hand.push(c);
+        addBjCard(c);
         const score = calcBjScore(bjState.hand);
         bjScorePill.textContent = `${score}点`;
         if (score > 21) {
@@ -3659,6 +3746,8 @@
         rpsState.p1 = null;
         rpsState.p2 = null;
         [[rpsLeft, 'l'], [rpsRight, 'r']].forEach(([el, side]) => { el.className = `rps-hand ${side}`; el.dataset.k = 'rock'; });
+        $('rpsChoices').classList.remove('hidden');
+        $('rpsChoices').querySelectorAll('.sel').forEach((el) => el.classList.remove('sel'));
         Stage.set('rps', { duel: false });
         rpsStepTag.textContent = '一号选';
         rpsArenaMsg.textContent = '一号先偷偷选，再传给二号';
@@ -3669,6 +3758,7 @@
         if (!b || rpsState.busy) return;
         unlockAudioGesture();
         const choice = b.dataset.rps;
+        if (inRoom()) { playTickSound(); vibrate(18); partyAct('vote', { k: choice }); return; }
         if (rpsState.p2) resetRps();
         if (!rpsState.p1) {
           rpsState.p1 = choice;
@@ -3679,6 +3769,10 @@
           return;
         }
         rpsState.p2 = choice;
+        rpsShake();
+        rpsState.busy = setTimeout(revealRps, 980);
+      });
+      function rpsShake() {
         // 两只拳头一起晃三下，再亮出各自选的
         rpsStepTag.textContent = '预备…';
         rpsArenaMsg.textContent = '石头，剪刀，布！';
@@ -3687,8 +3781,7 @@
         const actx = ensureAudio();
         if (actx) for (let i = 1; i <= 3; i++) cupThud(actx, actx.currentTime + i * 0.32 - 0.03, 0.5);
         vibrate([1, 290, 25, 295, 25, 295, 25]);
-        rpsState.busy = setTimeout(revealRps, 980);
-      });
+      }
 
       function revealRps() {
         rpsState.busy = 0;
@@ -3721,6 +3814,7 @@
       roulettePad.addEventListener('touchstart', (e) => {
         if (e.cancelable) e.preventDefault();
         unlockAudioGesture();
+        if (inRoom()) { holdFinger(true); return; }
         if (roulette.winnerId !== null) return;
         const rect = roulettePad.getBoundingClientRect();
         let added = false;
@@ -3746,6 +3840,7 @@
       }, { passive: false });
 
       function removeRouletteTouches(e) {
+        if (inRoom()) { if (!e.touches.length) holdFinger(false); return; }
         if (roulette.winnerId !== null) return;
         let gone = false;
         for (const ch of e.changedTouches) if (roulette.touches.delete(ch.identifier)) gone = true;
@@ -3756,10 +3851,546 @@
       roulettePad.addEventListener('touchcancel', (e) => {
         const had = roulette.touches.size;
         removeRouletteTouches(e);
+        if (inRoom()) return;
         if (roulette.winnerId !== null || had < 2 || roulette.touches.size) return;
         const ios = /iPhone|iPod/.test(navigator.userAgent);
         setRouletteSign('被手机打断了', ios && had >= 5 ? '苹果手机只认 5 根手指，人多用平板' : ios ? '手指别滑动，按住不动再试一次' : '先关掉手机的三指截屏再试');
       });
+
+      // ================= 房间里的 11 款 =================
+      // 结果全由服务器定，这里只负责把 state.room.party 画出来；有新动作（ev）时才播动画和声音。
+      const PARTY_SEATS = {}; // 玩法 → 座位条
+      const party = { key: '', seq: 0, busy: false, token: 0, timer: 0, pending: '', holdWant: false, holdSending: false, goTimer: 0, marquee: null, ucShow: false, ucSure: false, bjId: '', bjN: 0, drawnRps: '' };
+      const me = () => state.playerId;
+      const roomPlayer = (pid) => ((state.room && state.room.players) || []).find((q) => q.id === pid);
+      const nameOf = (pid) => (roomPlayer(pid) || { name: '已退房的人' }).name;
+      const callName = (pid) => (pid === me() ? '你' : nameOf(pid));
+      const isHere = (pid) => Boolean((roomPlayer(pid) || {}).online);
+      const drinkNow = () => formatDrink(state.room.config);
+      const onlineList = () => state.room.players.filter((q) => q.online || q.id === me());
+      const btn = (act, text, cls = 'gold', off = false) => `<button class="btn ${cls}" data-act="${act}" type="button"${off ? ' disabled' : ''}>${escapeHtml(text)}</button>`;
+      const say = (text) => `<div class="party-say">${escapeHtml(text)}</div>`;
+      const waiting = (p) => { const left = onlineList().filter((q) => !p.voted.includes(q.id)).length; return left ? `还差 ${left} 人` : '马上揭晓'; };
+
+      // 每款面板里放一条座位、一格按钮；原来单机用的按钮标成 solo，进房间就藏起来
+      [['croc', 'crocView', '#crocResetBtn'], ['wheel', 'wheelView', '#wheelSpinBtn'], ['revolver', 'revolverView', '#revFireBtn,#revReloadBtn'],
+        ['bottle', 'bottleView', '#bottleTruthBtn,#bottleSpinBtn'], ['roulette', 'rouletteView', '#roulMinusBtn,#rouletteResetBtn'], ['undercover', 'undercoverView', '#ucActionBtn,#ucRevealBtn'],
+        ['mostlikely', 'mostLikelyView', '#mlNextBtn'], ['never', 'neverView', '#nvNextBtn'], ['fivesec', 'fiveSecView', '#fsStartBtn'],
+        ['blackjack', 'blackjackView', '#bjHitBtn'], ['rps', 'rpsView', '#rpsResetBtn']].forEach(([g, view, solo]) => {
+        const panel = $(view).querySelector('.gv-panel');
+        panel.querySelectorAll(solo).forEach((el) => (el.closest('.btn-row, .roul-set') || el).classList.add('solo'));
+        const box = document.createElement('div');
+        box.className = 'party';
+        box.innerHTML = '<div class="seats"></div><div class="party-btns"></div>';
+        panel.appendChild(box);
+        PARTY_SEATS[g] = box;
+        box.addEventListener('click', (e) => {
+          const seat = e.target.closest('[data-seat]'), b = e.target.closest('[data-act]');
+          if ((!seat && !b) || !inRoom()) return;
+          unlockAudioGesture();
+          const G = PARTY[g];
+          if (b) (G.btn || partyAct)(b.dataset.act);
+          else if (seat.classList.contains('can')) { playTickSound(); vibrate(12); G.seat(seat.dataset.seat); }
+        });
+      });
+      $('rouletteSeats').addEventListener('click', (e) => { const s = e.target.closest('.can'); if (s) partyAct('pick', { target: s.dataset.seat }); });
+
+      // info(玩家) → { tag 小字, cls 样式, can 能不能点 }；返回 null 就不显示这个人
+      function seatHtml(info) {
+        return state.room.players.map((q) => {
+          const s = info(q.id, q);
+          if (!s) return '';
+          if (state.room.players.length > 6 && s.tag) s.tag = { 已投: '✓', 已选: '✓', 已出: '✓', 已判: '✓', 没玩: '', 没出: '' }[s.tag] ?? s.tag;
+          return `<button type="button" class="seat ${q.online ? '' : 'off'} ${s.cls || ''} ${s.can ? 'can' : ''}" data-seat="${q.id}"><i>${escapeHtml(q.id === me() ? '我' : q.name)}</i>${s.tag ? `<b>${s.html ? s.tag : escapeHtml(s.tag)}</b>` : ''}</button>`;
+        }).join('');
+      }
+      function putHtml(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
+      function panel(g, info, buttons) {
+        const row = PARTY_SEATS[g].firstChild;
+        row.classList.toggle('many', state.room.players.length > 6);
+        putHtml(row, info ? seatHtml(info) : '');
+        // 人多排不下时，把轮到的、要喝的人滚到看得见的地方
+        const hot = row.scrollHeight > row.clientHeight + 2 && row.querySelector('.turn, .lose');
+        if (hot) row.scrollTop = hot.offsetTop - row.offsetTop - 4;
+        putHtml(PARTY_SEATS[g].lastChild, buttons || '');
+      }
+
+      async function partyAct(action, extra) {
+        if (!inRoom() || !state.room.party) return false;
+        const quiet = action === 'go' || action === 'hold';
+        if (!quiet && party.pending === action) return false; // 连点只算一次
+        if (!quiet) party.pending = action;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/party`, { playerId: state.playerId, game: state.room.party.game, action, ...extra });
+          if (data.room) applyRoomState(data.room, false);
+          return true;
+        } catch (err) {
+          if (!quiet) roomError(err);
+          return false;
+        } finally {
+          if (!quiet) party.pending = '';
+        }
+      }
+
+      // 有倒计时的画面，到点自己再画一次
+      function redrawIn(ms) {
+        clearTimeout(party.timer);
+        party.timer = setTimeout(() => { if (inRoom() && state.room.party && state.phase === state.room.party.game) drawParty(null); }, Math.max(60, ms));
+      }
+
+      function renderParty(room) {
+        const p = room.party, key = `${room.code}:${room.gameSeq}`;
+        const enter = state.phase !== p.game || party.key !== key;
+        const ev = !enter && p.seq !== party.seq ? p.ev : null;
+        const same = !enter && p.seq === party.seq;
+        party.key = key;
+        party.seq = p.seq;
+        if (enter) {
+          party.token += 1;
+          party.busy = false;
+          party.marquee = null;
+          party.bjId = '';
+          party.drawnRps = '';
+          party.ucSure = false;
+          requestWakeLock();
+        }
+        if (state.phase !== p.game) setView(p.game);
+        if (same && party.busy) return;
+        drawParty(ev, enter);
+      }
+      // 动画没停之前不提前露底：座位、账本都等停下来再更新
+      function drawParty(ev, enter) {
+        const p = state.room.party;
+        clearTimeout(party.timer);
+        PARTY[p.game].draw(p, ev, enter);
+        renderLedgerUI();
+      }
+      function partyHold(p) {
+        party.busy = true;
+        const token = ++party.token;
+        return () => {
+          if (token !== party.token) return;
+          party.busy = false;
+          if (inRoom() && state.room.party && state.phase === state.room.party.game) drawParty(null);
+        };
+      }
+      // 服务器给的都是“还剩多少毫秒”，从收到那一刻起算，手机时间不准也没关系
+      const since = () => Date.now() - state.room.gotAt;
+      const skipBtn = (p) => {
+        const left = (p.skipIn || 0) - since();
+        if (left > 0 && isHere(p.turn)) { redrawIn(left + 50); return say(`等 ${nameOf(p.turn)} 动手`); }
+        return btn('skip', `${nameOf(p.turn)} 没反应，跳过`, 'dark');
+      };
+      const pickSay = (p, me1) => (p.pick.by === me() ? me1 : isHere(p.pick.by) ? `等 ${p.pick.byName} 点人` : `${p.pick.byName} 不在，谁来点都行`);
+      const canPick = (p) => Boolean(p.pick && (p.pick.by === me() || !isHere(p.pick.by)));
+      const pickText = (p) => (p.pick.kind === 'mate' ? '点一下坐你左边的人，TA 陪喝' : '点一个人，让 TA 喝');
+      const endFx = () => { playBoomSound(); vibrate([90, 40, 180]); };
+
+      const PARTY = {
+        croc: {
+          draw(p, ev) {
+            crocState.pressed = new Set(p.pressed);
+            crocState.bitten = p.bitten >= 0;
+            crocState.trap = p.bitten;
+            if (ev && ev.act === 'press') crocFx(ev.i, ev.hit);
+            else {
+              crocMouth.classList.toggle('bitten', crocState.bitten);
+              Stage.set('croc', { bite: crocState.bitten });
+              if (ev && ev.act === 'new') playResetSound('desk');
+            }
+            renderCrocTeeth();
+            const mine = p.turn === me(), done = p.phase === 'done';
+            crocStatusPill.textContent = done ? `${callName(p.loser)}被咬了，喝!` : mine ? '轮到你，按一颗' : `轮到 ${p.turnName}`;
+            panel('croc', (id) => (done ? { cls: id === p.loser ? 'lose' : '', tag: id === p.loser ? drinkNow() : '' } : { cls: id === p.turn ? 'turn' : '' }),
+              done ? btn('new', '重来一局') : mine ? say('轮到你了，挑一颗牙按下去') : skipBtn(p));
+          },
+        },
+
+        revolver: {
+          draw(p, ev) {
+            const set = (gone, dead) => {
+              revState.bullets = p.bullets;
+              revState.order = [...p.gone, ...[0, 1, 2, 3, 4, 5].filter((i) => !p.gone.includes(i))];
+              revState.idx = gone;
+              revState.dead = dead;
+              revState.chambers = [0, 0, 0, 0, 0, 0];
+            };
+            revBulletChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', Number(c.dataset.bullets) === p.bullets));
+            if (ev && ev.act === 'fire') {
+              set(p.gone.length - 1, false);
+              revState.chambers[revState.idx] = ev.hit ? 1 : 0;
+              revState.token += 1;
+              renderCups();
+              const done = partyHold(p);
+              spinCups(done);
+              panel('revolver', (id) => ({ cls: id === ev.by ? 'turn' : '' }), say(`${callName(ev.by)}在转，停在箭头前的就喝它`));
+              return;
+            }
+            if (party.busy) return;
+            const dead = p.phase === 'done';
+            set(dead ? p.gone.length - 1 : p.gone.length, dead);
+            revState.busy = false;
+            revState.token += 1;
+            Stage.set('cups', { hi: -1, hit: dead ? p.gone[p.gone.length - 1] : -1, spin: false });
+            if (table('cups')) table('cups').cancel();
+            renderCups();
+            if (ev && ev.act === 'new') playResetSound('cups');
+            const mine = p.turn === me();
+            revStatusTitle.textContent = dead ? `${callName(p.loser)}中招了，干杯!` : mine ? '轮到你转' : `轮到 ${p.turnName}`;
+            panel('revolver', (id) => (dead ? { cls: id === p.loser ? 'lose' : '', tag: id === p.loser ? drinkNow() : '' } : { cls: id === p.turn ? 'turn' : '' }),
+              dead ? btn('new', '再来一局', 'hot') : mine ? btn('fire', '转动转台', 'hot') : skipBtn(p));
+          },
+        },
+
+        wheel: {
+          draw(p, ev) {
+            if (ev && ev.act === 'spin') {
+              const done = partyHold(p);
+              panel('wheel', (id) => ({ cls: id === ev.by ? 'turn' : '' }), say(`${callName(ev.by)}转起来了`));
+              spinWheel({ seg: ev.seg, off: ev.off, turns: ev.turns }, done);
+              return;
+            }
+            if (party.busy) return;
+            const it = WHEEL_ITEMS[p.seg];
+            if (!it) {
+              wheelResultText.textContent = '转一把';
+              $('wheelWin').classList.remove('on');
+              $('wheelLabels').querySelectorAll('.win').forEach((el) => el.classList.remove('win'));
+            } else if (!wheelState.spinning) {
+              const want = -(p.seg + 0.5) * Math.PI / 4;
+              const norm = (((-wheelState.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+              if (Math.floor(norm / (Math.PI / 4)) % 8 !== p.seg) { wheelState.angle = want; drawWheel(); }
+              markWheel(p.seg);
+            }
+            const line = it ? `${callName(p.by)}转到「${it.text}」` : '谁都能转，转到什么算什么';
+            const pick = canPick(p);
+            panel('wheel', (id) => ({ can: pick && id !== (p.pick.by) , cls: p.pick && id === p.pick.by ? 'turn' : p.ev.act === 'pick' && id === p.ev.target ? 'lose' : it && !p.pick && p.ev.act !== 'pick' && it.pay && (id === p.by || it.text === '全场干杯') ? 'lose' : '', tag: p.ev.act === 'pick' && id === p.ev.target ? p.ev.drink : '' }),
+              p.pick ? say(`${line}，${pickSay(p, pickText(p))}`) + (isHere(p.pick.by) ? '' : btn('spin', '旋转转盘', 'sun')) : say(p.ev.act === 'pick' ? `${callName(p.ev.by)}点了 ${callName(p.ev.target)}，喝 ${p.ev.drink}` : line) + btn('spin', '旋转转盘', 'sun'));
+          },
+          seat(id) { partyAct('pick', { target: id }); },
+        },
+
+        bottle: {
+          draw(p, ev) {
+            const ring = p.phase === 'ready' ? onlineList().map((q) => q.id) : p.ring;
+            const old = $('bottleNames');
+            putHtml(old, ring.map((id, i) => `<span data-deg="${(i * 360) / ring.length}" class="${!party.busy && !(ev && ev.act === 'spin') && p.target === id ? 'hit' : ''}">${escapeHtml(id === me() ? '我' : nameOf(id))}</span>`).join(''));
+            placeBottleNames();
+            if (ev && ev.act === 'spin') {
+              const done = partyHold(p);
+              bottleTitle.textContent = '转起来了…';
+              bottleIdle();
+              panel('bottle', null, say(`${callName(ev.by)}甩了一下酒瓶`));
+              if (!turnBottle(() => { playSafeSound(); vibrate([40, 30, 90]); done(); }, ev.deg, ev.turns)) done();
+              return;
+            }
+            if (party.busy) return;
+            if (p.target && !Stage.get('bottle').spin) Stage.setBottle(p.deg);
+            const mine = p.target === me() || !isHere(p.target), who = callName(p.target);
+            if (p.phase === 'ready') { bottleTitle.textContent = '甩一下，看瓶口指谁'; bottleIdle(); }
+            else bottleTitle.textContent = p.phase === 'done' ? `${who}认怂，喝!` : p.phase === 'card' ? `${who}：${p.card === 'dare' ? '大冒险' : '真心话'}` : `瓶口指到${p.target === me() ? '你' : ` ${nameOf(p.target)}`}!`;
+            if (p.phase === 'card') {
+              const list = p.card === 'dare' ? DARES : TRUTHS, text = list[p.r % list.length];
+              bottleDesc.classList.remove('idle');
+              if (ev && ev.act === 'card') popText(bottlePromptBox, bottleDesc, text); else bottleDesc.textContent = text;
+            } else if (p.phase === 'spun') { bottleDesc.classList.remove('idle'); bottleDesc.textContent = p.target === me() ? '选真心话还是大冒险？' : `等 ${nameOf(p.target)} 选真心话或大冒险`; }
+            else if (p.phase === 'done') { bottleDesc.classList.remove('idle'); bottleDesc.textContent = `${who}喝 ${drinkNow()}，已记账`; if (ev && ev.act === 'drink') endFx(); }
+            panel('bottle', null, p.phase === 'spun' && mine ? `<div class="btn-row">${btn('truth', '真心话', 'dark')}${btn('dare', '大冒险', 'dark')}</div>`
+              : p.phase === 'card' ? `<div class="btn-row wide-first">${btn('spin', '做到了，再转', 'hot')}${btn('drink', '认怂罚酒', 'red')}</div>`
+                : btn('spin', p.phase === 'ready' ? '甩动酒瓶' : '再转一次', 'hot'));
+          },
+          btn(a) { if (a === 'truth' || a === 'dare') partyAct('card', { kind: a }); else partyAct(a); },
+        },
+
+        roulette: {
+          draw(p, ev) {
+            const overlay = roulettePenaltyOverlay;
+            const live = p.phase !== 'hold' || p.holding.length > 0;
+            Stage.set('roul', { live });
+            if (table('roul')) table('roul').live(live);
+            clearTimeout(party.goTimer);
+            syncHold();
+            if (p.phase === 'hold') {
+              party.marquee = null;
+              overlay.classList.add('hidden');
+              const n = p.holding.length, all = onlineList().length, mine = p.holding.includes(me());
+              setRouletteSign(all < 2 ? '等朋友进房' : mine ? (p.startIn && n >= Math.min(all, 12) ? '按住别松手!' : `按住，还差 ${Math.max(0, all - n)} 人`) : '按住屏幕', '');
+              panel('roulette', null, say(all < 2 ? '至少两个人在房间里才能玩' : p.startIn && n < all ? '人不齐也行，按住不动 4 秒后开始' : '每人用一根手指按住自己的手机，灯停在谁那儿谁喝'));
+              if (ev && ev.act === 'hold' && ev.on) playTickSound();
+              if (ev && ev.act === 'new') playResetSound('desk');
+              if (mine && p.startIn) party.goTimer = setTimeout(() => partyAct('go'), Math.max(0, p.startIn - since()) + 40);
+              ensureRouletteLoop();
+              return;
+            }
+            panel('roulette', null, say(party.busy || (ev && ev.act === 'go') ? '灯停在谁那儿谁喝' : `抽中了 ${callName(p.winner)}`));
+            if (ev && ev.act === 'go') { runMarquee(p, partyHold(p)); return; }
+            if (party.busy) return;
+            party.marquee = { id: p.winner, win: true, at: (party.marquee && party.marquee.at) || performance.now() };
+            ensureRouletteLoop();
+            const mine = p.winner === me(), pen = ROULETTE_PENALTIES[p.penalty];
+            setRouletteSign(mine ? '就是你喝!' : `${p.winnerName} 喝!`, '');
+            overlay.classList.remove('hidden');
+            roulettePenaltyCard.classList.toggle('is-back', !pen);
+            overlay.querySelector('.sheet-title').textContent = pen ? (p.pick ? pickSay(p, '点一下坐你左边的人，TA 陪喝') : p.ev.act === 'pick' ? `${callName(p.ev.target)}陪喝 ${p.ev.drink}` : `${callName(p.winner)}喝 ${pen.label}`) : mine ? '点一下牌，定喝多少' : isHere(p.winner) ? `等 ${p.winnerName} 翻牌` : `${p.winnerName} 不在，谁来翻都行`;
+            if (pen) { roulettePenaltyVal.textContent = pen.label; roulettePenaltySub.textContent = pen.sub; }
+            if (ev && ev.act === 'flip') { playCardFlipSound(); vibrate([40, 30, 80]); launchSparks(); }
+            rouletteSaveDrinkBtn.classList.add('hidden');
+            rouletteCloseOverlayBtn.classList.toggle('hidden', !pen);
+            putHtml($('rouletteSeats'), canPick(p) ? seatHtml((id) => (id === p.pick.by ? null : { can: true })) : '');
+          },
+        },
+
+        undercover: {
+          draw(p, ev, enter) {
+            if (ev && ev.act === 'deal') { party.ucShow = false; party.ucSure = false; playCardFlipSound(); }
+            const done = p.phase === 'done', talk = p.phase === 'talk', out = done || (party.ucShow && Boolean(p.myWord));
+            ucPaper.classList.toggle('back', !out && (ucPaper.classList.contains('show') || ucPaper.classList.contains('back')));
+            ucPaper.classList.toggle('show', out);
+            if (out) ucWordDisplay.textContent = done ? p.spyWord : p.myWord;
+            ucCountPill.textContent = p.cast.length ? `${p.cast.length}人局` : `${onlineList().length}人在`;
+            const n = onlineList().length, alive = p.alive.includes(me());
+            ucPlayerTag.textContent = done ? `卧底是${p.spy === me() ? '你' : ` ${p.spyName}`}` : talk ? (p.myWord ? '你的词' : '下一局上桌') : '谁是卧底';
+            const t = p.tally;
+            let hint = n < 3 ? `至少 3 个人，还差 ${3 - n} 人` : '人齐了就发词，每人只看得到自己的';
+            if (done) hint = `${{ civ: '卧底被抓，卧底喝', spy: '卧底赢了，平民都喝', none: '这局不算，没人喝' }[p.win]}。卧底词「${p.spyWord}」，平民词「${p.civWord}」`;
+            else if (talk && !p.myWord) hint = '这局已经开始了，下一局你再上桌';
+            else if (talk && !alive) hint = '你出局了，看他们继续';
+            else if (talk && p.myVote) hint = `你投了 ${nameOf(p.myVote)}，可以改`;
+            else if (talk) hint = t ? `${t.out ? `${t.outName} 出局，不是卧底` : '平票，没人出局'}，再说一轮` : `点信封看词，从${callName(p.first)}开始轮流说，再点名字投票`;
+            ucHint.textContent = hint;
+            if (ev && ev.tally) { showToast(t.out ? `${t.outName} 被投出局` : '平票，没人出局'); if (done) { endFx(); launchSparks(); } else playSafeSound(); }
+            else if (ev && ev.end) endFx();
+            panel('undercover', (id) => {
+              if (!talk && !done) return {};
+              if (!p.cast.includes(id)) return { cls: 'off', tag: '旁观' };
+              if (done) return { cls: (p.losers || []).includes(id) ? 'lose' : '', tag: id === p.spy ? '卧底' : '' };
+              if (!p.alive.includes(id)) return { cls: 'off', tag: '出局' };
+              return { can: alive && id !== me(), cls: p.myVote === id ? 'sel' : '', tag: p.voted.includes(id) ? '已投' : '' };
+            }, talk ? `<div class="btn-row">${p.myWord ? btn('look', party.ucShow ? '收好' : '看我的词', 'gold') : ''}${p.voted.length >= 2 ? btn('force', '不等了，算票', 'dark') : btn('reveal', party.ucSure ? '再点一次揭晓' : '直接揭晓', 'dark')}</div>`
+              : btn('deal', done ? '再来一局' : '发词开局', 'hot', n < 3));
+          },
+          seat(id) { partyAct('vote', { target: id }); },
+          btn(a) {
+            if (a === 'look') { party.ucShow = !party.ucShow; playCardFlipSound(); vibrate(18); drawParty(null); return; }
+            if (a === 'reveal' && !party.ucSure) { party.ucSure = true; drawParty(null); setTimeout(() => { party.ucSure = false; if (state.phase === 'undercover' && inRoom()) drawParty(null); }, 3000); return; }
+            partyAct(a);
+          },
+        },
+
+        mostlikely: {
+          draw(p, ev) {
+            const list = ML_BANK[p.cat] || ML_BANK[mlCat], vote = p.phase === 'vote', done = p.phase === 'done';
+            if (ML_BANK[p.cat]) mlCat = p.cat;
+            mlCatChips.classList.toggle('hidden', vote);
+            mlCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === mlCat));
+            const text = p.phase === 'idle' ? '抽一题，每人投一个人' : list[p.q % list.length];
+            if (ev && ev.act === 'ask') { crownFx(); popText(mlCard, mlQuestion, text); } else mlQuestion.textContent = text;
+            if (ev && ev.end) { endFx(); launchSparks(); }
+            panel('mostlikely', (id) => (vote ? { can: true, cls: p.myVote === id ? 'sel' : '', tag: p.voted.includes(id) ? '已投' : '' }
+              : done ? { cls: p.losers.includes(id) ? 'lose' : '', tag: p.votes[id] ? `${p.votes[id]}票` : '' } : {}),
+            vote ? say(p.myVote ? `你投了${callName(p.myVote)}，${waiting(p)}` : '点名字投票') + (p.voted.length ? btn('force', '不等了，揭晓', 'dark') : btn('ask', '换一题', 'dark'))
+              : (done ? say(`${p.losers.map(callName).join('、')} 票最多，喝 ${drinkNow()}`) : '') + btn('ask', done ? '抽下一题' : '抽一题', 'hot'));
+          },
+          seat(id) { partyAct('vote', { target: id }); },
+          btn(a) { partyAct(a, a === 'ask' ? { cat: mlCat } : {}); },
+        },
+
+        never: {
+          draw(p, ev) {
+            const list = NV_BANK[p.cat] || NV_BANK[nvCat], vote = p.phase === 'vote', done = p.phase === 'done';
+            if (NV_BANK[p.cat]) nvCat = p.cat;
+            nvCatChips.classList.toggle('hidden', vote);
+            nvCatChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === nvCat));
+            const text = p.phase === 'idle' ? '抽一句，做过的人喝' : list[p.q % list.length];
+            if (ev && ev.act === 'ask') popText(nvCard, nvQuestion, text); else nvQuestion.textContent = text;
+            if (ev && ev.end) { clinkFx(); if (p.losers.length) launchSparks(); }
+            panel('never', (id) => (vote ? { tag: p.voted.includes(id) ? '已选' : '' } : done ? { cls: p.losers.includes(id) ? 'lose' : '', tag: id in p.votes ? (p.votes[id] ? '做过' : '没有') : '' } : {}),
+              vote ? `<div class="btn-row">${btn('did', '做过，我喝', p.myVote === true ? 'sun picked' : 'sun')}${btn('didnt', '没做过', p.myVote === false ? 'violet picked' : 'violet')}</div>`
+                + `<div class="party-line">${say(p.myVote == null ? '选完大家一起亮' : waiting(p))}${p.voted.length ? '<button class="mini" data-act="force" type="button">不等了，揭晓</button>' : '<button class="mini" data-act="ask" type="button">换一句</button>'}</div>`
+                : (done ? say(p.losers.length ? `${p.losers.map(callName).join('、')} 做过，喝 ${drinkNow()}` : '都没做过，这句没人喝') : '') + btn('ask', done ? '换下一句' : '抽一句', 'sun'));
+          },
+          btn(a) { if (a === 'did' || a === 'didnt') partyAct('vote', { did: a === 'did' }); else partyAct(a, a === 'ask' ? { cat: nvCat } : {}); },
+        },
+
+        fivesec: {
+          draw(p, ev) {
+            const run = p.phase === 'run', done = p.phase === 'done', who = p.target === me() ? '你' : p.targetName;
+            const left = run ? p.endIn - since() : 0, ready = run && left > 5000;
+            const text = p.phase === 'idle' ? '随机点一个人答，其他人判' : ready ? `${who}，准备!` : FS_BANK[p.q % FS_BANK.length];
+            if (fsQuestion.textContent !== text) { if (run) popText(fsCard, fsQuestion, text); else fsQuestion.textContent = text; }
+            if (run) runFive(state.room.gotAt + p.endIn, ready); else { stopFiveSecTimer(); if (!done) resetFiveSec(); }
+            if (ready) redrawIn(left - 4990);
+            else if (run && left > 0) redrawIn(left + 60);
+            if (done) { fsTimerRing.textContent = p.result === 'pass' ? '过!' : '喝!'; fsTimerRing.classList.toggle('urgent', p.result !== 'pass'); }
+            if (ev && ev.end) { if (p.result === 'pass') playSafeSound(); else { endFx(); launchSparks(); } }
+            const judge = run && (p.target !== me() || onlineList().length < 2);
+            panel('fivesec', (id) => ({ cls: id === p.target ? (done && p.result === 'fail' ? 'lose' : 'turn') : '', tag: id === p.target ? '答题' : done && id in p.votes ? (p.votes[id] ? '过' : '没过') : p.voted.includes(id) ? '已判' : '' }),
+              !run ? (done ? say(p.result === 'pass' ? `${who}过关` : `${who}没答出来，喝 ${drinkNow()}`) : '') + btn('start', done ? '下一个人' : '随机点人', 'sun')
+                : ready ? say(`${who}来答，马上出题`)
+                  : (judge ? `<div class="btn-row">${btn('pass', '答出来了', p.myVote === true ? 'sun picked' : 'sun')}${btn('fail', '没答出来', p.myVote === false ? 'red picked' : 'red')}</div>` : say('快说三个，别人在判')) + (left <= 0 && (!judge || p.myVote != null) ? btn('force', '不等了，算结果', 'dark') : ''));
+          },
+          btn(a) { if (a === 'pass' || a === 'fail') partyAct('vote', { ok: a === 'pass' }); else partyAct(a); },
+        },
+
+        blackjack: {
+          draw(p, ev) {
+            if (party.bjId !== p.id) {
+              if (ev) playResetSound('cards');
+              party.bjId = p.id;
+              party.bjN = 0;
+              clearBjHand();
+            }
+            const live = Boolean(ev);
+            for (; party.bjN < p.myHand.length; party.bjN += 1) { addBjCard(p.myHand[party.bjN]); if (live) { playCardFlipSound(); vibrate(16); } }
+            const mine = p.seats[me()] || { n: 0, st: '' }, pts = calcBjScore(p.myHand), done = p.phase === 'done', lost = p.losers.includes(me());
+            bjScorePill.textContent = !p.myHand.length ? (done ? '这局没上桌' : '先要牌') : mine.st === 'bust' ? `${pts}点 爆了` : mine.st ? `停在${pts}点` : `${pts}点`;
+            const wait = onlineList().filter((q) => !(p.seats[q.id] && p.seats[q.id].st)).length;
+            bjMsg.textContent = done ? (p.losers.length ? `${p.losers.map(callName).join('、')} ${p.losers.some((x) => p.seats[x].st === 'bust') ? '爆牌' : '点数最小'}，喝 ${drinkNow()}` : '点数都一样，谁都不喝')
+              : mine.st ? (onlineList().length < 2 ? '等朋友进房一起比' : `等大家停牌，还差 ${wait} 人`) : p.myHand.length ? '还要不要？别人看不到你的点数' : '各要各的牌，爆牌或点数最小的喝';
+            if (ev && ev.end) { endFx(); if (lost) { launchSparks(); shakeApp(); } } else if (ev && ev.by === me() && mine.st === 'bust') { playBoomSound(); shakeApp(); }
+            const finished = Object.values(p.seats).filter((s) => s.st).length;
+            panel('blackjack', (id) => { const s = p.seats[id]; return !s || !s.n ? { tag: done ? '没玩' : '' } : done ? { cls: p.losers.includes(id) ? 'lose' : '', tag: `${s.pts}点` } : { cls: s.st ? '' : 'turn', tag: s.st === 'bust' ? '爆了' : s.st ? '停牌' : `${s.n}张` }; },
+              done ? btn('new', '再来一局') : mine.st ? (finished >= 2 ? btn('force', '不等了，比大小', 'dark') : say('等别人要牌')) : `<div class="btn-row">${btn('hit', '要一张牌')}${btn('stand', '停牌', 'red', !p.myHand.length)}</div>`);
+          },
+        },
+
+        rps: {
+          draw(p, ev) {
+            const done = p.phase === 'done', key = `${p.id}:${p.phase}`;
+            $('rpsChoices').classList.toggle('hidden', done);
+            $('rpsChoices').querySelectorAll('.rps-btn').forEach((b) => b.classList.toggle('sel', p.myVote === b.dataset.rps));
+            if (!done) {
+              if (party.drawnRps !== key) { party.drawnRps = key; resetRps(); if (ev) playResetSound('desk'); }
+              rpsStepTag.textContent = p.myVote ? '已出拳' : '出拳!';
+              rpsArenaMsg.textContent = onlineList().length < 2 ? '等朋友进房一起猜' : p.myVote ? `${waiting(p)}，亮拳前还能改` : '偷偷选一个，全员选完一起亮';
+              panel('rps', (id) => ({ tag: p.voted.includes(id) ? '已出' : '' }), p.voted.length >= 2 && p.myVote ? btn('force', '不等了，亮拳', 'dark') : '');
+              return;
+            }
+            const kinds = [...new Set(Object.values(p.votes))], mine = p.votes[me()] || kinds[0], lost = p.losers.includes(me());
+            const others = kinds.filter((k) => k !== mine);
+            const foe = lost ? others.find((k) => RPS_BEATS[k] === mine) || others[0] : others.find((k) => p.losers.length && p.votes[p.losers[0]] === k) || others[0] || mine;
+            const show = () => {
+              rpsState.busy = 0;
+              Stage.set('rps', { duel: true, clash: ev ? 0.7 : 0 });
+              rpsLeft.className = `rps-hand l ${p.losers.length ? (lost ? 'lose' : 'win') : ''}`;
+              rpsRight.className = `rps-hand r ${p.losers.length ? (lost ? 'win' : 'lose') : ''}`;
+              rpsLeft.dataset.k = mine;
+              rpsRight.dataset.k = foe;
+              rpsStepTag.textContent = !p.losers.length ? '平局' : !(me() in p.votes) ? '亮拳!' : lost ? '你输了!' : '你赢了!';
+              const least = kinds.length === 3 && p.losers.length;
+              rpsArenaMsg.textContent = p.losers.length ? `${least ? '三种都有，出得最少的喝：' : ''}${p.losers.map(callName).join('、')} 喝 ${drinkNow()}` : '平局，再来一把';
+              const pic = { rock: 'i_rock', scissors: 'i_scissors', paper: 'i_paper' };
+              panel('rps', (id) => ({ cls: p.losers.includes(id) ? 'lose' : '', html: true, tag: p.votes[id] ? `<img src="assets/${pic[p.votes[id]]}.webp" alt="${{ rock: '石头', scissors: '剪刀', paper: '布' }[p.votes[id]]}" />` : '没出' }), btn('new', '再来一把', 'sun'));
+            };
+            if (ev && ev.end) {
+              party.drawnRps = key;
+              const token = ++party.token;
+              party.busy = true;
+              rpsShake();
+              panel('rps', () => ({ tag: '已出' }), say('石头，剪刀，布！'));
+              rpsState.busy = setTimeout(() => {
+                if (token !== party.token) return;
+                party.busy = false;
+                show();
+                renderLedgerUI();
+                Stage.burst('rps', 426, 540, 80, { speed: 1300 });
+                shakeApp();
+                if (p.losers.length) endFx(); else playSafeSound();
+              }, 980);
+              return;
+            }
+            if (!party.busy) show();
+          },
+        },
+      };
+
+      // 指尖轮盘：手指按住 / 松开，跟服务器保持一致（网慢时也不会把“按住”和“松开”弄反）
+      async function syncHold() {
+        const p = inRoom() && state.room.party;
+        if (!p || p.game !== 'roulette' || p.phase !== 'hold' || party.holdSending) return;
+        if (p.holding.includes(me()) === party.holdWant) return;
+        party.holdSending = true;
+        const ok = await partyAct('hold', { on: party.holdWant });
+        party.holdSending = false;
+        if (ok) syncHold(); else setTimeout(syncHold, 700);
+      }
+      function holdFinger(on) {
+        if (party.holdWant === on) return;
+        party.holdWant = on;
+        if (on) { unlockAudioGesture(); vibrate(15); }
+        syncHold();
+      }
+      roulettePad.addEventListener('mousedown', () => { if (inRoom()) holdFinger(true); });
+      window.addEventListener('mouseup', () => { if (party.holdWant) holdFinger(false); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && party.holdWant) holdFinger(false); });
+
+      function runMarquee(p, done) {
+        const token = party.token;
+        let i = p.start, left = p.steps, delay = 80;
+        setRouletteSign('按住别松手!', '');
+        ensureRouletteLoop();
+        (function step() {
+          if (token !== party.token || !inRoom()) return;
+          i = (i + 1) % p.order.length;
+          party.marquee = { id: p.order[i], win: false };
+          playTickSound();
+          if (p.order[i] === me()) vibrate(14);
+          left -= 1;
+          if (left <= 0) {
+            party.marquee = { id: p.winner, win: true, at: performance.now() };
+            setRouletteSign(p.winner === me() ? '就是你喝!' : `${p.winnerName} 喝!`, '');
+            playBoomSound();
+            if (p.winner === me()) vibrate([120, 60, 240]);
+            launchSparks();
+            setTimeout(done, 1500);
+            return;
+          }
+          if (left <= 6) delay = Math.min(390, Math.round(delay * 1.28));
+          else if (left <= 12) delay = Math.min(200, Math.round(delay * 1.1));
+          setTimeout(step, delay);
+        })();
+      }
+      // 房间版台面：一圈一个人，写着名字；按住的亮起来
+      function drawRoomRoulette(now) {
+        const p = state.room.party;
+        const ids = (p.phase === 'hold' ? [...new Set([...p.holding, ...onlineList().map((q) => q.id)])].slice(0, ROUL_MAX) : p.order);
+        const order = p.phase === 'hold' ? state.room.players.map((q) => q.id).filter((id) => ids.includes(id)) : ids;
+        const { spots, base, flat } = rouletteGrid(Math.max(1, order.length)), m = party.marquee;
+        order.forEach((id, i) => {
+          const [x, y] = spots[i], on = p.phase !== 'hold' || p.holding.includes(id), lit = m && m.id === id;
+          const color = rColors[state.room.players.findIndex((q) => q.id === id) % rColors.length] || rColors[i];
+          if (lit && m.win) {
+            Stage.neonRing(rCtx, x, y, base * (1.18 + Math.sin(now / 110) * 0.05), '#ff8a1f', 1, flat);
+            const w = ((now - m.at) / 700) % 1;
+            Stage.neonRing(rCtx, x, y, base * (1.25 + w * 0.7), '#ffb340', (1 - w) * 0.55, flat);
+          } else Stage.neonRing(rCtx, x, y, base * (lit ? 1.12 : 0.95), lit ? '#ffc53a' : color, m && m.win ? 0.16 : lit ? 1 : on ? 0.85 : 0.22, flat);
+          const name = id === me() ? '我' : nameOf(id);
+          let size = Math.min(26, base * 0.42);
+          rCtx.textAlign = 'center';
+          rCtx.textBaseline = 'middle';
+          rCtx.font = `800 ${size}px sans-serif`;
+          size = Math.max(11, Math.min(size, (size * base * 1.35) / Math.max(1, rCtx.measureText(name).width)));
+          rCtx.font = `800 ${size}px sans-serif`;
+          rCtx.fillStyle = on || lit ? '#fff' : 'rgba(255,255,255,.5)';
+          rCtx.fillText(name, x, y - (p.phase === 'hold' ? size * 0.35 : 0), base * 1.6);
+          if (p.phase === 'hold') { rCtx.font = `600 ${Math.max(10, size * 0.6)}px sans-serif`; rCtx.fillText(on ? '按住了' : '还没按', x, y + size * 0.75, base * 1.6); }
+        });
+        ensureRouletteLoop();
+      }
+
+      // 转酒瓶：把名字摆在桌子一圈，瓶口真的指着人
+      function placeBottleNames() {
+        const box = $('bottleNames'), scene = document.querySelector('.scene[data-scene="bottle"]'), api = table('bottle');
+        if (!box.children.length || !scene.offsetParent) return;
+        const w = scene.clientWidth;
+        [...box.children].forEach((el) => {
+          const deg = Number(el.dataset.deg), a = ((deg - 90) * Math.PI) / 180;
+          const [x, y] = api ? api.at(deg, 3.95) : Stage.fromBox('bottle', [425 + Math.cos(a) * 350, 723 + Math.sin(a) * 325]);
+          const half = el.offsetWidth / 2 + 3;
+          el.style.transform = `translate(-50%,-50%) translate(${Math.max(half, Math.min(w - half, x))}px,${y}px)`;
+        });
+      }
+      setInterval(() => { if (state.phase === 'bottle' && inRoom()) placeBottleNames(); }, 350);
 
       // ================= ONLINE MODE (HTTP + SSE) =================
       function canUseSameOriginApi() {
@@ -3786,7 +4417,9 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || `请求失败 (${res.status})`);
+          const err = new Error(data.error || `请求失败 (${res.status})`);
+          err.status = res.status;
+          throw err;
         }
         return data;
       }
@@ -3798,8 +4431,61 @@
         }
       }
 
+      // 房间已经没了（到点、服务器重启）就退回大厅，不让人对着死房间点
+      function roomError(err) {
+        if (err.message === 'NO_BACKEND') return;
+        if (err.status === 404 && state.roomCode) { quitRoom('房间已经结束了'); return; }
+        showToast(err.status ? err.message : '网络断了一下，再点一次');
+      }
+
+      const SEAT_KEY = 'drink_room_seat';
+      function savedSeat(code) {
+        try { const s = JSON.parse(localStorage.getItem(SEAT_KEY) || 'null'); return s && s.code === code ? s.playerId : ''; } catch (_) { return ''; }
+      }
+      // 三个入口都走这里；同一部手机刷新或重开，还是坐回原来的位子
+      async function joinRoom(code, name) {
+        const data = await apiPost(`/api/rooms/${encodeURIComponent(code)}/join`, { name, playerId: savedSeat(code) });
+        enterRoomSuccess(data);
+      }
+
+      // 锁屏、切后台、换网络回来：重新要一份最新的房间状态，并重连
+      let resyncing = false;
+      async function resyncRoom() {
+        if (!state.roomCode || resyncing) return;
+        resyncing = true;
+        const code = state.roomCode;
+        try {
+          const data = await apiPost(`/api/rooms/${encodeURIComponent(code)}/join`, { name: state.nickname, playerId: state.playerId });
+          if (state.roomCode === code) {
+            state.playerId = data.playerId;
+            saveSeat();
+            applyRoomState(data.room, false);
+            connectRoomStream(code, data.playerId);
+          }
+        } catch (err) {
+          if (err.status === 404) quitRoom('房间已经结束了');
+          else setTimeout(resyncRoom, 3000);
+        } finally {
+          resyncing = false;
+        }
+      }
+      function saveSeat() { try { localStorage.setItem(SEAT_KEY, JSON.stringify({ code: state.roomCode, playerId: state.playerId })); } catch (_) {} }
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncRoom(); });
+      window.addEventListener('online', resyncRoom);
+
       function leaveRoom() {
+        const { roomCode, playerId } = state;
+        quitRoom('已退出房间');
+        apiPost(`/api/rooms/${encodeURIComponent(roomCode)}/leave`, { playerId }).catch(() => {});
+      }
+
+      function quitRoom(msg) {
         closeRoomStream();
+        party.token += 1;
+        party.busy = false;
+        party.key = '';
+        stopFiveSecTimer();
+        try { localStorage.removeItem(SEAT_KEY); } catch (_) {}
         state.mode = 'hall';
         state.roomCode = '';
         state.playerId = '';
@@ -3809,7 +4495,8 @@
         url.searchParams.delete('room');
         try { window.history.replaceState({}, '', url.toString()); } catch (_) {}
         setView('hall');
-        showToast('已退出房间');
+        renderLedgerUI();
+        showToast(msg);
       }
 
       function connectRoomStream(code, playerId) {
@@ -3817,6 +4504,14 @@
         const base = getApiBase();
         const es = new EventSource(`${base}/api/rooms/${encodeURIComponent(code)}/events?playerId=${encodeURIComponent(playerId)}`);
         state.es = es;
+        // 浏览器自己会重连；彻底断开（CLOSED）时由我们接手
+        es.onerror = () => { if (state.es === es && es.readyState === 2) setTimeout(resyncRoom, 1500); };
+        es.addEventListener('party_update', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data.room) applyRoomState(data.room, false);
+          } catch (_) {}
+        });
 
         es.addEventListener('room_state', (e) => {
           try {
@@ -3875,7 +4570,14 @@
       }
 
       function applyRoomState(room, isFreshRound, incomingTap, subAction) {
+        if (room.code !== state.roomCode) return; // 已经退房了，迟到的消息不要
+        const cur = state.room && state.room.code === room.code ? state.room : null;
+        // 迟到的旧状态不要，免得画面倒退
+        if (cur && (room.gameSeq < cur.gameSeq || (room.gameSeq === cur.gameSeq && room.party && cur.party && room.party.seq < cur.party.seq))) return;
+        room.gotAt = room.gotAt || Date.now();
+        const moved = Boolean(cur && room.gameSeq !== cur.gameSeq);
         state.room = room;
+        if (moved && room.switchedBy && room.switchedBy !== nameOf(me())) showToast(`${room.switchedBy} 换成了「${GAME_LABELS[room.gameType][0]}」`);
         roomCodeTag.textContent = room.code;
         roomOnlineBadge.textContent = `${room.onlineCount || 1} 人在线`;
         roomHallCode.textContent = `${room.code} (${room.onlineCount || 1}人)`;
@@ -3902,7 +4604,8 @@
           return `<button type="button" class="player-pill ${p.online ? '' : 'offline'} ${isLoser ? 'is-loser' : ''}" data-player-name="${escapeHtml(p.name)}"><span class="player-dot"></span>${escapeHtml(p.name)}${hostTag}${meTag}${loserTag}</button>`;
         }).join('');
 
-        renderLedgerUI();
+        // 11 款房间玩法由 renderParty 在动画停下后再更新账本，这里先更新会提前露底
+        if (!room.party || state.phase !== room.gameType) renderLedgerUI();
 
         lobbySipChips.querySelectorAll('.chip').forEach((btn) => {
           const val = btn.dataset.sip;
@@ -3913,11 +4616,17 @@
           btn.classList.toggle('active', Number(btn.dataset.clicks) === cfg.maxClicks);
         });
 
-        // If user navigated back to Home while staying in room, don't force-pull unless an active round/action starts
-        if (state.phase === 'hall' && !isFreshRound && !incomingTap && !subAction) {
+        // 人在大厅：别人换了游戏或开了新一轮才带过去，平时不硬拉
+        if (state.phase === 'hall' && !isFreshRound && !moved) {
           updateSessionTimersUI();
           return;
         }
+
+        if (room.party) {
+          renderParty(room);
+          return;
+        }
+        party.busy = false;
 
         // If room is in Xiaojie Pai mode, show Xiaojie view
         if (room.gameType === 'xiaojie') {
@@ -4055,7 +4764,7 @@
           });
           enterRoomSuccess(data);
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         } finally {
           createRoomBtn.disabled = false;
         }
@@ -4076,10 +4785,9 @@
 
         joinRoomBtn.disabled = true;
         try {
-          const data = await apiPost(`/api/rooms/${encodeURIComponent(code)}/join`, { name });
-          enterRoomSuccess(data);
+          await joinRoom(code, name);
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         } finally {
           joinRoomBtn.disabled = false;
         }
@@ -4089,7 +4797,9 @@
         state.mode = 'online';
         state.roomCode = data.roomCode;
         state.playerId = data.playerId;
+        state.room = null;
         state.lastTapTs = 0;
+        saveSeat();
 
         const url = new URL(window.location.href);
         url.searchParams.set('room', data.roomCode);
@@ -4122,14 +4832,14 @@
         } catch (err) {
           tapBtn.classList.remove('charging');
           state.busy = false;
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       }
 
       async function copyInviteLink() {
         if (!state.roomCode) return;
         const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-        const shareText = `来玩「喝不喝」酒桌开盲盒！房间号 ${state.roomCode}：${url}`;
+        const shareText = `一起来玩「${GAME_LABELS[state.room.gameType][0]}」！房间号 ${state.roomCode}：${url}`;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(shareText);
@@ -4198,7 +4908,7 @@
           });
           showToast(nextLoser ? `本轮输家已设为：${nextLoser}` : '已取消指定输家');
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4228,7 +4938,6 @@
         setView('online_entry');
       });
 
-      const GAME_LABELS = { blindbox: ['喝不喝盲盒', 'n_blind'], dice: ['大话骰', 'n_dice'], xiaojie: ['小姐牌', 'n_xj'], bomb: ['数字炸弹', 'n_bomb'] };
 
       function openLocalGame(g) {
         ensureLocalSessionWindow();
@@ -4257,10 +4966,13 @@
         } else if (g === 'mostlikely') {
           state.mode = 'mostlikely';
           setView('mostlikely');
+          mlCatChips.classList.remove('hidden');
+          mlQuestion.textContent = '抽一题，倒数三秒一起指人';
         } else if (g === 'fivesec') {
           state.mode = 'fivesec';
           setView('fivesec');
           resetFiveSec();
+          fsQuestion.textContent = '五秒内说出三个答案';
         } else if (g === 'undercover') {
           state.mode = 'undercover';
           startUndercover(uc.count);
@@ -4284,6 +4996,8 @@
         } else if (g === 'never') {
           state.mode = 'never';
           setView('never');
+          nvCatChips.classList.remove('hidden');
+          nvQuestion.textContent = '做过的人，举杯喝一口';
         } else if (g === 'blackjack') {
           state.mode = 'blackjack';
           resetBlackjack();
@@ -4295,37 +5009,35 @@
         }
       }
 
+      function backToRoomGame() {
+        if (!inRoom()) return;
+        state.phase = '';
+        applyRoomState(state.room, true);
+      }
+      homeActiveRoomText.addEventListener('click', backToRoomGame);
+
       hallView.addEventListener('click', async (e) => {
         const card = e.target.closest('.hall-card');
         if (!card) return;
         const g = card.dataset.openGame;
-        const localOnlyGames = ['roulette', 'mostlikely', 'fivesec', 'undercover', 'croc', 'wheel', 'revolver', 'bottle', 'never', 'blackjack', 'rps'];
-        if (localOnlyGames.includes(g)) {
-          openLocalGame(g);
-          return;
-        }
-        // If already in an active online room, tapping any game switches the room directly into that game!
-        if (state.roomCode && state.room) {
-          state.mode = 'online';
+        // 已经在房间里：点哪款，全房就换到哪款；点的就是正在玩的那款，只是回去，不打断这一局
+        if (inRoom()) {
+          if (g === state.room.gameType) { backToRoomGame(); return; }
           try {
-            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
-              playerId: state.playerId,
-              gameType: g,
-              returnToLobby: g === 'blindbox',
-            });
+            const data = await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, { playerId: state.playerId, gameType: g });
             if (data.room) {
               state.phase = '';
               applyRoomState(data.room, true);
             }
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
           return;
         }
         // Otherwise open clean Launch Modal to pick Single-Device vs Create Room (with Duration)
         state.pendingLaunchGame = g;
         if (g === 'dice') loadDice3D();
-        launchModalTitle.innerHTML = `<img src="assets/${GAME_LABELS[g][1]}.webp" alt="" />${GAME_LABELS[g][0]}`;
+        launchModalTitle.innerHTML = `${GAME_LABELS[g][1] ? `<img src="assets/${GAME_LABELS[g][1]}.webp" alt="" />` : ''}${GAME_LABELS[g][0]}`;
         launchNickInput.value = state.nickname || '';
         launchDurationChips.querySelectorAll('.chip').forEach((c) => {
           c.classList.toggle('active', Number(c.dataset.mins) === state.durationMinutes);
@@ -4375,7 +5087,7 @@
           enterRoomSuccess(data);
           showToast(`房间 ${data.roomCode} 已创建（有效 ${state.durationMinutes / 60} 小时）`);
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         } finally {
           launchCreateRoomBtn.disabled = false;
         }
@@ -4399,11 +5111,10 @@
         }
         homeJoinBtn.disabled = true;
         try {
-          const data = await apiPost(`/api/rooms/${encodeURIComponent(code)}/join`, { name: state.nickname });
+          await joinRoom(code, state.nickname);
           homeJoinCodeInput.value = '';
-          enterRoomSuccess(data);
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         } finally {
           homeJoinBtn.disabled = false;
         }
@@ -4419,7 +5130,7 @@
           });
           if (data.room) applyRoomState(data.room, false);
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       }
 
@@ -4430,7 +5141,7 @@
 
       // Dice listeners
       const toggleCup = () => {
-        if (state.diceRolling) return;
+        if (state.diceRolling || (inRoom() && !(state.room.dice.myHand || []).length)) return;
         unlockAudioGesture();
         state.diceCovered = !state.diceCovered;
         renderDiceUI(false);
@@ -4488,7 +5199,7 @@
           });
           if (data.room) applyRoomState(data.room, false, null, 'bid');
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4501,7 +5212,7 @@
           });
           if (data.room) applyRoomState(data.room, false, null, 'open');
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4515,7 +5226,7 @@
           });
           if (data.room) applyRoomState(data.room, false, null, 'start');
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4584,7 +5295,7 @@
             applyRoomState(data.room, true);
           }
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4661,7 +5372,7 @@
             ...patch,
           });
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4674,7 +5385,7 @@
             maxClicks: Number(btn.dataset.clicks),
           });
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4687,7 +5398,7 @@
             playerId: state.playerId,
           });
         } catch (err) {
-          if (err.message !== 'NO_BACKEND') showToast(err.message);
+          roomError(err);
         }
       });
 
@@ -4705,7 +5416,7 @@
               playerId: state.playerId,
             });
           } catch (err) {
-            if (err.message !== 'NO_BACKEND') showToast(err.message);
+            roomError(err);
           }
         } else {
           startLocalRound();
@@ -4717,6 +5428,7 @@
           try {
             await apiPost(`/api/rooms/${encodeURIComponent(state.roomCode)}/config`, {
               playerId: state.playerId,
+              returnToLobby: true,
             });
           } catch (_) {
             setView('online_lobby');
@@ -4742,7 +5454,7 @@
       if (invitedRoom) {
         homeJoinCodeInput.value = invitedRoom.slice(0, 6);
         setView('hall');
-        showToast(`已填入房间号 ${invitedRoom.slice(0, 6)}，点底部「加入房间」直接进局`);
+        if (getApiBase()) homeJoinBtn.click(); // 点开邀请链接直接进房；没起过名字的先问一句
       } else {
         state.mode = 'hall';
         setView('hall');
