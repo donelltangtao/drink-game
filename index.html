@@ -200,7 +200,7 @@
     .boom-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px; border-radius: 17px; border: 2px solid #ffb14a; background: linear-gradient(180deg, #b0261a, #570c10); box-shadow: 0 0 30px rgba(255, 90, 30, .6); font-size: 15px; } .boom-card b { font-size: 23px; color: #ffe7ab; }
 
     /* 轮盘 */
-    .roulette-pad { position: absolute; inset: 0; z-index: 3; touch-action: none; } .roulette-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .roul-sign { left: 460px; top: 236px; width: 620px; height: 168px; --r: 7deg; }
+    .roulette-pad { position: absolute; inset: 0; z-index: 3; touch-action: none; } .roulette-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .roul-sign { align-self: center; flex-shrink: 0; width: min(72%, 330px); height: clamp(42px, 6.600vh, 64px); margin: clamp(6px, 1.300vh, 14px) 0 2px; padding: 3px; border-radius: 17px; box-shadow: 0 0 20px rgba(80, 150, 255, .6), 0 0 40px rgba(255, 80, 200, .3); pointer-events: none; } .roul-sign .neon-in { border-radius: 14px; padding: 0 12px; text-shadow: 0 0 12px rgba(255, 150, 30, .9), 0 2px 0 #a24a08; box-shadow: inset 0 0 16px rgba(70, 110, 255, .5); } #rouletteView .btn { letter-spacing: 0; padding-left: 4px; padding-right: 4px; font-size: clamp(16px, 4.600vw, 21px); } #rouletteView .gv-panel { padding-top: 2px; } .roul-set { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; } .roul-set .stepper { flex-shrink: 0; width: 168px; grid-template-columns: 44px 1fr 44px; padding: 3px; border-color: rgba(120, 170, 255, .5); background: rgba(10, 14, 42, .75); } .roul-set .step-btn { height: 38px; color: #cfe2ff; background: linear-gradient(180deg, #33437e, #171f49); border-color: rgba(140, 180, 255, .45); } .roul-set .step-btn:disabled { opacity: .35; } .roul-n { text-align: center; font-size: 17px; font-weight: 800; color: #ffe3a4; white-space: nowrap; font-variant-numeric: tabular-nums; } .roul-set .card-hint { flex: 0 1 176px; min-width: 0; height: 2.8em; display: flex; align-items: center; text-align: left; line-height: 1.35; text-wrap: balance; overflow: hidden; } .app:has(#rouletteView:not(.hidden)) { max-width: none; }
     .sheet-mask { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; background: rgba(5, 6, 22, .8); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); } .sheet-title { font-size: 21px; font-weight: 800; color: #ffe3a4; } .pc.penalty { position: relative; width: min(60vw, 40vh, 270px); height: auto; aspect-ratio: 424/600; cursor: pointer; } .penalty .pc-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12%; text-align: center; color: #a40f1a; } .penalty-val { width: 100%; font-weight: 900; line-height: 1.2; } .penalty-sub { font-size: 16px; font-weight: 600; line-height: 1.4; color: #5b3a18; }
 
     /* 题卡 */
@@ -272,7 +272,7 @@
       .hall-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } .hall-card { height: 86px; } .hall-card span { font-size: 19px; left: 14px; } #hallView .scroll-body { padding-bottom: 82px; } .home-join-bar { padding-top: 8px; padding-bottom: calc(var(--sab) + 8px); justify-content: center; } .home-join-bar .text-input { max-width: 340px; height: 42px; }
       .gv { flex-direction: row; } .gv-panel { width: clamp(280px, 40vw, 380px); overflow-y: auto; justify-content: center; padding: 8px max(14px, var(--sar)) calc(var(--sab) + 10px) 10px; scrollbar-width: none; } .gv-panel::before, .t-neon .gv-panel::before, .t-wine .gv-panel::before { inset: 0 0 0 -60px; background: linear-gradient(90deg, transparent, rgba(8, 5, 8, .8) 70px); position: fixed; left: auto; right: 0; width: clamp(340px, 46vw, 440px); }
       #playView .gv-main { flex-direction: row; } .play-hud { order: 2; width: 40vw; justify-content: center; padding: 0 30px 0 0; } .status-banner { position: absolute; right: 30px; bottom: calc(var(--sab) + 28px); width: calc(40vw - 30px); margin: 0; }
-      .roulette-pad { right: clamp(280px, 40vw, 380px); } .fade-x img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+      .roulette-pad { right: 190px; } #rouletteView .gv-panel { width: 190px; } #rouletteView .gv-panel::before { width: 230px; } #rouletteView .btn-row { grid-auto-flow: row; } .roul-set { flex-direction: column; gap: 6px; } .roul-set .card-hint { flex: none; width: 100%; justify-content: center; text-align: center; } .roul-sign { height: 36px; margin-top: 4px; } .fade-x img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
      
       .result-view { flex-direction: row !important; align-items: center; } .result-actions { flex: 1; padding: 0 24px 0 0; } .felt.pad .scroll-body { flex-direction: row; flex-wrap: wrap; align-content: center; } .felt.pad .card { flex: 1 1 300px; margin: 0 !important; } .felt.pad .hall-grid { flex: 1 1 100%; grid-template-columns: repeat(4, 1fr); } .drawer-panel { gap: 8px; padding-bottom: calc(var(--sab) + 10px); } .rps-btn { height: 76px; } .qcard { height: 92px; }
     }
@@ -594,18 +594,19 @@
 
     <!-- 指尖轮盘 -->
     <section class="view gv t-neon hidden" id="rouletteView">
-      <div class="scene" data-scene="roul"><div class="scene-box">
-        <div class="neon at roul-sign" data-fx-before><div class="neon-in" id="rouletteHint" data-fit="86">手指都按上来</div></div>
-      </div></div>
-      <div class="gv-main"><div class="gv-focus"></div></div>
+      <div class="scene" data-scene="roul"><div class="scene-box"></div></div>
+      <div class="gv-main"><div class="neon roul-sign"><div class="neon-in" id="rouletteHint" data-fit="32">手指都按上来</div></div><div class="gv-focus"></div></div>
       <div class="roulette-pad" id="roulettePad"><canvas id="rouletteCanvas"></canvas></div>
       <div class="gv-panel">
-        <div class="card-hint center" id="rouletteSub">2～6 人同时按住，灯停在谁手上谁喝</div>
+        <div class="roul-set">
+          <div class="stepper"><button class="step-btn" id="roulMinusBtn" type="button" aria-label="少一个人">−</button><span class="roul-n" id="roulCount">4 人玩</span><button class="step-btn" id="roulPlusBtn" type="button" aria-label="多一个人">+</button></div>
+          <div class="card-hint" id="rouletteSub"></div>
+        </div>
         <div class="btn-row">
-          <button class="btn blue pill" id="rouletteResetBtn" type="button">重置轮盘</button>
+          <button class="btn blue pill" id="rouletteResetBtn" type="button">重置</button>
+          <button class="btn dark pill" id="rouletteDemoBtn" type="button">看演示</button>
           <button class="btn sun pill" id="rouletteLogBtn" type="button">记一笔酒</button>
         </div>
-        <button class="mini solo" id="rouletteDemoBtn" type="button">一个人先看演示</button>
       </div>
       <div class="sheet-mask hidden" id="roulettePenaltyOverlay">
         <div class="sheet-title">再翻一张，定喝多少</div>
@@ -802,7 +803,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/stage.js?v=1231b"></script>
+  <script src="assets/stage.js?v=1231d"></script>
   <script>
     (() => {
       const jsGuard = document.getElementById('jsGuard');
@@ -2398,7 +2399,7 @@
         if (window.Table3D || tableLoading) return tableLoading || Promise.resolve();
         tableLoading = Promise.resolve(loadDice3D()).then(() => {
           if (!window.Drink3D) throw new Error('no 3d');
-          return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/table3d.js?v=1231d'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+          return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/table3d.js?v=1231f'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         }).catch(() => { tableLoading = null; });
         return tableLoading;
       }
@@ -2691,7 +2692,8 @@
 
       // ================= 指尖轮盘 =================
       const rCtx = rouletteCanvas.getContext('2d');
-      const rColors = ['#1fb6ff', '#c04bff', '#24e05a', '#ffab1f', '#ff5fae', '#2de0d0', '#8f8bff', '#ff7a3c'];
+      const rColors = ['#1fb6ff', '#c04bff', '#24e05a', '#ffab1f', '#ff5fae', '#2de0d0', '#8f8bff', '#ff7a3c', '#ff4a5e', '#b6f23a', '#ffe14a', '#e8f0ff'];
+      const ROUL_MIN = 2, ROUL_MAX = 12, ROUL_KEY = 'drink_roulette_count';
       const ROULETTE_PENALTIES = [
         { label: '半杯', mode: 'preset', preset: '半杯', num: 0, sub: '爽快干掉半杯！' },
         { label: '一杯', mode: 'preset', preset: '满杯', num: 0, sub: '一口闷，不许养鱼！' },
@@ -2702,6 +2704,7 @@
       ];
       const roulette = {
         touches: new Map(), // id -> { x, y, color }
+        count: 4, // 几个人玩，2～12
         winnerId: null,
         marqueeActiveId: null,
         marqueeTimer: null,
@@ -2712,6 +2715,24 @@
         chosenPenalty: null,
         rafId: null,
       };
+
+      try { const c = Number(localStorage.getItem(ROUL_KEY)); if (c >= ROUL_MIN && c <= ROUL_MAX) roulette.count = Math.floor(c); } catch (_) {}
+
+      function rouletteIdleText() {
+        // 苹果手机的屏幕最多同时认 5 根手指，再多系统会把所有手指都取消
+        if (roulette.count > 5 && /iPhone|iPod/.test(navigator.userAgent)) return '苹果手机只认 5 根手指，人多用平板';
+        return '按满人数就开始，灯停在谁手上谁喝';
+      }
+      function setRouletteCount(n) {
+        roulette.count = Math.max(ROUL_MIN, Math.min(ROUL_MAX, n));
+        try { localStorage.setItem(ROUL_KEY, String(roulette.count)); } catch (_) {}
+        resetRoulette();
+      }
+      function renderRouletteCount() {
+        $('roulCount').textContent = `${roulette.count} 人玩`;
+        $('roulMinusBtn').disabled = roulette.count <= ROUL_MIN;
+        $('roulPlusBtn').disabled = roulette.count >= ROUL_MAX;
+      }
 
       function resizeRouletteCanvas() {
         const rect = roulettePad.getBoundingClientRect();
@@ -2749,7 +2770,8 @@
         roulettePenaltySub.textContent = '';
         rouletteSaveDrinkBtn.classList.add('hidden');
         Stage.set('roul', { live: false });
-        setRouletteSign('手指都按上来', '2～6 人同时按住，灯停在谁手上谁喝');
+        setRouletteSign('手指都按上来', rouletteIdleText());
+        renderRouletteCount();
         drawRouletteFrame();
       }
 
@@ -2790,6 +2812,14 @@
         roulette.marqueeTimer = setTimeout(stepMarquee, roulette.marqueeDelay);
       }
 
+      // 0 到 n-1 每个数机会完全相等：用系统随机数，除不尽的尾巴丢掉重抽
+      function fairInt(n) {
+        if (!window.crypto || !crypto.getRandomValues) return Math.floor(Math.random() * n);
+        const buf = new Uint32Array(1), max = Math.floor(4294967296 / n) * n;
+        do { crypto.getRandomValues(buf); } while (buf[0] >= max);
+        return buf[0] % n;
+      }
+
       function updateRouletteCountdown() {
         if (roulette.winnerId !== null) return;
         stopMarqueeTimer();
@@ -2797,15 +2827,22 @@
         Stage.set('roul', { live: n > 0 });
         if (table('roul')) table('roul').live(n > 0);
         if (n >= 2) {
-          setRouletteSign('按住别松手!', `${n} 根手指已就位`);
-          // 等 450ms，让后面的手指也来得及放上来
-          roulette.marqueeStepsLeft = 16 + Math.floor(Math.random() * 10);
+          const full = n >= roulette.count;
+          setRouletteSign(full ? '按住别松手!' : `还差 ${roulette.count - n} 根手指`, full ? `${n} 根手指已就位` : `人不齐就按住别动，3 秒后开始`);
+          // 先平等抽出是谁（每人正好 1/n），再算灯要跳几步才停在他手上；起点也随机，看不出规律
+          const lucky = fairInt(n);
+          roulette.marqueeIndex = fairInt(n);
+          const least = 16 + fairInt(6);
+          roulette.marqueeStepsLeft = least + (((lucky - roulette.marqueeIndex - least) % n) + n) % n;
           roulette.marqueeDelay = 80;
-          roulette.marqueeTimer = setTimeout(stepMarquee, 450);
+          roulette.marqueeTimer = setTimeout(() => {
+            if (!full) setRouletteSign('按住别松手!', `${n} 根手指，开始`);
+            stepMarquee();
+          }, full ? 450 : 3000);
         } else {
           roulette.marqueeActiveId = null;
-          if (n === 1) setRouletteSign('还差一根手指', '至少两个人才能开始');
-          else setRouletteSign('手指都按上来', '2～6 人同时按住，灯停在谁手上谁喝');
+          if (n === 1) setRouletteSign(`还差 ${roulette.count - 1} 根手指`, '至少两个人才能开始');
+          else setRouletteSign('手指都按上来', rouletteIdleText());
         }
         ensureRouletteLoop();
       }
@@ -2820,24 +2857,45 @@
         roulette.rafId = requestAnimationFrame(step);
       }
 
-      // 3D 桌面上的四个手指位；平面图时返回 null，用底图自己的位置
-      function rouletteSpots() {
-        const api = table('roul');
-        if (!api || !api.ready()) return null;
-        const a = roulettePad.getBoundingClientRect(), b = document.querySelector('.scene[data-scene="roul"]').getBoundingClientRect();
-        return [[-0.4, -0.44], [0.42, -0.1], [-0.44, 0.26], [0.42, 0.58]].map(([u, v]) => { const [x, y] = api.point(u, v); return [x + b.left - a.left, y + b.top - a.top]; });
+      // 按人数排手指位：试每种列数，取格子最大的那种，不满的一排居中
+      function rouletteGrid() {
+        const api = table('roul'), a = roulettePad.getBoundingClientRect(), n = roulette.count;
+        let w, h, at;
+        if (api && api.ready()) {
+          const b = document.querySelector('.scene[data-scene="roul"]').getBoundingClientRect();
+          ({ w, h } = api.size());
+          at = (u, v) => { const [x, y] = api.point(u, v); return [x + b.left - a.left, y + b.top - a.top]; };
+        } else {
+          const f = document.querySelector('#rouletteView .gv-focus').getBoundingClientRect();
+          w = f.width - 16; h = f.height - 16;
+          at = (u, v) => [f.left - a.left + f.width / 2 + (u * w) / 2, f.top - a.top + f.height / 2 + (v * h) / 2];
+        }
+        let cols = 1, cell = 0;
+        for (let c = 1; c <= n; c++) { const k = Math.min(w / c, h / Math.ceil(n / c)); if (k > cell + 0.5) { cell = k; cols = c; } }
+        const rows = Math.ceil(n / cols), spots = [];
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+          spots.push(at((2 * (i % cols) + 1 - inRow) / cols, (row + 0.5) / rows * 2 - 1));
+        }
+        return { spots, base: Math.max(26, Math.min(92, cell * 0.4)), flat: api && api.ready() ? 0.95 : 0.6 };
       }
 
       function drawRouletteFrame() {
         const rect = roulettePad.getBoundingClientRect();
+        if (!rect.width) return;
         rCtx.clearRect(0, 0, rect.width, rect.height);
         const now = performance.now();
-        const base = Math.min(74, rect.width * 0.17, rect.height * 0.15);
-        const spots = roulette.touches.size ? null : rouletteSpots();
-        if (spots) {
-          // 没人按的时候，在桌面上轮流亮四个手指位
-          const on = Math.floor(now / 450) % 4;
-          spots.forEach(([x, y], i) => Stage.neonRing(rCtx, x, y, base * (i === on ? 0.96 : 0.9), rColors[i], i === on ? 0.95 : 0.4));
+        const { spots, base, flat } = rouletteGrid();
+        if (roulette.winnerId === null && roulette.marqueeActiveId === null && roulette.touches.size < roulette.count) {
+          // 还空着的手指位；已经按下的手指各占离它最近的一个
+          const free = spots.map((p, i) => ({ p, i }));
+          for (const t of roulette.touches.values()) {
+            let k = 0, best = Infinity;
+            free.forEach(({ p }, j) => { const d = (p[0] - t.x) ** 2 + (p[1] - t.y) ** 2; if (d < best) { best = d; k = j; } });
+            free.splice(k, 1);
+          }
+          const on = Math.floor(now / 450) % free.length, idle = !roulette.touches.size;
+          free.forEach(({ p: [x, y], i }, j) => Stage.neonRing(rCtx, x, y, base * (j === on ? 0.96 : 0.9), idle ? rColors[i] : '#6f86c8', j === on ? 0.95 : idle ? 0.4 : 0.3, flat));
           ensureRouletteLoop();
         }
         for (const [id, t] of roulette.touches.entries()) {
@@ -2845,14 +2903,22 @@
           const lit = roulette.winnerId === null && roulette.marqueeActiveId === id;
           const dim = roulette.winnerId !== null && !isWinner;
           if (isWinner) {
-            Stage.neonRing(rCtx, t.x, t.y, base * (1.24 + Math.sin(now / 110) * 0.05), '#ff8a1f', 1);
+            Stage.neonRing(rCtx, t.x, t.y, base * (1.24 + Math.sin(now / 110) * 0.05), '#ff8a1f', 1, flat);
             const w = ((now - roulette.winAt) / 700) % 1;
-            Stage.neonRing(rCtx, t.x, t.y, base * (1.3 + w * 0.9), '#ffb340', (1 - w) * 0.55);
+            Stage.neonRing(rCtx, t.x, t.y, base * (1.3 + w * 0.9), '#ffb340', (1 - w) * 0.55, flat);
             Stage.laser(rCtx, t.x, t.y, now / 1000);
           } else {
-            Stage.neonRing(rCtx, t.x, t.y, base * (lit ? 1.16 : 1), lit ? '#ffc53a' : t.color, dim ? 0.16 : lit ? 1 : 0.62);
+            Stage.neonRing(rCtx, t.x, t.y, base * (lit ? 1.16 : 1), lit ? '#ffc53a' : t.color, dim ? 0.16 : lit ? 1 : 0.62, flat);
           }
         }
+      }
+
+      function addRouletteTouch(id, x, y) {
+        // 多出来的手指不算，免得把已经按好的人挤乱
+        if (roulette.touches.size >= roulette.count) return false;
+        const used = new Set([...roulette.touches.values()].map((t) => t.color));
+        roulette.touches.set(id, { x, y, color: rColors.find((c) => !used.has(c)) });
+        return true;
       }
 
       roulettePenaltyCard.addEventListener('click', () => {
@@ -3657,10 +3723,11 @@
         unlockAudioGesture();
         if (roulette.winnerId !== null) return;
         const rect = roulettePad.getBoundingClientRect();
+        let added = false;
         for (const ch of e.changedTouches) {
-          const color = rColors[roulette.touches.size % rColors.length];
-          roulette.touches.set(ch.identifier, { x: ch.clientX - rect.left, y: ch.clientY - rect.top, color });
+          if (addRouletteTouch(ch.identifier, ch.clientX - rect.left, ch.clientY - rect.top)) added = true;
         }
+        if (!added) return;
         playTickSound();
         vibrate(15);
         updateRouletteCountdown();
@@ -3680,13 +3747,19 @@
 
       function removeRouletteTouches(e) {
         if (roulette.winnerId !== null) return;
-        for (const ch of e.changedTouches) {
-          roulette.touches.delete(ch.identifier);
-        }
-        updateRouletteCountdown();
+        let gone = false;
+        for (const ch of e.changedTouches) if (roulette.touches.delete(ch.identifier)) gone = true;
+        if (gone) { roulette.marqueeActiveId = null; updateRouletteCountdown(); }
       }
       roulettePad.addEventListener('touchend', removeRouletteTouches);
-      roulettePad.addEventListener('touchcancel', removeRouletteTouches);
+      // 手机系统自己的手势（三指截屏、三指撤销等）会把按着的手指全部收走，说清楚原因
+      roulettePad.addEventListener('touchcancel', (e) => {
+        const had = roulette.touches.size;
+        removeRouletteTouches(e);
+        if (roulette.winnerId !== null || had < 2 || roulette.touches.size) return;
+        const ios = /iPhone|iPod/.test(navigator.userAgent);
+        setRouletteSign('被手机打断了', ios && had >= 5 ? '苹果手机只认 5 根手指，人多用平板' : ios ? '手指别滑动，按住不动再试一次' : '先关掉手机的三指截屏再试');
+      });
 
       // ================= ONLINE MODE (HTTP + SSE) =================
       function canUseSameOriginApi() {
@@ -4463,18 +4536,10 @@
       $('rouletteDemoBtn').addEventListener('click', () => {
         unlockAudioGesture();
         resetRoulette();
-        const rect = roulettePad.getBoundingClientRect();
-        const pts = rouletteSpots() || [
-          [rect.width * 0.44, rect.height * 0.36],
-          [rect.width * 0.72, rect.height * 0.46],
-          [rect.width * 0.27, rect.height * 0.48],
-          [rect.width * 0.55, rect.height * 0.59],
-        ];
-        pts.forEach(([x, y], i) => {
-          roulette.touches.set(`sim_${i}`, { x, y, color: rColors[i % rColors.length] });
-        });
+        rouletteGrid().spots.forEach(([x, y], i) => addRouletteTouch(`sim_${i}`, x, y));
         updateRouletteCountdown();
       });
+      [['roulMinusBtn', -1], ['roulPlusBtn', 1]].forEach(([id, d]) => $(id).addEventListener('click', () => { unlockAudioGesture(); playTickSound(); vibrate(10); setRouletteCount(roulette.count + d); }));
       rouletteLogBtn.addEventListener('click', () => quickLogDrink('中奖者', '指尖轮盘', roulette.chosenPenalty));
 
       pokerCard.addEventListener('click', handleXjDraw);

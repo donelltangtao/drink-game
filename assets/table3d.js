@@ -281,9 +281,10 @@
   function roul() {
     const s = base(0x05061a, 0xbfd0ff);
     s.scene.children.find((c) => c.isDirectionalLight).intensity = 0.9;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0x0a0d2c, roughness: 0.5, metalness: 0.1, envMapIntensity: 0.12, emissive: 0x080b2a, emissiveIntensity: 0.8 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.62, 8.4); s.scene.add(floor);
-    backdrop(s, 'assets/s_club.webp', 2.4, 0, 8.4, 1.7); seam(s, 0x04061a, 8.4, 1.7);
+    // 接近俯视：台面远近几乎一样宽，几个人的手指都放得下
+    s.cam.position.set(0, 30, 7.5); s.cam.lookAt(0, 0, 0); s.cam.updateMatrixWorld();
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x0a0d2c, roughness: 0.5, metalness: 0.1, envMapIntensity: 0.12, emissive: 0x080b2a, emissiveIntensity: 0.8 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.62, 0); s.scene.add(floor);
     const W = 4.1; // 台面半宽固定，进深按屏幕空地现算，竖屏长、横屏扁
     let D = 4.1, slab = null;
     const metal = new THREE.MeshStandardMaterial({ color: 0x39426e, metalness: 0.3, roughness: 0.4, envMapIntensity: 0.25, emissive: 0x141a4a, emissiveIntensity: 0.7 });
@@ -292,7 +293,7 @@
       for (const [x, y, c] of [[120, 150, 'rgba(60,90,255,.28)'], [400, 340, 'rgba(150,60,230,.24)'], [250, 460, 'rgba(0,190,190,.18)']]) { const r = g.createRadialGradient(x, y, 0, x, y, 230); r.addColorStop(0, c); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }
       g.strokeStyle = 'rgba(110,150,255,.10)'; g.lineWidth = 1; for (let i = 0; i <= 512; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
     }, 1, 1);
-    const topMat = new THREE.MeshPhysicalMaterial({ map: topTex, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.35, emissive: 0x0a1650, emissiveIntensity: 0.55 });
+    const topMat = new THREE.MeshPhysicalMaterial({ map: topTex, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.05, emissive: 0x0a1650, emissiveIntensity: 0.55 });
     const rr = (hw, hd, r) => { const p = new THREE.Shape(); p.moveTo(-hw + r, -hd); p.lineTo(hw - r, -hd); p.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0); p.lineTo(hw, hd - r); p.absarc(hw - r, hd - r, r, 0, Math.PI / 2); p.lineTo(-hw + r, hd); p.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI); p.lineTo(-hw, -hd + r); p.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5); return p; };
     const COLORS = [0x2fd0ff, 0xff4fb0, 0xffa53a, 0x8a5cff];
     const tubes = [];
@@ -318,7 +319,7 @@
       // 找一个进深，让台面投影的宽高比正好等于空地的宽高比
       const pv = new THREE.Vector3(), ratio = (d) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [0.45, -0.5]) { pv.set(x * W, y, z * d).project(s.cam); x0 = Math.min(x0, pv.x); x1 = Math.max(x1, pv.x); y0 = Math.min(y0, pv.y); y1 = Math.max(y1, pv.y); } return (y1 - y0) / (x1 - x0); };
       s.cam.clearViewOffset(); s.cam.aspect = 1; s.cam.updateProjectionMatrix();
-      let lo = 1.6, hi = 6.2;
+      let lo = 1.6, hi = 14;
       for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ratio(m) < h / w) lo = m; else hi = m; }
       if (Math.abs(lo - D) > 0.01 || !slab) { D = lo; build(); }
     };
@@ -328,6 +329,7 @@
       live(v) { live = v; },
       // 台面上的点：u、v 从 -1 到 1，返回相对场景的屏幕坐标
       point: (u, v) => toScreen(s, u * (W - 0.4), 0.42, v * (D - 0.4)),
+      size() { const p = (u, v) => toScreen(s, u * (W - 0.4), 0.42, v * (D - 0.4)); return { w: p(1, 0)[0] - p(-1, 0)[0], h: p(0, 1)[1] - p(0, -1)[1] }; },
       ready: () => Boolean(s.w),
     };
     s.tick = (t) => {

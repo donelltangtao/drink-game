@@ -113,8 +113,8 @@
   }
 
   // 有透视感的霓虹环
-  function neonRing(ctx, x, y, r, color, k) {
-    const ry = r * 0.6;
+  function neonRing(ctx, x, y, r, color, k, flat) {
+    const ry = r * (flat || 0.6);
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = color;
@@ -232,10 +232,6 @@
     },
     roul(ctx, t, dt, st) {
       dust(st, ctx, t, 16, '#6aa6ff', [0, 0, 898, 700]);
-      if (st.live || is3D('roul')) return;
-      const R = [[400, 545, 128, '#1fb6ff'], [666, 690, 138, '#ffab1f'], [490, 890, 146, '#24e05a'], [218, 720, 140, '#c04bff']];
-      const on = Math.floor(t * 2.2) % 4;
-      R.forEach(([x, y, r, c], i) => neonRing(ctx, x, y, r * (i === on ? 1.05 : 1), c, i === on ? 1 : 0.5));
     },
     most(ctx, t, dt, st) {
       for (const [x, y] of [[335, 336], [560, 336]]) {
