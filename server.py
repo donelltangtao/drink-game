@@ -25,6 +25,7 @@ ROOM_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 MAX_ROOMS = 500
 ROOM_TTL_SECONDS = 7200  # 2 hours idle cleanup
 TAP_COOLDOWN_SECONDS = 0.65
+LINGER_SECONDS = 5.0
 
 SUITS = ["♠", "♥", "♣", "♦"]
 RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -1124,13 +1125,15 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             await writer.drain()
         except Exception:
             pass
+        # 发完先不断开，等对方收齐后自己断（最多等 LINGER_SECONDS）。
+        # 有些代理软件一看到服务器断开就丢掉还没转发完的尾巴，页面会缺最后几百到几千字节。
         try:
-            if writer.can_write_eof():
-                writer.write_eof()
+            async with asyncio.timeout(LINGER_SECONDS):
+                while await reader.read(4096):
+                    pass
         except Exception:
             pass
         try:
-            await asyncio.sleep(0.015)
             writer.close()
             await writer.wait_closed()
         except Exception:
