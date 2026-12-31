@@ -349,15 +349,14 @@ def http_response(status: int, reason: str, body: bytes, content_type: str = "ap
         f"HTTP/1.1 {status} {reason}",
         f"Content-Type: {content_type}",
         f"Content-Length: {len(body)}",
-        "Cache-Control: no-cache, no-store, must-revalidate",
         "Access-Control-Allow-Origin: *",
         "Access-Control-Allow-Methods: GET, POST, OPTIONS",
         "Access-Control-Allow-Headers: Content-Type",
         "Connection: close",
     ]
-    if extra_headers:
-        for k, v in extra_headers.items():
-            headers.append(f"{k}: {v}")
+    # 默认不缓存；图片和脚本自己带了缓存时间就只发那一条，两条并存浏览器会当成不缓存
+    for k, v in {"Cache-Control": "no-cache, no-store, must-revalidate", **(extra_headers or {})}.items():
+        headers.append(f"{k}: {v}")
     return ("\r\n".join(headers) + "\r\n\r\n").encode("utf-8") + body
 
 
