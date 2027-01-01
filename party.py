@@ -1,5 +1,5 @@
 """
-11 款房间玩法的规则。纯计算，不碰网络：server.py 收到请求后调 act()，再把 public() 的结果发给每个人。
+14 款房间玩法的规则。纯计算，不碰网络：server.py 收到请求后调 act()，再把 public() 的结果发给每个人。
 
 约定：
 - 以下划线开头的字段是秘密（坏牙、卧底词、别人的牌），public() 不会发出去。
@@ -9,10 +9,15 @@
 
 from __future__ import annotations
 
+import json
+import math
+import re
 import secrets
+import time
+from pathlib import Path
 
 GAMES = ("roulette", "mostlikely", "fivesec", "undercover", "croc", "wheel",
-         "revolver", "bottle", "never", "blackjack", "rps")
+         "revolver", "bottle", "never", "blackjack", "rps", "led", "guess", "taboo")
 GRACE = 20.0
 SKIP_AFTER = 12.0
 ROUL_MAX = 12
@@ -32,13 +37,15 @@ WHEEL = [("self", FULL), ("self", HALF), ("self", _sips(3)), ("none", None),
 ROUL_PENALTY = [("self", HALF), ("self", FULL), ("self", _sips(3)),
                 ("self", _sips(5)), ("self", _sips(8)), ("mate", HALF)]
 
-UC_PAIRS = [
-    ("可乐", "雪碧"), ("火锅", "麻辣烫"), ("啤酒", "白酒"), ("奶茶", "咖啡"),
-    ("微信", "QQ"), ("麦当劳", "肯德基"), ("烧烤", "铁板烧"), ("牛肉面", "炸酱面"),
-    ("手机", "平板"), ("猫", "狗"), ("KTV", "酒吧"), ("前任", "初恋"),
-    ("西瓜", "哈密瓜"), ("空调", "电风扇"), ("熬夜", "失眠"),
-]
 BEATS = {"rock": "scissors", "scissors": "paper", "paper": "rock"}
+
+
+WORDS_PATH = Path(__file__).resolve().parent / "assets" / "words.json"
+_bank = {"mtime": 0.0, "at": 0.0, "data": None}
+GUESS_CATS = ("mix", "funny", "duo", "idiom", "daily")
+GUESS_TIMES = (60, 90, 120)
+DAILY = ("动作", "动物", "吃的喝的", "日常物品", "运动", "交通工具", "更多动作", "更多物品", "更多吃的", "职业和人", "更多日常")
+TALKY = ("口头禅", "口头禅二", "称呼", "聊天常用")
 
 
 class PartyError(Exception):
@@ -51,6 +58,123 @@ def shuffled(items):
         j = secrets.randbelow(i + 1)
         a[i], a[j] = a[j], a[i]
     return a
+
+
+# ---------- 词库 ----------
+def words():
+    """题库文件换了会自动重读，更新题目不用重启服务。"""
+    t = time.monotonic()
+    if _bank["data"] is None or t - _bank["at"] > 20:
+        _bank["at"] = t
+        try:
+            m = WORDS_PATH.stat().st_mtime
+            if _bank["data"] is None or m != _bank["mtime"]:
+                _bank.update(data=json.loads(WORDS_PATH.read_text("utf-8")), mtime=m)
+        except (OSError, ValueError):
+            if _bank["data"] is None:
+                raise PartyError("题库没加载上，稍后再试") from None
+    return _bank["data"]
+
+
+def _one(a):
+    return a[secrets.randbelow(len(a))]
+
+
+def _fresh(room, kind, make, pool=0):
+    """这个房间出过的不再出；整个词池出完一轮才重来。"""
+    used = room.setdefault("_used", {}).setdefault(kind, set())
+    if pool and len(used) >= pool * 0.9:
+        used.clear()
+    w = make()
+    for _ in range(60):
+        if w not in used:
+            break
+        w = make()
+    used.add(w)
+    return w
+
+
+def guess_word(room, cat):
+    b = words()
+    if cat == "mix":
+        r = secrets.randbelow(100)
+        cat = "all" if r < 30 else "funny" if r < 84 else "duo"
+    if cat == "funny":
+        return _fresh(room, "funny", lambda: _one(b["who"]) + _one(b["what"]))
+    if cat == "duo":
+        def duo():
+            x, y = shuffled(b["who"])[:2]
+            return _one(b["duo"]).replace("{A}", x).replace("{B}", y)
+        return _fresh(room, "duo", duo)
+    cats = ("成语",) if cat == "idiom" else DAILY if cat == "daily" else tuple(b["guess"])
+    pool = [w for c in cats for w in b["guess"].get(c, ())]
+    return _fresh(room, "g_" + cat, lambda: _one(pool), len(pool))
+
+
+def taboo_word(room):
+    """禁词：一多半是最容易脱口而出的，再掺一些动作、禁字，其余是话题词。"""
+    b = words()["taboo"]
+    r = secrets.randbelow(100)
+    kind = "a" if r < 56 else "b" if r < 70 else "d" if r < 79 else "c"
+    special = TALKY + ("禁动作", "禁字")
+    cats = {"a": TALKY, "b": ("禁动作",), "d": ("禁字",)}.get(kind) or [c for c in b if c not in special]
+    pool = [(w, c) for c in cats for w in b.get(c, ())]
+    w, c = _fresh(room, f"t_{kind}", lambda: _one(pool), len(pool))
+    return {"w": w, "k": c}
+
+
+def _pick(sizes):
+    """题多的模板多出一点，但不让最大的那个霸场：按平方根分配。"""
+    ws = [int(math.sqrt(n) * 100) for n in sizes]
+    r = secrets.randbelow(sum(ws))
+    for i, w in enumerate(ws):
+        r -= w
+        if r < 0:
+            return i
+    return 0
+
+
+def _word_of(x):
+    b = words()
+    return _one(b["who"]) if x == "@who" else _one(b["who"]) + _one(b["what"]) if x == "@who+@what" else x
+
+
+def draw(room, kind, bank):
+    """抽一题：一半是整句手写的，一半现场拼。出过的不再出，最近用过的半句也先避开。"""
+    used = room.setdefault("_used", {}).setdefault(kind, set())
+    recent = room.setdefault("_recent", {}).setdefault(kind, [])
+    mix = [(t, g["s"], n) for g in bank["mix"] for t, n in zip(g["t"], g["n"])]
+    left = [x for x in bank["one"] if x not in used]
+    if left and (not mix or secrets.randbelow(100) < 50):
+        text = _one(left)
+    else:
+        for tries in range(80):
+            t, slots, _ = mix[_pick([m[2] for m in mix])]
+            bits = {k: _one(v) for k, v in slots.items() if "{" + k + "}" in t}
+            text = re.sub(r"\{(\w)\}", lambda m: _word_of(bits[m.group(1)]), t)
+            keys = [t] + [v for v in bits.values() if v[0] != "@"]
+            if text not in used and (tries > 50 or not any(k in recent for k in keys[1:]) and t not in recent[-4:]):
+                break
+        recent.extend(keys[1:] + keys[:1])
+        del recent[:-36]
+    used.add(text)
+    return text
+
+
+def undercover_pair(room):
+    groups = words()["uc"]
+    used = room.setdefault("_used", {}).setdefault("uc", set())
+    recent = room.setdefault("_recent", {}).setdefault("uc", [])
+    for tries in range(80):
+        i = _pick([len(g) * (len(g) - 1) for g in groups])
+        pair = shuffled(groups[i])[:2]
+        key = "|".join(sorted(pair))
+        if key not in used and (tries > 50 or i not in recent):
+            break
+    used.add(key)
+    recent.append(i)
+    del recent[:-60]
+    return pair
 
 
 def is_live(p, now):
@@ -123,13 +247,23 @@ def new_round(room, game, now, **opt):
         p.update(phase="idle", alive=[], cast=[], out=[], first="", voted=[], tally=None, win="",
                  _spy="", _words={}, _votes={})
     elif game in ("mostlikely", "never"):
-        p.update(phase="idle", cat=old.get("cat", "") if same else "", _idx=old.get("_idx", {}) if same else {},
-                 q=0, voted=[], _votes={}, votes={}, losers=[])
+        p.update(phase="idle", cat=old.get("cat", "") if same else "",
+                 text="", voted=[], _votes={}, votes={}, losers=[])
     elif game == "fivesec":
-        p.update(phase="idle", target="", targetName="", q=0, voted=[], _votes={}, votes={}, _endAt=0.0,
+        p.update(phase="idle", target="", targetName="", text="", voted=[], _votes={}, votes={}, _endAt=0.0,
                  result="", _last=old.get("target", "") if same else "")
     elif game == "blackjack":
         p.update(phase="play", _deck=_deck(), _hands={}, _st={}, losers=[])
+    elif game == "led":
+        keep = {k: old[k] for k in ("text", "fx", "bg", "color", "speed") if same and k in old}
+        p.update({"phase": "edit", "text": "今晚一起嗨🎉", "fx": "scroll", "bg": "flow", "color": 1, "speed": 0,
+                  "order": live(room, now) or list(room["players"]), "_start": 0.0, **keep})
+    elif game == "guess":
+        p.update(phase="ready", cat=old.get("cat", "mix") if same else "mix", secs=old.get("secs", 60) if same else 60,
+                 target="", targetName="", n=0, score=0, scores={}, log=[], losers=[], _word="", _endAt=0.0)
+    elif game == "taboo":
+        p.update(phase="play", hits={}, last=None, _words={})
+        _deal_taboo(room, p)
     elif game == "rps":
         p.update(phase="pick", voted=[], _votes={}, votes={}, result="", losers=[])
     return p
@@ -306,7 +440,8 @@ def _do_bottle(room, p, pid, action, data, ev, now):
     if action == "card":
         if p["target"] != pid and is_live(room["players"].get(p["target"], {"queues": ()}), now):
             raise PartyError(f"让 {p['targetName']} 自己选")
-        p.update(phase="card", card="dare" if data.get("kind") == "dare" else "truth", r=secrets.randbelow(1 << 30))
+        p.update(phase="card", card="dare" if data.get("kind") == "dare" else "truth")
+        p["text"] = draw(room, p["card"], words()[p["card"]])
         return
     if action == "drink":
         ev["target"] = p["target"]
@@ -381,12 +516,15 @@ def _put(p, pid, val):
     p["voted"] = list(p["_votes"])
 
 
-def _ask(p, data):
+def _ask(room, p, data):
     cat = data.get("cat")
     p["cat"] = cat if cat in ("fun", "gossip", "spicy", "party", "love", "oops") else p["cat"]
     c = p["cat"]
-    p["_idx"][c] = p["_idx"].get(c, secrets.randbelow(1000)) + 1
-    p.update(phase="vote", q=p["_idx"][c], voted=[], _votes={}, votes={}, losers=[])
+    k = "ml" if p["game"] == "mostlikely" else "nv"
+    banks = words()[k]
+    if c not in banks:
+        c = p["cat"] = next(iter(banks))
+    p.update(phase="vote", text=draw(room, f"{k}_{c}", banks[c]), voted=[], _votes={}, votes={}, losers=[])
 
 
 def _ask_guard(p):
@@ -397,7 +535,7 @@ def _ask_guard(p):
 def _do_mostlikely(room, p, pid, action, data, ev, now):
     if action == "ask":
         _ask_guard(p)
-        _ask(p, data)
+        _ask(room, p, data)
         return
     if p["phase"] != "vote":
         return False
@@ -426,7 +564,7 @@ def _end_most(room, p, ev, now):
 def _do_never(room, p, pid, action, data, ev, now):
     if action == "ask":
         _ask_guard(p)
-        _ask(p, data)
+        _ask(room, p, data)
         return
     if p["phase"] != "vote":
         return False
@@ -453,7 +591,7 @@ def _do_fivesec(room, p, pid, action, data, ev, now):
         here = live(room, now)
         pool = [x for x in here if x != p["target"]] or here
         t = pool[secrets.randbelow(len(pool))]
-        p.update(phase="run", target=t, targetName=name_of(room, t), q=secrets.randbelow(1 << 30),
+        p.update(phase="run", target=t, targetName=name_of(room, t), text=draw(room, "five", words()["five"]),
                  voted=[], _votes={}, votes={}, _endAt=now + 7.0, result="")
         return
     if p["phase"] != "run":
@@ -489,7 +627,7 @@ def _do_undercover(room, p, pid, action, data, ev, now):
         if len(cast) < 3:
             raise PartyError("至少要 3 个人在房间里")
         p = new_round(room, "undercover", now)
-        pair = shuffled(UC_PAIRS[secrets.randbelow(len(UC_PAIRS))])
+        pair = undercover_pair(room)
         spy = cast[secrets.randbelow(len(cast))]
         p.update(phase="talk", cast=cast, alive=list(cast), first=cast[secrets.randbelow(len(cast))], _spy=spy,
                  _words={x: pair[0] if x == spy else pair[1] for x in cast},
@@ -635,6 +773,140 @@ def _end_rps(room, p, ev, now):
         ev["drink"] = log_drink(room, name_of(room, x), "猜拳王", now)
 
 
+# ---------- 手机弹幕屏 ----------
+LED_FX = ("scroll", "wave", "pop", "beat", "glitch", "flash")
+LED_BG = ("none", "firework", "heart", "flow", "star", "fire", "eq", "confetti")
+
+
+def _do_led(room, p, pid, action, data, ev, now):
+    if action == "sync":
+        return False  # 只是来对表：回包里带着已经播了多久
+    if action in ("style", "play"):
+        if p["phase"] == "run" and action == "play":
+            return False
+        if isinstance(data.get("text"), str):
+            p["text"] = " ".join(data["text"].split())[:30]
+        if data.get("fx") in LED_FX:
+            p["fx"] = data["fx"]
+        if data.get("bg") in LED_BG:
+            p["bg"] = data["bg"]
+        for k, n in (("color", 6), ("speed", 2)):
+            if type(data.get(k)) is int and 0 <= data[k] < n:
+                p[k] = data[k]
+        if action == "play":
+            if not p["text"]:
+                raise PartyError("先写一句话")
+            here = live(room, now)
+            p["order"] = [x for x in p["order"] if x in here] + [x for x in here if x not in p["order"]]
+            p.update(phase="run", _start=now + 0.6, runN=p.get("runN", 0) + 1)
+    elif action == "stop":
+        p["phase"] = "edit"
+    elif action == "swap":
+        a, b = data.get("a"), data.get("b")
+        o = p["order"]
+        if a not in o or b not in o or a == b:
+            return False
+        i, j = o.index(a), o.index(b)
+        o[i], o[j] = b, a
+    else:
+        return False
+
+
+# ---------- 你比划我猜 ----------
+def _do_guess(room, p, pid, action, data, ev, now):
+    if action == "set":
+        if p["phase"] == "run":
+            return False
+        if data.get("cat") in GUESS_CATS:
+            p["cat"] = data["cat"]
+        if data.get("secs") in GUESS_TIMES:
+            p["secs"] = data["secs"]
+    elif action == "start":
+        if p["phase"] == "run":
+            raise PartyError("这一轮还没猜完")
+        here = live(room, now)
+        if len(here) < 2:
+            raise PartyError("至少要 2 个人，一个猜、一个比划")
+        if p["phase"] == "done":
+            p.update(scores={}, losers=[])
+        who = next((x for x in here if x not in p["scores"]), here[0])
+        p.update(phase="run", target=who, targetName=name_of(room, who), n=1, score=0, log=[],
+                 _word=guess_word(room, p["cat"]), _endAt=now + p["secs"] + 3.0)
+    elif action in ("right", "skip"):
+        if p["phase"] != "run" or data.get("n") != p["n"] or now >= p["_endAt"]:
+            return False  # 两个人同时点，只算一次
+        if pid == p["target"]:
+            raise PartyError("你在猜，让别人来点")
+        if now < p["_endAt"] - p["secs"]:
+            return False
+        ok = action == "right"
+        p["log"] = (p["log"] + [{"w": p["_word"], "ok": ok}])[-60:]
+        p["score"] += ok
+        p["n"] += 1
+        p["_word"] = guess_word(room, p["cat"])
+    elif action == "end":
+        if p["phase"] != "run" or now < p["_endAt"] - 0.25:
+            return False
+        _end_guess(room, p, ev, now)
+    else:
+        return False
+
+
+def _end_guess(room, p, ev, now):
+    p["scores"][p["target"]] = p["score"]
+    ev["end"] = True
+    left = [x for x in live(room, now) if x not in p["scores"]]
+    p.update(phase="ready", _word="")
+    if left:
+        return
+    got = {x: n for x, n in p["scores"].items() if x in room["players"]}
+    low = min(got.values()) if got else 0
+    p["losers"] = [x for x, n in got.items() if n == low] if len(set(got.values())) > 1 else []
+    p["phase"] = "done"
+    for x in p["losers"]:
+        ev["drink"] = log_drink(room, name_of(room, x), "你比划我猜", now)
+
+
+# ---------- 别说那个词 ----------
+def _deal_taboo(room, p):
+    for x in room["players"]:
+        if x not in p["_words"]:
+            p["_words"][x] = taboo_word(room)
+
+
+def _do_taboo(room, p, pid, action, data, ev, now):
+    t = data.get("target")
+    if action == "caught":
+        if t not in room["players"] or t not in p["_words"]:
+            raise PartyError("这个人不在房间了")
+        if t == pid:
+            raise PartyError("要别人来抓，自己不算")
+        if data.get("w") != p["_words"][t]["w"]:
+            return False  # 刚被别人抓过、已经换词了
+        p["hits"][t] = p["hits"].get(t, 0) + 1
+        p["last"] = {"by": pid, "byName": name_of(room, pid), "target": t, "targetName": name_of(room, t), **p["_words"].pop(t)}
+        ev.update(target=t, end=True, drink=log_drink(room, name_of(room, t), "别说那个词", now))
+        p["_rec"] = room["history"][-1]["id"]
+        _deal_taboo(room, p)
+    elif action == "undo":
+        if not p["last"] or not p.get("_rec"):
+            return False
+        x = p["last"]["target"]
+        p["hits"][x] = max(0, p["hits"].get(x, 0) - 1)
+        room["history"][:] = [h for h in room["history"] if h["id"] != p["_rec"]]
+        p.update(last=None, _rec="")
+    elif action == "swap":
+        if t == pid or t not in p["_words"]:
+            return False
+        del p["_words"][t]
+        _deal_taboo(room, p)
+        ev["target"] = t
+    elif action == "new":
+        new_round(room, "taboo", now)
+    else:
+        return False
+
+
 # ---------- 有人离开或掉线后，别让全场干等 ----------
 def leaving(room, pid, now):
     """人还在名单里时先把“轮到谁”交给下一位，走了以后就找不到位置了。"""
@@ -690,6 +962,16 @@ def recheck(room, now, gone=None):
             changed = True
         elif judges and _all_in(room, p, now, judges):
             _end_five(room, p, ev, now)
+    elif g == "guess" and p["phase"] == "run" and p["target"] not in here:
+        p.update(phase="ready", _word="", target="", targetName="")
+        changed = True
+    elif g == "led" and gone in p["order"]:
+        p["order"].remove(gone)
+        changed = True
+    elif g == "taboo" and gone in p["_words"]:
+        del p["_words"][gone]
+        p["hits"].pop(gone, None)
+        changed = True
     if changed or p["phase"] != before:
         p["seq"] += 1
         p["ev"] = ev
@@ -713,6 +995,22 @@ def public(room, viewer, now):
         out["startIn"] = ms(p["_startAt"])
     elif g == "fivesec":
         out["endIn"] = int((p["_endAt"] - now) * 1000) if p["phase"] == "run" else 0
+    elif g == "led":
+        out["runMs"] = int((now - p["_start"]) * 1000) if p["phase"] == "run" else 0
+        here = [x for x in room["players"] if x not in p["order"]]
+        if p["phase"] == "edit":
+            out["order"] = p["order"] + here
+            p["order"] = list(out["order"])
+    elif g == "guess":
+        run = p["phase"] == "run"
+        out["endIn"] = int((p["_endAt"] - now) * 1000) if run else 0
+        # 猜的人手机上绝不能有答案
+        out["word"] = p["_word"] if run and viewer != p["target"] else ""
+        if run and viewer == p["target"]:
+            out["log"] = []
+    elif g == "taboo":
+        _deal_taboo(room, p)
+        out["words"] = {x: w for x, w in p["_words"].items() if x != viewer and x in room["players"]}
     elif g == "undercover":
         out["myWord"] = p["_words"].get(viewer, "")
     elif g == "blackjack":

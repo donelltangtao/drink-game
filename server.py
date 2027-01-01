@@ -525,6 +525,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             ext = asset_path.suffix.lower()
             ctype = {
                 ".js": "application/javascript; charset=utf-8",
+                ".json": "application/json; charset=utf-8",
                 ".jpg": "image/jpeg",
                 ".jpeg": "image/jpeg",
                 ".png": "image/png",
@@ -532,8 +533,9 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 ".svg": "image/svg+xml",
             }.get(ext, "application/octet-stream")
             raw = asset_path.read_bytes()
-            extra = {"Cache-Control": "public, max-age=86400"}
-            if ext in (".js", ".svg") and "gzip" in headers.get("accept-encoding", ""):
+            # 题库要能随时更新，只缓存五分钟；别的资源靠网址里的 ?v= 换新
+            extra = {"Cache-Control": "public, max-age=300" if ext == ".json" else "public, max-age=86400"}
+            if ext in (".js", ".svg", ".json") and "gzip" in headers.get("accept-encoding", ""):
                 raw = gzip.compress(raw, compresslevel=6)
                 extra["Content-Encoding"] = "gzip"
             writer.write(http_response(200, "OK", raw, ctype, extra))
@@ -657,7 +659,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 await writer.drain()
                 return
 
-            # POST /api/rooms/{code}/party — 11 款房间玩法的所有操作
+            # POST /api/rooms/{code}/party — 14 款房间玩法的所有操作
             if method == "POST" and action == "party":
                 async with room["lock"]:
                     pid = clean_str(payload.get("playerId"), "", 32)
